@@ -23,6 +23,7 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 
 PROFILE_DIR = Path(__file__).resolve().parent / ".chrome_profile"  # holds your login, never commit it
+DEBUG_PAGE = Path(__file__).resolve().parent / "output" / "last_group_page.html"
 
 # Facebook marks the main text of a post with one of these attributes.
 MESSAGE_SELECTORS = [
@@ -92,14 +93,45 @@ def _post_images(post_element):
     return images
 
 
+def _outermost(elements):
+    """Drop elements that sit inside another element of the same list."""
+    chosen = set(map(id, elements))
+    return [el for el in elements if not any(id(parent) in chosen for parent in el.parents)]
+
+
+def _find_post_containers(soup):
+    """Find the element that wraps each post on the page.
+
+    1. Facebook numbers the posts of a feed with an `aria-posinset` attribute.
+    2. If that isn't there, start from each post's text block and climb up the
+       page while the bigger element still holds only that one text block.
+       The last such element is the whole post (text, photos, link).
+    """
+    numbered = soup.find_all(attrs={"aria-posinset": True})
+    if numbered:
+        return _outermost(numbered)
+
+    messages = _outermost([el for selector in MESSAGE_SELECTORS for el in soup.select(selector)])
+    messages_inside = {}
+    for message in messages:
+        for parent in message.parents:
+            messages_inside[id(parent)] = messages_inside.get(id(parent), 0) + 1
+
+    containers = []
+    for message in messages:
+        container = message
+        while container.parent is not None and container.parent.name != "[document]" \
+                and messages_inside.get(id(container.parent)) == 1:
+            container = container.parent
+        containers.append(container)
+    return containers
+
+
 def extract_posts_from_html(html):
     """Find all posts on the page and return them as {"id", "text", "images"} dicts."""
     soup = BeautifulSoup(html, "html.parser")
-    feed = soup.find("div", attrs={"role": "feed"})
-    post_elements = feed.find_all("div", recursive=False) if feed else soup.find_all("div", attrs={"role": "article"})
-
     posts = []
-    for element in post_elements:
+    for element in _find_post_containers(soup):
         text = _post_text(element)
         images = _post_images(element)
         if text or images:
@@ -134,6 +166,10 @@ def scrape_facebook_group(group_url, scrolls=10):
             print(f"Scroll {scroll}/{scrolls}: {len(posts)} posts so far")
             driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
             time.sleep(3)
+
+        # Keep a copy of the last page so the selectors can be fixed if Facebook changes its layout.
+        DEBUG_PAGE.parent.mkdir(exist_ok=True)
+        DEBUG_PAGE.write_text(driver.page_source, encoding="utf-8")
     finally:
         driver.quit()
 

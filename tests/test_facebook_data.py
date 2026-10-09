@@ -30,3 +30,39 @@ def test_extracts_text_images_and_ids():
 
 def test_page_without_posts_returns_empty_list():
     assert extract_posts_from_html("<html><body>Log in to Facebook</body></html>") == []
+
+
+# Real pages wrap all posts in one big element, with no aria-posinset numbering.
+WRAPPED_PAGE = """
+<div role="feed"><div class="wrapper">
+  <div class="x"><div class="y">
+    <a href="/groups/123/posts/111/">time</a>
+    <div data-ad-rendering-role="story_message">דירה ראשונה 5,000 ש"ח</div>
+  </div></div>
+  <div class="x"><div class="y">
+    <a href="/groups/123/posts/222/">time</a>
+    <div data-ad-rendering-role="story_message">דירה שנייה 6,000 ש"ח</div>
+    <img src="https://scontent.xx.fbcdn.net/second.jpg">
+  </div></div>
+</div></div>
+"""
+
+NUMBERED_PAGE = """
+<div aria-posinset="1"><a href="/groups/1/posts/1/">t</a><div data-ad-preview="message">ראשון</div></div>
+<div aria-posinset="2"><a href="/groups/1/posts/2/">t</a><img src="https://scontent.xx.fbcdn.net/only-photo.jpg"></div>
+"""
+
+
+def test_posts_inside_one_wrapper_are_split():
+    posts = extract_posts_from_html(WRAPPED_PAGE)
+
+    assert [post["id"] for post in posts] == ["111", "222"]
+    assert posts[1]["text"] == 'דירה שנייה 6,000 ש"ח'
+    assert posts[1]["images"] == ["https://scontent.xx.fbcdn.net/second.jpg"]
+
+
+def test_numbered_posts_include_photo_only_posts():
+    posts = extract_posts_from_html(NUMBERED_PAGE)
+
+    assert [post["id"] for post in posts] == ["1", "2"]
+    assert posts[1] == {"id": "2", "text": "", "images": ["https://scontent.xx.fbcdn.net/only-photo.jpg"]}
