@@ -27,7 +27,7 @@ apartment or selling furniture.
 | File | What it does |
 |---|---|
 | `main.py` | Runs the pipeline: load posts, clean them, save CSV and JSON to `output/` |
-| `facebook_data.py` | Scrapes a Facebook group with Selenium (you log in manually) |
+| `facebook_data.py` | Collects post text and photo links from a Facebook group with Selenium |
 | `data_cleaner.py` | Stage 1: turns posts (text + images) into apartment records |
 | `apartment_parser.py` | Extracts each field (price, rooms, floor...) from Hebrew text |
 | `image_reader.py` | OCR for images, with a fix for numbers Hebrew OCR gets wrong |
@@ -47,18 +47,28 @@ brew install tesseract tesseract-lang
 
 ## Run
 
+To collect from a Facebook group, paste its link into `GROUP_URL` at the top
+of `main.py` and run it. Chrome opens; the first time, log in to Facebook in
+that window and press Enter in the terminal. The login is saved in
+`.chrome_profile/` (ignored by git), so later runs skip this step.
+
 ```bash
-python main.py                      # clean the sample posts
-python main.py --group <group-url>  # scrape a Facebook group, then clean
-pytest                              # run the tests
+python main.py                               # GROUP_URL empty: clean the sample posts
+python main.py --group <group-url>           # scrape a group, then clean
+python main.py --posts output/raw_posts.json # re-clean posts collected earlier
+pytest                                       # run the tests
 ```
+
+Raw posts are saved to `output/raw_posts.json`, the clean apartments to
+`output/apartments.csv` and `output/apartments.json`.
 
 ## Roadmap
 
 1. Clean posts into raw apartment data (text and images) ✅
-2. Collect posts and images directly from a group link
+2. Collect posts and images directly from a group link ✅
 3. Add Yad2 listings
 4. Store in a cloud database and analyze prices by city and neighborhood
 
-Note: automated scraping of Facebook is restricted by Facebook's terms of
-service, so this project uses sample data for development.
+Note: automated collection of data is restricted by Facebook's terms of
+service. This project is for learning and personal research, keeps runs
+small, and is developed against sample data.

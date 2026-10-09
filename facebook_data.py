@@ -1,60 +1,135 @@
-from selenium import webdriver
-from selenium.webdriver.chrome.service import Service
-from webdriver_manager.chrome import ChromeDriverManager
-from bs4 import BeautifulSoup
+"""
+Collect posts (text + photos) from a Facebook group with Selenium.
+
+How it works:
+1. Opens Chrome with its own saved profile, so you log in to Facebook once
+   and stay logged in on later runs.
+2. Opens the group, clicks "See more" on long posts and scrolls down
+   to load more posts.
+3. Reads each post's text and photo links from the page.
+
+Facebook changes its page layout often, so if no posts are found, the
+selectors in `extract_posts_from_html` are the place to update.
+
+Note: Facebook's terms of service restrict automated collection of data.
+Keep runs small, use it for learning and personal research only.
+"""
+
+import hashlib
+import re
 import time
+from pathlib import Path
+
+from bs4 import BeautifulSoup
+
+PROFILE_DIR = Path(__file__).resolve().parent / ".chrome_profile"  # holds your login, never commit it
+
+# Facebook marks the main text of a post with one of these attributes.
+MESSAGE_SELECTORS = [
+    '[data-ad-rendering-role="story_message"]',
+    '[data-ad-comet-preview="message"]',
+    '[data-ad-preview="message"]',
+]
+POST_LINK = re.compile(r"/(?:posts|permalink)/(\d+)|[?&]story_fbid=(\d+)|multi_permalinks=(\d+)")
 
 
-def scrape_facebook_group(group_url):
-    print("פותח דפדפן...")
-    # הגדרת סלניום - פתיחת כרום
+def open_browser():
+    from selenium import webdriver
+    from selenium.webdriver.chrome.service import Service
+    from webdriver_manager.chrome import ChromeDriverManager
+
+    options = webdriver.ChromeOptions()
+    options.add_argument(f"--user-data-dir={PROFILE_DIR}")
+    options.add_argument("--lang=he")
     service = Service(ChromeDriverManager().install())
-    driver = webdriver.Chrome(service=service)
+    return webdriver.Chrome(service=service, options=options)
 
-    # ניווט לקבוצה
-    driver.get(group_url)
 
-    # פייסבוק דורש זמן טעינה וגלילה
-    input("אנא התחברי לפייסבוק בדפדפן שנפתח. בסיום, חזרי לכאן (ל-PyCharm) ולחצי Enter כדי להמשיך בשאיבה...")
-
-    # גלילה פשוטה למטה כדי לטעון עוד פוסטים
-    driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
-    time.sleep(5)  # המתנה לטעינת הפוסטים החדשים
-
-    print("מחפש ולוחץ על כפתורי 'עוד' כדי לפתוח מודעות מלאות...")
-
-    # חיפוש כל האלמנטים שמכילים את המילה 'עוד' (או See more באנגלית)
-    more_buttons =  more_buttons = driver.find_elements("xpath", "//div[@role='button' and contains(., 'עוד')]")
-    for btn in more_buttons:
+def expand_long_posts(driver):
+    """Click every "See more" / "עוד" button so we get the full post text."""
+    buttons = driver.find_elements(
+        "xpath", "//div[@role='button' and (normalize-space()='עוד' or normalize-space()='See more')]"
+    )
+    for button in buttons:
         try:
-            # לחיצה על הכפתור בעזרת JavaScript כדי למנוע חסימות
-            driver.execute_script("arguments[0].click();", btn)
-            time.sleep(0.5)  # המתנה קטנה בין לחיצה ללחיצה
-        except:
-            pass  # אם הכפתור לא לחיץ, פשוט תמשיך הלאה
-
-    # לקיחת קוד ה-HTML השלם אחרי הגלילה
-    html_content = driver.page_source
-    driver.quit()  # סגירת הדפדפן
-
-    # העברת המידע ל-BeautifulSoup לניתוח
-    print("מנתח את הנתונים...")
-    soup = BeautifulSoup(html_content, 'html.parser')
-
-    # מוצא את כל האלמנטים שמכילים את התווית הספציפית של פוסטים
-    posts = soup.find_all('div', class_='xdj266r x14z9mp xat24cr x1lziwak x1vvkbs x126k92a')
-
-    # עובר פוסט-פוסט ומוציא ממנו את הטקסט הנקי
-    clean_texts = ""
-    for post in posts:
-        clean_texts += post.get_text(separator=' ', strip=True) + "\n\n--- מודעה הבאה ---\n\n"
-
-    return clean_texts
+            driver.execute_script("arguments[0].click();", button)
+            time.sleep(0.3)
+        except Exception:
+            pass  # the button disappeared or isn't clickable, skip it
 
 
-# הפעלת הפונקציה על קבוצת דירות לדוגמה (ניתן להחליף לינק)
-if __name__ == "__main__":
-    url = "https://www.facebook.com/groups/107026602654941"  # קבוצה ציבורית לדוגמה
-    result = scrape_facebook_group(url)
-    print("--- תוצאות הסריקה ---")
-    print(result[:1000])  # מדפיס את 1000 התווים הראשונים
+def _post_id(post_element, text):
+    for link in post_element.find_all("a", href=True):
+        match = POST_LINK.search(link["href"])
+        if match:
+            return next(group for group in match.groups() if group)
+    # No link found: use a short fingerprint of the text so the same post isn't counted twice.
+    return "text-" + hashlib.md5(text.encode("utf-8")).hexdigest()[:10]
+
+
+def _post_text(post_element):
+    for selector in MESSAGE_SELECTORS:
+        message = post_element.select_one(selector)
+        if message:
+            return message.get_text(separator="\n", strip=True)
+    return ""
+
+
+def _size(value):
+    """Image width/height attribute as a number (missing or unreadable counts as big)."""
+    return int(value) if value and str(value).isdigit() else 999
+
+
+def _post_images(post_element):
+    """Photo links in the post. Profile pictures and emojis are small, so we skip them."""
+    images = []
+    for img in post_element.find_all("img", src=True):
+        src = img["src"]
+        is_photo = "scontent" in src and not src.startswith("data:")
+        is_tiny = any(_size(img.get(attr)) < 100 for attr in ("width", "height"))
+        if is_photo and not is_tiny and src not in images:
+            images.append(src)
+    return images
+
+
+def extract_posts_from_html(html):
+    """Find all posts on the page and return them as {"id", "text", "images"} dicts."""
+    soup = BeautifulSoup(html, "html.parser")
+    feed = soup.find("div", attrs={"role": "feed"})
+    post_elements = feed.find_all("div", recursive=False) if feed else soup.find_all("div", attrs={"role": "article"})
+
+    posts = []
+    for element in post_elements:
+        text = _post_text(element)
+        images = _post_images(element)
+        if text or images:
+            posts.append({"id": _post_id(element, text + "".join(images)), "text": text, "images": images})
+    return posts
+
+
+def scrape_facebook_group(group_url, scrolls=10):
+    """Open the group in Chrome and return the posts found after scrolling `scrolls` times."""
+    print("Opening Chrome...")
+    driver = open_browser()
+    try:
+        driver.get(group_url)
+        time.sleep(5)
+        if "login" in driver.current_url or not driver.find_elements("xpath", "//div[@role='feed']"):
+            input("Log in to Facebook in the Chrome window (only needed once), "
+                  "then come back here and press Enter...")
+            driver.get(group_url)
+            time.sleep(5)
+
+        posts = {}
+        for scroll in range(1, scrolls + 1):
+            expand_long_posts(driver)
+            # Facebook removes posts that scrolled far off screen, so we collect after every scroll.
+            for post in extract_posts_from_html(driver.page_source):
+                posts[post["id"]] = post
+            print(f"Scroll {scroll}/{scrolls}: {len(posts)} posts so far")
+            driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
+            time.sleep(3)
+    finally:
+        driver.quit()
+
+    return list(posts.values())
