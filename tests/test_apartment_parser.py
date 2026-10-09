@@ -1,0 +1,61 @@
+from apartment_parser import is_seeker_post, parse_apartment
+
+
+def test_full_text_post():
+    apartment = parse_apartment(
+        "להשכרה בתל אביב! דירת 3 חדרים ברחוב דיזנגוף 120, 70 מ״ר, קומה 3 עם מעלית. "
+        "מחיר: 7,800 ש״ח. כניסה ב-1.11. ללא תיווך. מרפסת. לפרטים: 054-1234567"
+    )
+    assert apartment.price == 7800
+    assert apartment.rooms == 3
+    assert apartment.size_sqm == 70
+    assert apartment.floor == 3
+    assert apartment.city == "תל אביב"
+    assert apartment.street == "דיזנגוף 120"
+    assert apartment.phone == "054-1234567"
+    assert apartment.entry_date == "1/11"
+    assert apartment.broker is False
+    assert set(apartment.features) == {"elevator", "balcony"}
+
+
+def test_price_without_comma_or_currency_sign():
+    assert parse_apartment("2 חדרים, 5200 לחודש").price == 5200
+
+
+def test_price_is_not_confused_with_size_or_phone():
+    apartment = parse_apartment("דירה 1200 מטר, 052-1234567")
+    assert apartment.price is None  # 1200 is followed by "מטר", so it's a size
+    assert apartment.size_sqm is None  # but 4 digits is not a realistic apartment size
+    assert apartment.phone == "052-1234567"
+
+
+def test_room_count_in_words_and_half_rooms():
+    assert parse_apartment("שלושה חדרים בגבעתיים").rooms == 3
+    assert parse_apartment("4.5 חד' משופצת").rooms == 4.5
+
+
+def test_floor_in_words():
+    assert parse_apartment("קומה שנייה").floor == 2
+    assert parse_apartment("קומת קרקע עם גינה").floor == 0
+
+
+def test_phone_formats():
+    assert parse_apartment("050 987 6543").phone == "050-9876543"
+    assert parse_apartment("+972-52-111-2222").phone == "052-1112222"
+    assert parse_apartment("0521112222").phone == "052-1112222"
+
+
+def test_negated_features_are_not_counted():
+    apartment = parse_apartment("בלי מעלית, ללא חניה, יש מרפסת")
+    assert apartment.features == ["balcony"]
+
+
+def test_neighborhood_and_immediate_entry():
+    apartment = parse_apartment("בשכונת פלורנטין, כניסה מיידית")
+    assert apartment.neighborhood == "פלורנטין"
+    assert apartment.entry_date == "immediate"
+
+
+def test_seeker_posts_are_detected():
+    assert is_seeker_post("מחפשת דירת 2 חדרים בגבעתיים")
+    assert not is_seeker_post("דירת 2 חדרים להשכרה בגבעתיים")

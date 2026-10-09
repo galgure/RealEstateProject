@@ -1,42 +1,108 @@
-import re
+"""
+Stage 1 of the pipeline: turn raw Facebook posts into clean apartment records.
+
+Input:  a list of posts, each a dict like {"id": ..., "text": ..., "images": [...]}
+Output: a list of dicts with only the apartment details (price, rooms, city...),
+        ready to save as CSV or JSON.
+"""
+
+import csv
+import json
+from pathlib import Path
+
+from apartment_parser import Apartment, is_seeker_post, parse_apartment
+from image_reader import read_text_from_image
+
+POST_SEPARATOR = "--- מודעה הבאה ---"
 
 
-def clean_apartments_data(raw_text):
-    print("מתחיל בניקוי וסידור הנתונים...")
+def split_raw_posts(raw_text):
+    """Convert the scraper's single long string back into a list of posts."""
+    posts = []
+    for number, text in enumerate(raw_text.split(POST_SEPARATOR), start=1):
+        if len(text.strip()) >= 10:
+            posts.append({"id": str(number), "text": text.strip(), "images": []})
+    return posts
 
-    # מפרקים את הטקסט הארוך חזרה לרשימה של מודעות בודדות
-    posts = raw_text.split("--- מודעה הבאה ---")
 
-    clean_apartments = []
-
+def load_posts(json_path):
+    with open(json_path, encoding="utf-8") as file:
+        posts = json.load(file)
+    # Image paths in the file are relative to the file itself.
+    base_dir = Path(json_path).parent
     for post in posts:
-        # מדלגים על פוסטים ריקים או קצרים מדי
-        if len(post.strip()) < 10:
+        post["images"] = [
+            image if image.startswith("http") else str(base_dir / image)
+            for image in post.get("images", [])
+        ]
+    return posts
+
+
+def merge(text_result, image_result):
+    """Combine details from the post text and from its images.
+
+    The typed text wins when both have a value; the image fills the gaps.
+    """
+    merged = Apartment(source="text+image")
+    for field_name in vars(merged):
+        if field_name == "source":
             continue
+        text_value = getattr(text_result, field_name)
+        image_value = getattr(image_result, field_name)
+        if field_name == "features":
+            merged.features = sorted(set(text_value) | set(image_value))
+        else:
+            setattr(merged, field_name, text_value if text_value is not None else image_value)
+    return merged
 
-        # שימוש ב-Regex כדי למצוא את כל המספרים בפוסט (כולל כאלו עם פסיק כמו 4,500)
-        numbers_found = re.findall(r'[\d,]+', post)
 
-        price = None
-        for num_str in numbers_found:
+def clean_post(post):
+    """Return a clean Apartment for one post, or None if it isn't a usable listing."""
+    text = post.get("text", "")
+    if is_seeker_post(text):
+        return None
 
-            # מנקים את הפסיק (אם יש) והופכים ממחרוזת למספר שלם
-            clean_str = num_str.replace(',', '')
-            if clean_str.isdigit():
-                num = int(clean_str)
+    image_text = "\n".join(read_text_from_image(image) for image in post.get("images", []))
 
-            # מסננים: האם זה נראה כמו שכר דירה הגיוני בתל אביב?
-            if 1500 <= num <= 20000:
-                price = num
-                break  # מצאנו מחיר, אפשר לעצור את החיפוש בפוסט הזה
+    text_result = parse_apartment(text, source="text")
+    if image_text.strip():
+        image_result = parse_apartment(image_text, source="image")
+        apartment = merge(text_result, image_result) if text.strip() else image_result
+    else:
+        apartment = text_result
 
-        # מכניסים לרשימה *רק* מודעות שהצלחנו לחלץ מהן מחיר
-        if price is not None:
-            apartment_data = {
-                "price": price,
-                "text_snippet": post.strip()[:100] + "..."  # שומרים הצצה קטנה לטקסט לבקרה
-            }
-            clean_apartments.append(apartment_data)
+    return apartment if apartment.has_core_details() else None
 
-    print(f"סוננו ונוקו {len(clean_apartments)} דירות רלוונטיות.")
-    return clean_apartments
+
+def clean_apartments_data(posts):
+    """Clean a list of posts (or the scraper's raw string) into apartment dicts."""
+    if isinstance(posts, str):
+        posts = split_raw_posts(posts)
+
+    print(f"Cleaning {len(posts)} posts...")
+    apartments = []
+    for post in posts:
+        apartment = clean_post(post)
+        if apartment is not None:
+            record = {"post_id": post.get("id")}
+            record.update(apartment.to_dict())
+            apartments.append(record)
+
+    print(f"Kept {len(apartments)} apartment listings, skipped {len(posts) - len(apartments)}.")
+    return apartments
+
+
+def save_to_csv(apartments, csv_path):
+    Path(csv_path).parent.mkdir(parents=True, exist_ok=True)
+    fieldnames = ["post_id"] + list(Apartment().to_dict().keys())
+    # utf-8-sig so Hebrew shows correctly when the file is opened in Excel.
+    with open(csv_path, "w", newline="", encoding="utf-8-sig") as file:
+        writer = csv.DictWriter(file, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(apartments)
+
+
+def save_to_json(apartments, json_path):
+    Path(json_path).parent.mkdir(parents=True, exist_ok=True)
+    with open(json_path, "w", encoding="utf-8") as file:
+        json.dump(apartments, file, ensure_ascii=False, indent=2)
