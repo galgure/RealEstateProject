@@ -112,13 +112,18 @@ def scrape_facebook_group(group_url, scrolls=10):
     print("Opening Chrome...")
     driver = open_browser()
     try:
+        driver.get("https://www.facebook.com/")
+        time.sleep(3)
+        # Facebook sets the "c_user" cookie only when you are logged in.
+        # Without logging in, a group shows just one or two preview posts.
+        while not driver.get_cookie("c_user"):
+            input("\nLog in to Facebook in the Chrome window and finish any security checks.\n"
+                  "Take your time, Chrome stays open. When you see your Facebook feed, "
+                  "come back here and press Enter...")
+        print("Logged in. Opening the group...")
+
         driver.get(group_url)
-        time.sleep(5)
-        if "login" in driver.current_url or not driver.find_elements("xpath", "//div[@role='feed']"):
-            input("Log in to Facebook in the Chrome window (only needed once), "
-                  "then come back here and press Enter...")
-            driver.get(group_url)
-            time.sleep(5)
+        time.sleep(6)
 
         posts = {}
         for scroll in range(1, scrolls + 1):
