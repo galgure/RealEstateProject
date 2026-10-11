@@ -42,8 +42,30 @@ def open_browser():
     options = webdriver.ChromeOptions()
     options.add_argument(f"--user-data-dir={PROFILE_DIR}")
     options.add_argument("--lang=he")
+    # Without these, Chrome announces it is automated and Facebook stops loading new posts.
+    options.add_argument("--disable-blink-features=AutomationControlled")
+    options.add_experimental_option("excludeSwitches", ["enable-automation"])
     service = Service(ChromeDriverManager().install())
     return webdriver.Chrome(service=service, options=options)
+
+
+def newest_first(url):
+    """Ask Facebook to sort the group by new posts instead of "top posts"."""
+    separator = "&" if "?" in url else "?"
+    return url if "sorting_setting=" in url else f"{url}{separator}sorting_setting=CHRONOLOGICAL"
+
+
+def scroll_and_wait(driver, max_wait=15):
+    """Scroll down step by step, like a person, and wait until new posts finish loading."""
+    old_height = driver.execute_script("return document.body.scrollHeight")
+    for _ in range(4):
+        driver.execute_script("window.scrollBy(0, window.innerHeight * 0.8);")
+        time.sleep(0.7)
+    for _ in range(max_wait):
+        time.sleep(1)
+        if driver.execute_script("return document.body.scrollHeight") > old_height:
+            time.sleep(1)  # give the new posts a moment to fill in their text
+            return
 
 
 def expand_long_posts(driver):
@@ -72,7 +94,9 @@ def _post_text(post_element):
     for selector in MESSAGE_SELECTORS:
         message = post_element.select_one(selector)
         if message:
-            return message.get_text(separator="\n", strip=True)
+            text = message.get_text(separator="\n", strip=True)
+            # Drop the "See less" / "See more" button text at the end of the post.
+            return re.sub(r"\n(?:פחות|עוד|See less|See more)$", "", text)
     return ""
 
 
@@ -154,8 +178,10 @@ def scrape_facebook_group(group_url, scrolls=10):
                   "come back here and press Enter...")
         print("Logged in. Opening the group...")
 
-        driver.get(group_url)
-        time.sleep(6)
+        driver.get(group_url)  # share links (facebook.com/share/g/...) redirect to the group itself
+        time.sleep(5)
+        driver.get(newest_first(driver.current_url))
+        time.sleep(5)
 
         posts = {}
         for scroll in range(1, scrolls + 1):
@@ -164,8 +190,7 @@ def scrape_facebook_group(group_url, scrolls=10):
             for post in extract_posts_from_html(driver.page_source):
                 posts[post["id"]] = post
             print(f"Scroll {scroll}/{scrolls}: {len(posts)} posts so far")
-            driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
-            time.sleep(3)
+            scroll_and_wait(driver)
 
         # Keep a copy of the last page so the selectors can be fixed if Facebook changes its layout.
         DEBUG_PAGE.parent.mkdir(exist_ok=True)

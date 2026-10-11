@@ -59,3 +59,9 @@ def test_neighborhood_and_immediate_entry():
 def test_seeker_posts_are_detected():
     assert is_seeker_post("מחפשת דירת 2 חדרים בגבעתיים")
     assert not is_seeker_post("דירת 2 חדרים להשכרה בגבעתיים")
+
+
+def test_city_abbreviations():
+    assert parse_apartment('דירה להשכרה בבסר שרונה ת"א').city == "תל אביב"
+    assert parse_apartment('2 חדרים בת"א').city == "תל אביב"  # with the "ב" (in) prefix
+    assert parse_apartment('2 חדרים, ר"ג').city == "רמת גן"

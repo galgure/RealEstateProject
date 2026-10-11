@@ -147,10 +147,20 @@ def extract_phone(text):
     return "0{}-{}{}".format(*match.groups())
 
 
+# Short forms people use in posts, e.g. ת"א for Tel Aviv.
+CITY_ABBREVIATIONS = {
+    'ת"א': "תל אביב", 'ר"ג': "רמת גן", 'ב"ש': "באר שבע", 'פ"ת': "פתח תקווה",
+    'ראשל"צ': "ראשון לציון", "פתח תקוה": "פתח תקווה", "תל-אביב": "תל אביב",
+}
+
+
 def extract_city(text):
     for city in KNOWN_CITIES:
         if city in text:
-            return "פתח תקווה" if city == "פתח תקוה" else city
+            return CITY_ABBREVIATIONS.get(city, city)
+    for short, city in CITY_ABBREVIATIONS.items():
+        if re.search(rf"(?<![\u0590-\u05FF])[בלמ]?{re.escape(short)}(?![\u0590-\u05FF])", text):
+            return city
     return None
 
 

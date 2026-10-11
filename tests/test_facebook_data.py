@@ -66,3 +66,14 @@ def test_numbered_posts_include_photo_only_posts():
 
     assert [post["id"] for post in posts] == ["1", "2"]
     assert posts[1] == {"id": "2", "text": "", "images": ["https://scontent.xx.fbcdn.net/only-photo.jpg"]}
+
+
+def test_newest_first_adds_sorting_once():
+    from facebook_data import newest_first
+
+    assert newest_first("https://www.facebook.com/groups/123/") == \
+        "https://www.facebook.com/groups/123/?sorting_setting=CHRONOLOGICAL"
+    assert newest_first("https://www.facebook.com/groups/123/?ref=share") == \
+        "https://www.facebook.com/groups/123/?ref=share&sorting_setting=CHRONOLOGICAL"
+    assert newest_first("https://www.facebook.com/groups/123/?sorting_setting=TOP") == \
+        "https://www.facebook.com/groups/123/?sorting_setting=TOP"
