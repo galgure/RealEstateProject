@@ -57,3 +57,11 @@ def test_image_posts_are_read_with_ocr():
 @pytest.mark.skipif(not tesseract_available(), reason="Tesseract with Hebrew is not installed")
 def test_missing_image_returns_empty_text():
     assert read_text_from_image("does/not/exist.png") == ""
+
+
+def test_groups_file_skips_comments_and_blank_lines(tmp_path):
+    from main import read_groups
+    groups_file = tmp_path / "groups.txt"
+    groups_file.write_text("# my groups\nhttps://www.facebook.com/groups/1/\n\n  https://www.facebook.com/groups/2/  \n")
+    assert read_groups(groups_file) == ["https://www.facebook.com/groups/1/", "https://www.facebook.com/groups/2/"]
+    assert read_groups(tmp_path / "missing.txt") == []

@@ -6,7 +6,8 @@ Three tables:
                Keeping the raw text means a better parser can re-clean old posts
                later without scraping Facebook again.
 - apartments:  the clean apartment details parsed from each post (the "clean layer").
-- scrape_runs: one row per run: when it ran, where the posts came from, how many were new.
+- scrape_runs: one row per group per run: when it ran, where the posts came from,
+               how many were new, and whether it failed.
 
 Where the data goes:
 - If DATABASE_URL is set (in the environment or in a `.env` file), it uses that
@@ -21,7 +22,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy import (
     JSON, Boolean, Column, DateTime, Float, ForeignKey, Integer, MetaData, String, Table, Text,
-    create_engine, func, inspect, select, text,
+    bindparam, create_engine, func, inspect, select, text,
 )
 from sqlalchemy.dialects.postgresql import insert as postgres_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
@@ -36,6 +37,9 @@ raw_posts = Table(
     Column("group_url", String),
     Column("text", Text),
     Column("images", JSON),
+    # Text read from the images with OCR, saved the first time so re-cleaning
+    # doesn't download and read every image again (Facebook image links also expire).
+    Column("image_text", Text),
     Column("first_seen_at", DateTime(timezone=True), nullable=False),
     Column("last_seen_at", DateTime(timezone=True), nullable=False),
 )
@@ -68,6 +72,11 @@ scrape_runs = Table(
     Column("posts_found", Integer),
     Column("new_posts", Integer),
     Column("apartments_saved", Integer),
+    Column("status", String),  # "ok" or "failed"
+    # True when scrolling reached posts from an earlier run, False when it hit the scroll
+    # limit first (posts may have been missed: a sign to run more often).
+    Column("caught_up", Boolean),
+    Column("error", Text),
 )
 
 APARTMENT_FIELDS = [column.name for column in apartments.columns if column.name not in ("post_id", "parsed_at")]
@@ -101,7 +110,10 @@ def connect(url=None):
     url = url or database_url()
     if url.startswith("sqlite:///"):
         os.makedirs(os.path.dirname(url[len("sqlite:///"):]) or ".", exist_ok=True)
-    engine = create_engine(url)
+    # Neon closes connections that sit idle for a few minutes (for example while
+    # Chrome scrolls a big group). pool_pre_ping checks a connection before each
+    # use and quietly opens a new one if the old one was closed.
+    engine = create_engine(url, pool_pre_ping=True, pool_recycle=240)
     metadata.create_all(engine)
     add_missing_columns(engine)
     return engine
@@ -201,9 +213,23 @@ def load_raw_posts(engine):
                 "text": row["text"] or "",
                 # SQLite can hand JSON back as a string, PostgreSQL as a list.
                 "images": json.loads(row["images"]) if isinstance(row["images"], str) else (row["images"] or []),
+                "image_text": row["image_text"],
             }
             for row in rows
         ]
+
+
+def save_image_texts(engine, posts):
+    """Remember the OCR text of posts that were just read, for the next re-clean."""
+    rows = [{"id": str(post["id"]), "image_text": post["image_text"]}
+            for post in posts if post.get("image_text") is not None]
+    if not rows:
+        return
+    with engine.begin() as connection:
+        connection.execute(
+            raw_posts.update().where(raw_posts.c.post_id == bindparam("id")).values(image_text=bindparam("image_text")),
+            rows,
+        )
 
 
 def start_run(engine, source=None):
@@ -212,14 +238,27 @@ def start_run(engine, source=None):
         return result.inserted_primary_key[0]
 
 
-def finish_run(engine, run_id, posts_found, new_posts, apartments_saved):
+def finish_run(engine, run_id, posts_found, new_posts, apartments_saved, error=None, caught_up=None):
     with engine.begin() as connection:
         connection.execute(
             scrape_runs.update().where(scrape_runs.c.run_id == run_id).values(
                 finished_at=now(), posts_found=posts_found, new_posts=new_posts,
-                apartments_saved=apartments_saved,
+                apartments_saved=apartments_saved, status="failed" if error else "ok", error=error,
+                caught_up=caught_up,
             )
         )
+
+
+def visited_groups(engine):
+    """Groups collected successfully at least once before."""
+    with engine.connect() as connection:
+        return set(connection.scalars(select(scrape_runs.c.source).where(scrape_runs.c.status == "ok")))
+
+
+def known_post_ids(engine):
+    """Ids of every post already saved, so the scraper knows when to stop scrolling."""
+    with engine.connect() as connection:
+        return set(connection.scalars(select(raw_posts.c.post_id)))
 
 
 def count_rows(engine):

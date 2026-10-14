@@ -1,0 +1,3 @@
+# Facebook groups to collect, one link per line. Lines starting with # are skipped.
+# Copy this file to groups.txt and put your groups there (groups.txt is not uploaded to GitHub).
+https://www.facebook.com/groups/333022240594651/
