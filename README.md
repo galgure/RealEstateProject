@@ -55,6 +55,7 @@ Facebook group ──► raw_posts ──► parser ──► apartments
 | `facebook_data.py` | Collects post text and photo links from a Facebook group with Selenium |
 | `data_cleaner.py` | Stage 1: turns posts (text + images) into apartment records |
 | `apartment_parser.py` | Extracts each field (price, rooms, floor...) from Hebrew text |
+| `reference_data/` | Lists of Tel Aviv streets and neighborhoods used to recognize places in posts |
 | `image_reader.py` | OCR for images, with a fix for numbers Hebrew OCR gets wrong |
 | `sample_data/` | Sample posts and flyer images to run without Facebook |
 | `tests/` | Pytest tests for the parser and the cleaning stage |
