@@ -107,3 +107,40 @@ def test_street_named_first_wins_over_nearby_streets():
 def test_street_extraction(text, street, number):
     apartment = parse_apartment(text)
     assert (apartment.street, apartment.house_number) == (street, number)
+
+
+JAFFA_SHARED_POST = """להשכרה ברחוב מגן אברהם !!
+דירת 3 חדרים ענקיתתת עם חדרים גדולים ותקרות גבוהות כמו של פעם
+הדירה בקומה 1 עם שני כיווני אוויר, מטבח מופרד מהסלון, מרפסת סגורה, חיפויי עץ על הקירות
+הדירה מושלמת לשותפים : לכל אחד חדר ענקי, סלון מרווח מושלם לאירוח ומרפסת כיפית
+מיקום מעולה בצפון יפו: על ניסן נתיב, מטר מתחנת הרכבת הקלה ושדרות ירושלים, מטר מחוף הים, שוק הפשפשים וכל מה שכיף בעיר הזאת
+רק 3000 שקל לשותף! מחיר מצחיק
+כתובת: מגן אברהם 18
+מחיר: 6000 ש"ח
+גודל: 100 מטר בנוי + 7 מרפסת סגורה
+חניה: מלא מתחת לבניין
+קומה: 1
+כניסה: מיידית
+לקביעת פגישה בדירה דברו איתי
+054-0000000 ישראל ישראלי
+"הבניין" חברה לשיווק נדל"ן"""
+
+
+def test_shared_flat_with_address_label_and_agency():
+    apartment = parse_apartment(JAFFA_SHARED_POST)
+    assert apartment.price == 6000  # not the 3000 per roommate
+    assert apartment.rooms == 3
+    assert apartment.floor == 1
+    assert apartment.size_sqm == 100
+    assert apartment.city == "תל אביב"  # Jaffa, and "שדרות ירושלים" is a street, not Jerusalem
+    assert apartment.neighborhood == "צפון יפו"
+    assert (apartment.street, apartment.house_number) == ("מגן אברהם", 18)
+    assert apartment.broker is True  # a real-estate agency, even without the word "תיווך"
+
+
+def test_price_per_roommate_is_skipped():
+    assert parse_apartment("דירת 3 חדרים, 2500 ש\"ח לשותף, סה\"כ 7500 לחודש").price == 7500
+
+
+def test_jerusalem_boulevard_is_not_the_city():
+    assert parse_apartment("דירה ליד שדרות ירושלים ביפו").city == "תל אביב"

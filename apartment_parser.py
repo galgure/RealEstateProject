@@ -88,17 +88,24 @@ def _to_number(number_text):
     return float(number_text.replace(",", ""))
 
 
+# "3000 לשותף" is the price per roommate, not the rent of the apartment.
+PER_PERSON = re.compile(r'\s*(?:₪|ש"ח|שח|שקל(?:ים)?|ש\'ח)?\s*(?:ל|פר |לכל )(?:שותף|שותפה|אחד|אחת|אדם|נפש|חדר|דייר)')
+
+
 def extract_price(text):
-    # 1. A number next to a currency sign or a "price" word is the most reliable.
+    # 1. A number after a "price" word, or next to a currency sign, is the most reliable.
+    #    The "price" word comes first: "מחיר: 6000" beats an earlier "3000 שקל לשותף".
     currency = r'(?:₪|ש"ח|שח|שקל(?:ים)?|ש\'ח)'
     price_words = r"(?:מחיר|שכר דירה|שכ\"ד|שכירות|להשכרה ב)"
     patterns = [
+        rf"{price_words}\s*:?\s*(\d{{1,2}}[,.]?\d{{3}})",
         rf"(\d{{1,2}}[,.]?\d{{3}})\s*{currency}",
         rf"{currency}\s*(\d{{1,2}}[,.]?\d{{3}})",
-        rf"{price_words}\s*:?\s*(\d{{1,2}}[,.]?\d{{3}})",
     ]
     for pattern in patterns:
         for match in re.finditer(pattern, text):
+            if PER_PERSON.match(text, match.end(1)):
+                continue
             value = int(_to_number(match.group(1).replace(".", "")))
             if MIN_RENT <= value <= MAX_RENT:
                 return value
@@ -107,7 +114,7 @@ def extract_price(text):
     #    skipping numbers that are part of a phone number or a size.
     for match in re.finditer(r"(?<![\d-])(\d{1,2},?\d{3})(?![\d-])", text):
         following = text[match.end():match.end() + 6]
-        if re.match(r'\s*(מ"ר|מטר|מ\'|מר)', following):
+        if re.match(r'\s*(מ"ר|מטר|מ\'|מר)', following) or PER_PERSON.match(text, match.end()):
             continue
         value = int(_to_number(match.group(1)))
         if MIN_RENT <= value <= MAX_RENT:
@@ -153,12 +160,16 @@ def extract_phone(text):
 CITY_ABBREVIATIONS = {
     'ת"א': "תל אביב", 'ר"ג': "רמת גן", 'ב"ש': "באר שבע", 'פ"ת': "פתח תקווה",
     'ראשל"צ': "ראשון לציון", "פתח תקוה": "פתח תקווה", "תל-אביב": "תל אביב",
+    "יפו": "תל אביב",  # Jaffa is part of the city of Tel Aviv-Yafo
 }
 
 
 def extract_city(text):
     for city in KNOWN_CITIES:
-        if city in text:
+        for match in re.finditer(re.escape(city), text):
+            # "שדרות ירושלים" or "רחוב חיפה" is a street named after a city, not the city.
+            if re.search(r"(?:שדרות|שד'|רחוב|רח'|דרך)\s*$", text[max(0, match.start() - 8):match.start()]):
+                continue
             return CITY_ABBREVIATIONS.get(city, city)
     for short, city in CITY_ABBREVIATIONS.items():
         if re.search(rf"(?<![\u0590-\u05FF])[בלמ]?{re.escape(short)}(?![\u0590-\u05FF])", text):
@@ -215,6 +226,15 @@ def find_known_places(text, places):
     return sorted(found)
 
 
+# Words that mean the next place is nearby, not where the apartment is
+# ("מטר משדרות ירושלים", "ליד רחוב יחזקאל", "דקות מהים").
+NEARBY = re.compile(r"(?:מטר|דקות|דקה|ליד|קרוב|סמוך|מול|פינת|בין|מרחק)[^.,\n]{0,15}$")
+
+
+def is_nearby_mention(text, position):
+    return bool(NEARBY.search(text[max(0, position - 25):position]))
+
+
 def extract_neighborhood(text):
     known = find_known_places(text, TEL_AVIV_NEIGHBORHOODS)
     if known:
@@ -234,7 +254,14 @@ def extract_street(text):
 
     The number is None when the post doesn't give one.
     """
-    known = find_known_places(text, TEL_AVIV_STREETS)
+    # 0. An explicit address line: "כתובת: מגן אברהם 18".
+    label = re.search(r"(?:כתובת|כתובת הדירה)\s*:\s*([\u0590-\u05FF\"' ]+?)\s*(?:(\d{1,3})\b|(?=\s*(?:[,\n.]|$)))", text)
+    if label and label.group(1).strip():
+        name = label.group(1).strip()
+        name = next((known for variant, known in TEL_AVIV_STREETS if variant == name), name)
+        return name, int(label.group(2)) if label.group(2) else None
+
+    known = [place for place in find_known_places(text, TEL_AVIV_STREETS) if not is_nearby_mention(text, place[0])]
     with_number = [place for place in known if place[2]]
     if with_number:
         _, name, number = with_number[0]
@@ -274,6 +301,9 @@ def extract_broker(text):
     if re.search(r"(?:ללא|בלי|לא)\s+(?:דמי\s+)?תיווך", text):
         return False
     if "תיווך" in text or "מתווך" in text:
+        return True
+    # Agencies often sign with their company name instead of the word "תיווך".
+    if re.search(r'נדל"ן|נדלן|שיווק נכסים|סוכנות|בבלעדיות|בלעדיות|רימקס|RE/?MAX|אנגלו סכסון', text, re.IGNORECASE):
         return True
     return None
 
