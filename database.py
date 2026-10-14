@@ -107,7 +107,10 @@ def connect(url=None):
     url = url or database_url()
     if url.startswith("sqlite:///"):
         os.makedirs(os.path.dirname(url[len("sqlite:///"):]) or ".", exist_ok=True)
-    engine = create_engine(url)
+    # Neon closes connections that sit idle for a few minutes (for example while
+    # Chrome scrolls a big group). pool_pre_ping checks a connection before each
+    # use and quietly opens a new one if the old one was closed.
+    engine = create_engine(url, pool_pre_ping=True, pool_recycle=240)
     metadata.create_all(engine)
     add_missing_columns(engine)
     return engine
