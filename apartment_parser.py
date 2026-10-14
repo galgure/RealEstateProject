@@ -1,0 +1,233 @@
+"""
+Extract structured apartment details from the free text of a rental post.
+
+Facebook rental posts in Israel are written in Hebrew, with no fixed format.
+This module uses regular expressions to pull out the fields we care about
+(price, rooms, size, floor, location, phone, entry date and features) and
+returns them as an `Apartment` object.
+
+The same parser works for post text and for text read from an image with OCR,
+since both end up as plain Hebrew text.
+"""
+
+import re
+from dataclasses import dataclass, field, asdict
+
+# Reasonable monthly rent range in Israel, used to tell a price from other numbers.
+MIN_RENT = 1000
+MAX_RENT = 30000
+
+KNOWN_CITIES = [
+    "תל אביב", "ירושלים", "חיפה", "באר שבע", "רמת גן", "גבעתיים", "חולון",
+    "בת ים", "ראשון לציון", "פתח תקווה", "פתח תקוה", "הרצליה", "רעננה",
+    "כפר סבא", "נתניה", "רחובות", "אשדוד", "אשקלון", "בני ברק", "הוד השרון",
+    "רמת השרון", "מודיעין", "נס ציונה", "יפו", "קרית אונו", "אור יהודה",
+]
+
+# Hebrew number words that commonly appear in posts ("שלושה חדרים", "קומה שנייה").
+ROOM_WORDS = {
+    "חדר אחד": 1, "חדר וחצי": 1.5, "שני חדרים": 2, "שלושה חדרים": 3,
+    "ארבעה חדרים": 4, "חמישה חדרים": 5, "שישה חדרים": 6,
+}
+FLOOR_WORDS = {
+    "קרקע": 0, "ראשונה": 1, "שנייה": 2, "שניה": 2, "שלישית": 3, "רביעית": 4,
+    "חמישית": 5, "שישית": 6, "שביעית": 7, "שמינית": 8, "תשיעית": 9, "עשירית": 10,
+}
+
+# Feature name -> words that mean the apartment has it.
+FEATURE_KEYWORDS = {
+    "parking": ["חניה", "חנייה", "חניית"],
+    "balcony": ["מרפסת"],
+    "safe_room": ['ממ"ד', "ממד"],
+    "elevator": ["מעלית"],
+    "furnished": ["מרוהטת", "מרוהט", "ריהוט מלא"],
+    "air_conditioning": ["מזגן", "מזגנים", "מיזוג"],
+    "pets_allowed": ["בעלי חיים", "חיות מחמד", "ידידותית לכלבים"],
+}
+
+# Posts from people *looking* for an apartment are not listings, so we drop them.
+SEEKER_PATTERN = re.compile(r"(מחפש|מחפשת|מחפשים)\s+(דירה|דירת|חדר|יחידת)")
+
+
+@dataclass
+class Apartment:
+    price: int | None = None
+    rooms: float | None = None
+    size_sqm: int | None = None
+    floor: int | None = None
+    city: str | None = None
+    neighborhood: str | None = None
+    street: str | None = None
+    phone: str | None = None
+    entry_date: str | None = None
+    broker: bool | None = None
+    features: list[str] = field(default_factory=list)
+    source: str = "text"  # "text", "image" or "text+image"
+
+    def to_dict(self):
+        data = asdict(self)
+        data["features"] = ", ".join(self.features)
+        return data
+
+    def has_core_details(self):
+        """A post is useful only if we found at least a price or a room count."""
+        return self.price is not None or self.rooms is not None
+
+
+def normalize_text(text):
+    """Unify Hebrew punctuation and whitespace so the patterns stay simple."""
+    text = text.replace("\u05f4", '"').replace("\u05f3", "'")  # ״ ׳ -> " '
+    text = text.replace("“", '"').replace("”", '"')
+    text = re.sub(r"[\u200e\u200f\u202a-\u202e]", "", text)  # invisible direction marks
+    return re.sub(r"[ \t]+", " ", text)
+
+
+def _to_number(number_text):
+    return float(number_text.replace(",", ""))
+
+
+def extract_price(text):
+    # 1. A number next to a currency sign or a "price" word is the most reliable.
+    currency = r'(?:₪|ש"ח|שח|שקל(?:ים)?|ש\'ח)'
+    price_words = r"(?:מחיר|שכר דירה|שכ\"ד|שכירות|להשכרה ב)"
+    patterns = [
+        rf"(\d{{1,2}}[,.]?\d{{3}})\s*{currency}",
+        rf"{currency}\s*(\d{{1,2}}[,.]?\d{{3}})",
+        rf"{price_words}\s*:?\s*(\d{{1,2}}[,.]?\d{{3}})",
+    ]
+    for pattern in patterns:
+        for match in re.finditer(pattern, text):
+            value = int(_to_number(match.group(1).replace(".", "")))
+            if MIN_RENT <= value <= MAX_RENT:
+                return value
+
+    # 2. Fall back to any standalone 4-5 digit number in the rent range,
+    #    skipping numbers that are part of a phone number or a size.
+    for match in re.finditer(r"(?<![\d-])(\d{1,2},?\d{3})(?![\d-])", text):
+        following = text[match.end():match.end() + 6]
+        if re.match(r'\s*(מ"ר|מטר|מ\'|מר)', following):
+            continue
+        value = int(_to_number(match.group(1)))
+        if MIN_RENT <= value <= MAX_RENT:
+            return value
+    return None
+
+
+def extract_rooms(text):
+    match = re.search(r"(\d+(?:\.5)?)\s*(?:חדרים|חדר|חד'|חד\b)", text)
+    if match:
+        return float(match.group(1))
+    for words, value in ROOM_WORDS.items():
+        if words in text:
+            return value
+    if re.search(r"דירת\s+חדר\b|סטודיו|יחידת דיור", text):
+        return 1.0
+    return None
+
+
+def extract_size(text):
+    match = re.search(r'(?<!\d)(\d{2,3})\s*(?:מ"ר|מטר|מ\'ר|מר\b|sqm|m2)', text)
+    return int(match.group(1)) if match else None
+
+
+def extract_floor(text):
+    match = re.search(r"קומה\s*:?\s*(\d{1,2})", text)
+    if match:
+        return int(match.group(1))
+    match = re.search(r"קומ(?:ה|ת)\s+(" + "|".join(FLOOR_WORDS) + r")", text)
+    if match:
+        return FLOOR_WORDS[match.group(1)]
+    return None
+
+
+def extract_phone(text):
+    match = re.search(r"(?:\+972[\s-]?|0)(5\d)[\s-]?(\d{3})[\s-]?(\d{4})\b", text)
+    if not match:
+        return None
+    return "0{}-{}{}".format(*match.groups())
+
+
+# Short forms people use in posts, e.g. ת"א for Tel Aviv.
+CITY_ABBREVIATIONS = {
+    'ת"א': "תל אביב", 'ר"ג': "רמת גן", 'ב"ש': "באר שבע", 'פ"ת': "פתח תקווה",
+    'ראשל"צ': "ראשון לציון", "פתח תקוה": "פתח תקווה", "תל-אביב": "תל אביב",
+}
+
+
+def extract_city(text):
+    for city in KNOWN_CITIES:
+        if city in text:
+            return CITY_ABBREVIATIONS.get(city, city)
+    for short, city in CITY_ABBREVIATIONS.items():
+        if re.search(rf"(?<![\u0590-\u05FF])[בלמ]?{re.escape(short)}(?![\u0590-\u05FF])", text):
+            return city
+    return None
+
+
+def extract_neighborhood(text):
+    match = re.search(r"(?:בשכונת|שכונת|שכונה)\s+([\u0590-\u05FF\"']+(?:\s[\u0590-\u05FF\"']+)?)", text)
+    return _strip_trailing_words(match.group(1)) if match else None
+
+
+def extract_street(text):
+    match = re.search(r"(?:ברחוב|ברח'|רחוב|רח')\s+([\u0590-\u05FF\"']+(?:\s[\u0590-\u05FF\"']+)?)(?:\s+(\d{1,3}))?", text)
+    if not match:
+        return None
+    street = _strip_trailing_words(match.group(1))
+    return f"{street} {match.group(2)}" if match.group(2) else street
+
+
+def _strip_trailing_words(name):
+    """Drop common words that tend to get caught after a place name."""
+    stop_words = {"דירה", "דירת", "להשכרה", "קומה", "בקומה", "ליד", "קרוב", "עם", "מתפנה", "בעיר", "ב"}
+    words = [w for w in name.split() if w not in stop_words]
+    return " ".join(words) or None
+
+
+def extract_entry_date(text):
+    if re.search(r"כניסה\s+(?:מיידית|מידית|מיד)", text):
+        return "immediate"
+    match = re.search(r"כניסה\s*(?:ב-?|מ-?|:)?\s*(\d{1,2}[./]\d{1,2}(?:[./]\d{2,4})?)", text)
+    return match.group(1).replace(".", "/") if match else None
+
+
+def extract_broker(text):
+    if re.search(r"(?:ללא|בלי|לא)\s+(?:דמי\s+)?תיווך", text):
+        return False
+    if "תיווך" in text or "מתווך" in text:
+        return True
+    return None
+
+
+def extract_features(text):
+    found = []
+    for feature, keywords in FEATURE_KEYWORDS.items():
+        for keyword in keywords:
+            # "ללא חניה" / "בלי מעלית" means the apartment does NOT have it.
+            if re.search(rf"(?<!ללא )(?<!בלי )(?<!אין ){re.escape(keyword)}", text):
+                found.append(feature)
+                break
+    return found
+
+
+def is_seeker_post(text):
+    return bool(SEEKER_PATTERN.search(normalize_text(text)))
+
+
+def parse_apartment(text, source="text"):
+    """Turn the text of one post into an Apartment."""
+    text = normalize_text(text)
+    return Apartment(
+        price=extract_price(text),
+        rooms=extract_rooms(text),
+        size_sqm=extract_size(text),
+        floor=extract_floor(text),
+        city=extract_city(text),
+        neighborhood=extract_neighborhood(text),
+        street=extract_street(text),
+        phone=extract_phone(text),
+        entry_date=extract_entry_date(text),
+        broker=extract_broker(text),
+        features=extract_features(text),
+        source=source,
+    )

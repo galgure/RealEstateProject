@@ -1,0 +1,11 @@
+# Cleaning stage
+pytesseract==0.3.13
+Pillow>=10.0
+
+# Facebook scraping (only needed with --group)
+selenium>=4.20
+webdriver-manager>=4.0
+beautifulsoup4>=4.12
+
+# Tests
+pytest>=8.0
