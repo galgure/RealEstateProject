@@ -17,9 +17,9 @@ From a post like:
 
 it produces:
 
-| price | rooms | size_sqm | floor | city | street | phone | entry_date | broker | features |
-|---|---|---|---|---|---|---|---|---|---|
-| 7800 | 3.0 | 70 | 3 | תל אביב | דיזנגוף 120 | 054-1234567 | 1/11 | False | elevator |
+| price | rooms | size_sqm | floor | city | street | house_number | phone | entry_date | broker | features |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 7800 | 3.0 | 70 | 3 | תל אביב | דיזנגוף | 120 | 054-1234567 | 1/11 | False | elevator |
 
 It also drops posts that aren't listings, such as people looking for an
 apartment or selling furniture.

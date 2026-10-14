@@ -21,7 +21,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy import (
     JSON, Boolean, Column, DateTime, Float, ForeignKey, Integer, MetaData, String, Table, Text,
-    create_engine, func, select,
+    create_engine, func, inspect, select, text,
 )
 from sqlalchemy.dialects.postgresql import insert as postgres_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
@@ -50,6 +50,7 @@ apartments = Table(
     Column("city", String),
     Column("neighborhood", String),
     Column("street", String),
+    Column("house_number", Integer),
     Column("phone", String),
     Column("entry_date", String),
     Column("broker", Boolean),
@@ -102,7 +103,26 @@ def connect(url=None):
         os.makedirs(os.path.dirname(url[len("sqlite:///"):]) or ".", exist_ok=True)
     engine = create_engine(url)
     metadata.create_all(engine)
+    add_missing_columns(engine)
     return engine
+
+
+def add_missing_columns(engine):
+    """Add columns that were added to the code after the table was first created.
+
+    create_all() only creates tables that don't exist yet, so a database made
+    by an older version (like house_number, added later) would miss the new
+    column. New columns start out empty; `python main.py --reparse` fills them.
+    """
+    inspector = inspect(engine)
+    with engine.begin() as connection:
+        for table in metadata.sorted_tables:
+            existing = {column["name"] for column in inspector.get_columns(table.name)}
+            for column in table.columns:
+                if column.name not in existing:
+                    column_type = column.type.compile(dialect=engine.dialect)
+                    connection.execute(text(f'ALTER TABLE {table.name} ADD COLUMN "{column.name}" {column_type}'))
+                    print(f"Added new column {table.name}.{column.name}")
 
 
 def describe(engine):

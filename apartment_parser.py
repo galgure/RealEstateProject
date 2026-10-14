@@ -59,6 +59,7 @@ class Apartment:
     city: str | None = None
     neighborhood: str | None = None
     street: str | None = None
+    house_number: int | None = None
     phone: str | None = None
     entry_date: str | None = None
     broker: bool | None = None
@@ -199,12 +200,13 @@ def find_known_places(text, places):
     """Every known place mentioned in the text, as (position, name, house number or None).
 
     A place may have a one-letter prefix (בדיזנגוף, לרוטשילד) and must stand
-    as its own word, so "הרצליה" doesn't count as "הרצל".
+    as its own word, so "הרצליה" doesn't count as "הרצל". Names right after "פארק" or
+    "שכונת" are a park or a neighborhood, not the street.
     """
     found = []
     taken = set()  # character positions already used by a longer name
     for variant, name in places:
-        pattern = rf"(?<![\u0590-\u05FF])(?<!פארק )[בלומ]?{re.escape(variant)}(?![\u0590-\u05FF])(?:\s+(\d{{1,3}})(?!\d)(?!\s*(?:חד|מ\"ר|מטר|קומ)))?"
+        pattern = rf"(?<![\u0590-\u05FF])(?<!פארק )(?<!שכונת )[בלומ]?{re.escape(variant)}(?![\u0590-\u05FF])(?:\s+(\d{{1,3}})(?!\d)(?!\s*(?:חד|מ\"ר|מטר|קומ)))?"
         for match in re.finditer(pattern, text):
             if any(position in taken for position in range(match.start(), match.end())):
                 continue
@@ -222,25 +224,27 @@ def extract_neighborhood(text):
 
 
 def extract_street(text):
-    """Find the apartment's street.
+    """Find the apartment's street and house number, as (street, number).
 
     1. A known Tel Aviv street with a house number ("דיזנגוף 120").
     2. Otherwise the first known street mentioned. Posts usually name the
        apartment's street first and nearby streets after it
        ("דיזנגוף ליד רחוב יחזקאל").
     3. Otherwise whatever follows the word "רחוב", for streets not on the list.
+
+    The number is None when the post doesn't give one.
     """
     known = find_known_places(text, TEL_AVIV_STREETS)
     with_number = [place for place in known if place[2]]
     if with_number:
         _, name, number = with_number[0]
-        return f"{name} {number}"
+        return name, int(number)
     if known:
-        return known[0][1]
+        return known[0][1], None
 
     match = re.search(r"(?:ברחוב|ברח'|רחוב|רח')\s+([\u0590-\u05FF\"']+)(?:\s([\u0590-\u05FF\"']+))?(?:\s+(\d{1,3}))?", text)
     if not match or match.group(1) in NOT_A_STREET or match.group(1) in STOP_WORDS:
-        return None
+        return None, None
     street = match.group(1)
     second = match.group(2)
     # Keep a second word only if it looks like part of the name ("בר כוכבא", "הנרייטה סולד"),
@@ -250,7 +254,7 @@ def extract_street(text):
         number = match.group(3)
     else:
         number = match.group(3) if not second else None
-    return f"{street} {number}" if number else street
+    return street, int(number) if number else None
 
 
 def _strip_trailing_words(name):
@@ -293,6 +297,7 @@ def parse_apartment(text, source="text"):
     """Turn the text of one post into an Apartment."""
     text = normalize_text(text)
     neighborhood = extract_neighborhood(text)
+    street, house_number = extract_street(text)
     city = extract_city(text)
     if city is None and neighborhood in {name for _, name in TEL_AVIV_NEIGHBORHOODS}:
         city = "תל אביב"  # a Tel Aviv neighborhood like "הצפון הישן" tells us the city
@@ -303,7 +308,8 @@ def parse_apartment(text, source="text"):
         floor=extract_floor(text),
         city=city,
         neighborhood=neighborhood,
-        street=extract_street(text),
+        street=street,
+        house_number=house_number,
         phone=extract_phone(text),
         entry_date=extract_entry_date(text),
         broker=extract_broker(text),

@@ -81,3 +81,11 @@ def test_neon_link_uses_psycopg_driver(monkeypatch):
 def test_no_database_url_uses_local_file(monkeypatch):
     monkeypatch.setenv("DATABASE_URL", "")
     assert database.database_url() == database.LOCAL_DATABASE
+
+
+def test_new_column_is_added_to_an_older_table(engine):
+    with engine.begin() as connection:
+        connection.execute(database.text("ALTER TABLE apartments DROP COLUMN house_number"))
+    database.add_missing_columns(engine)
+    columns = {column["name"] for column in database.inspect(engine).get_columns("apartments")}
+    assert "house_number" in columns
