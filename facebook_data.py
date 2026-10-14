@@ -36,6 +36,8 @@ MESSAGE_SELECTORS = [
 ]
 # After this many posts that are already in the database, the rest of the group is old.
 STOP_AFTER_KNOWN = 5
+# The first visit to a group only needs recent posts, not its whole history.
+FIRST_VISIT_SCROLLS = 10
 # Pause between groups, in seconds, so the visits don't come in a fast, regular rhythm.
 PAUSE_BETWEEN_GROUPS = (30, 90)
 POST_LINK = re.compile(r"/(?:posts|permalink)/(\d+)|[?&]story_fbid=(\d+)|multi_permalinks=(\d+)")
@@ -189,12 +191,15 @@ def wait_for_login(driver):
 
 
 def collect_group_posts(driver, group_url, max_scrolls=10, known_ids=()):
-    """Scroll one group and return its posts.
+    """Scroll one group and return (posts, caught_up).
 
     The group is sorted newest first, so once we reach posts that are already
     in the database, everything further down is old too. We stop after seeing
     STOP_AFTER_KNOWN of them instead of always scrolling `max_scrolls` times.
     That keeps scheduled runs short.
+
+    caught_up is False when we hit `max_scrolls` before reaching saved posts,
+    which means some posts since the last run may have been missed.
     """
     known_ids = set(known_ids)
     driver.get(group_url)  # share links (facebook.com/share/g/...) redirect to the group itself
@@ -214,18 +219,20 @@ def collect_group_posts(driver, group_url, max_scrolls=10, known_ids=()):
             print("Reached posts saved in an earlier run, stopping here.")
             break
         scroll_and_wait(driver)
+    caught_up = already_saved >= STOP_AFTER_KNOWN
 
     # Keep a copy of the last page so the selectors can be fixed if Facebook changes its layout.
     DEBUG_PAGE.parent.mkdir(exist_ok=True)
     DEBUG_PAGE.write_text(driver.page_source, encoding="utf-8")
-    return list(posts.values())
+    return list(posts.values()), caught_up
 
 
-def scrape_groups(group_urls, max_scrolls=10, known_ids=()):
+def scrape_groups(group_urls, max_scrolls=10, known_ids=(), visited_groups=()):
     """Open Chrome once, log in once, and collect posts from every group.
 
-    Yields (group_url, posts, error) for each group. If one group fails, the
-    error is reported and the next group still runs.
+    Yields (group_url, posts, error, caught_up) for each group. If one group
+    fails, the error is reported and the next group still runs. A group not in
+    `visited_groups` is new, so it gets at most FIRST_VISIT_SCROLLS scrolls.
     """
     print("Opening Chrome...")
     driver = open_browser()
@@ -234,19 +241,21 @@ def scrape_groups(group_urls, max_scrolls=10, known_ids=()):
         for number, group_url in enumerate(group_urls):
             if number > 0:
                 time.sleep(random.uniform(*PAUSE_BETWEEN_GROUPS))
+            scrolls = max_scrolls if group_url in visited_groups else min(max_scrolls, FIRST_VISIT_SCROLLS)
             print(f"\nCollecting posts from {group_url}")
             try:
-                yield group_url, collect_group_posts(driver, group_url, max_scrolls, known_ids), None
+                posts, caught_up = collect_group_posts(driver, group_url, scrolls, known_ids)
+                yield group_url, posts, None, caught_up
             except Exception as error:  # noqa: BLE001 - any failure in one group shouldn't stop the others
                 print(f"Failed to collect {group_url}: {error}")
-                yield group_url, [], str(error)
+                yield group_url, [], str(error), None
     finally:
         driver.quit()
 
 
 def scrape_facebook_group(group_url, scrolls=10):
     """Collect posts from a single group (kept for running this file on its own)."""
-    for _, posts, error in scrape_groups([group_url], max_scrolls=scrolls):
+    for _, posts, error, _ in scrape_groups([group_url], max_scrolls=scrolls):
         if error:
             raise RuntimeError(error)
         return posts

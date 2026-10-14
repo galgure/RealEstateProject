@@ -72,14 +72,15 @@ def main():
             print(f"Scheduled run: waiting {delay / 60:.0f} minutes before opening Facebook")
             time.sleep(delay)
         print(f"Collecting from {len(groups)} group(s)")
-        batches = scrape_groups(groups, max_scrolls=args.scrolls, known_ids=database.known_post_ids(engine))
+        batches = scrape_groups(groups, max_scrolls=args.scrolls, known_ids=database.known_post_ids(engine),
+                                visited_groups=database.visited_groups(engine))
     else:
         print(f"No groups in {GROUPS_FILE}, using {args.posts}")
-        batches = [(args.posts, load_posts(args.posts), None)]
+        batches = [(args.posts, load_posts(args.posts), None, None)]
 
     all_posts, all_apartments = [], []
-    for source, posts, error in batches:
-        apartments = process(engine, source, posts, error, is_group=bool(groups))
+    for source, posts, error, caught_up in batches:
+        apartments = process(engine, source, posts, error, is_group=bool(groups), caught_up=caught_up)
         all_posts.extend(posts)
         all_apartments.extend(apartments)
 
@@ -89,7 +90,7 @@ def main():
     print_summary(engine)
 
 
-def process(engine, source, posts, error=None, is_group=True):
+def process(engine, source, posts, error=None, is_group=True, caught_up=None):
     """Save one group's posts, clean the new ones, and record the run."""
     run_id = database.start_run(engine, source)
     if error:
@@ -105,7 +106,9 @@ def process(engine, source, posts, error=None, is_group=True):
     for apartment in apartments:
         print(apartment)
     database.save_apartments(engine, apartments)
-    database.finish_run(engine, run_id, len(posts), len(new_posts), len(apartments))
+    database.finish_run(engine, run_id, len(posts), len(new_posts), len(apartments), caught_up=caught_up)
+    if caught_up is False:
+        print("Note: hit the scroll limit before reaching posts from the last run, some posts may be missed.")
     return apartments
 
 

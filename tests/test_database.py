@@ -94,8 +94,10 @@ def test_new_column_is_added_to_an_older_table(engine):
 def test_failed_group_is_recorded_and_others_still_run(engine):
     from main import process
     process(engine, "https://www.facebook.com/groups/broken/", [], error="page did not load")
-    process(engine, "https://www.facebook.com/groups/ok/", POSTS)
+    process(engine, "https://www.facebook.com/groups/ok/", POSTS, caught_up=True)
     with engine.connect() as connection:
         runs = connection.execute(database.select(database.scrape_runs).order_by("run_id")).mappings().all()
     assert [(run["status"], run["error"]) for run in runs] == [("failed", "page did not load"), ("ok", None)]
     assert database.known_post_ids(engine) == {"1", "2"}
+    assert runs[1]["caught_up"] is True
+    assert database.visited_groups(engine) == {"https://www.facebook.com/groups/ok/"}

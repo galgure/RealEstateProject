@@ -84,7 +84,10 @@ login is saved in `.chrome_profile/` (ignored by git), so later runs skip this
 step.
 
 Each group is sorted by new posts, and scrolling stops as soon as it reaches
-posts saved in an earlier run, so repeat runs are quick. If one group fails,
+posts saved in an earlier run, so repeat runs are quick. The first visit to a
+new group only collects its recent posts (10 scrolls). Each run records in
+`scrape_runs.caught_up` whether it reached the posts from the previous run,
+which shows whether running three times a day is often enough. If one group fails,
 the others still run, and the failure is recorded in `scrape_runs`.
 
 ```bash

@@ -125,7 +125,8 @@ def run_collect(monkeypatch, driver, known_ids, max_scrolls=30):
 def test_stops_scrolling_once_it_reaches_saved_posts(monkeypatch):
     driver = FakeDriver()
     known = set(driver.all_ids[6:])  # everything after the 6 newest posts was saved last run
-    posts = run_collect(monkeypatch, driver, known)
+    posts, caught_up = run_collect(monkeypatch, driver, known)
+    assert caught_up
     # 6 new posts + the first STOP_AFTER_KNOWN saved ones, not all 30
     assert len(posts) < 15
     assert {post["id"] for post in posts} >= set(driver.all_ids[:6])
@@ -133,5 +134,6 @@ def test_stops_scrolling_once_it_reaches_saved_posts(monkeypatch):
 
 def test_first_run_scrolls_up_to_the_limit(monkeypatch):
     driver = FakeDriver()
-    posts = run_collect(monkeypatch, driver, known_ids=set(), max_scrolls=4)
+    posts, caught_up = run_collect(monkeypatch, driver, known_ids=set(), max_scrolls=4)
     assert len(posts) == 12  # 4 scrolls x 3 posts, nothing known so no early stop
+    assert not caught_up  # hit the limit without reaching saved posts
