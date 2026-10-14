@@ -77,14 +77,19 @@ on your computer. Without it, data goes to `output/apartments.db`.
 
 ## Run
 
-To collect from a Facebook group, paste its link into `GROUP_URL` at the top
-of `main.py` and run it. Chrome opens; the first time, log in to Facebook in
-that window and press Enter in the terminal. The login is saved in
-`.chrome_profile/` (ignored by git), so later runs skip this step.
+To collect from Facebook groups, copy `groups.example.txt` to `groups.txt` and
+put one group link per line. Then run `python main.py`. Chrome opens; the first
+time, log in to Facebook in that window and press Enter in the terminal. The
+login is saved in `.chrome_profile/` (ignored by git), so later runs skip this
+step.
+
+Each group is sorted by new posts, and scrolling stops as soon as it reaches
+posts saved in an earlier run, so repeat runs are quick. If one group fails,
+the others still run, and the failure is recorded in `scrape_runs`.
 
 ```bash
-python main.py                               # GROUP_URL empty: clean the sample posts
-python main.py --group <group-url>           # scrape a group, then clean
+python main.py                               # collect every group in groups.txt (or the sample posts)
+python main.py --group <group-url>           # collect just this one group
 python main.py --posts output/raw_posts.json # load posts collected earlier
 python main.py --reparse                     # re-clean every post in the database
 pytest                                       # run the tests
@@ -96,12 +101,27 @@ Besides the database, each run also writes its new apartments to
 Tests run automatically on GitHub Actions on every push, against both SQLite
 and a real PostgreSQL database.
 
+## Running on a schedule
+
+```bash
+bash scripts/schedule_mac.sh install     # run automatically at 9:00, 15:00 and 21:00
+bash scripts/schedule_mac.sh run-now     # run once now, to test
+bash scripts/schedule_mac.sh status      # is it on, and the last lines of the log
+bash scripts/schedule_mac.sh uninstall   # turn it off
+```
+
+This uses launchd, the scheduler built into macOS, and writes to
+`logs/pipeline.log`. The scraper runs on the Mac rather than in the cloud
+because it needs a logged-in Facebook session in Chrome, which a cloud server
+doesn't have (and Facebook blocks logins from data centers). The data itself
+goes to the cloud database, so everything after collection can run anywhere.
+
 ## Roadmap
 
 1. Clean posts into raw apartment data (text and images) ✅
 2. Collect posts and images directly from a group link ✅
 3. Store every run in a cloud database (Neon), processing only new posts ✅
-4. Collect from many groups automatically on a schedule
+4. Collect from many groups automatically on a schedule ✅
 5. Remove duplicates across groups, add data quality checks
 6. Price statistics and a public dashboard
 7. Alerts for new posts that match a search

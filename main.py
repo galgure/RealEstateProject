@@ -1,25 +1,27 @@
 """
 Real-estate data project: collect apartment-for-rent posts and clean them.
 
-To use a Facebook group, paste its link into GROUP_URL below and run this file.
-Leave GROUP_URL empty to run on the sample posts instead.
+Put the Facebook groups to collect in groups.txt, one link per line, and run
+this file. Without groups.txt it runs on the sample posts instead.
 
 Every run saves the posts and apartments to a database (see database.py) and
 only cleans posts it hasn't seen before.
 
 From the terminal you can also run:
-    python main.py --group https://www.facebook.com/groups/...   # scrape a group
+    python main.py --group https://www.facebook.com/groups/...   # scrape just this group
     python main.py --posts output/raw_posts.json                 # load posts you already collected
     python main.py --reparse                                     # re-clean every post in the database
 """
 
 import argparse
+from datetime import datetime
+from pathlib import Path
 
 import database
 from data_cleaner import clean_apartments_data, load_posts, save_to_csv, save_to_json
 
-GROUP_URL = ""  # paste a Facebook group link here, e.g. "https://www.facebook.com/groups/333022240594651/"
-SCROLLS = 10  # more scrolls = more posts (and a slower run)
+GROUPS_FILE = "groups.txt"
+MAX_SCROLLS = 30  # upper limit per group; it stops earlier once it reaches posts it already has
 
 SAMPLE_POSTS = "sample_data/sample_posts.json"
 RAW_POSTS_JSON = "output/raw_posts.json"
@@ -27,16 +29,24 @@ OUTPUT_CSV = "output/apartments.csv"
 OUTPUT_JSON = "output/apartments.json"
 
 
+def read_groups(path=GROUPS_FILE):
+    """Group links from groups.txt: one per line, lines starting with # are skipped."""
+    if not Path(path).exists():
+        return []
+    lines = Path(path).read_text(encoding="utf-8").splitlines()
+    return [line.strip() for line in lines if line.strip() and not line.strip().startswith("#")]
+
+
 def main():
     parser = argparse.ArgumentParser(description="Clean apartment-for-rent posts into structured data.")
-    parser.add_argument("--group", default=GROUP_URL, help="Facebook group URL to scrape")
-    parser.add_argument("--scrolls", type=int, default=SCROLLS, help="How many times to scroll the group")
-    parser.add_argument("--posts", default=SAMPLE_POSTS, help="JSON file with posts, used when no group is given")
+    parser.add_argument("--group", help="Facebook group URL to scrape (instead of the groups in groups.txt)")
+    parser.add_argument("--scrolls", type=int, default=MAX_SCROLLS, help="Most times to scroll each group")
+    parser.add_argument("--posts", default=SAMPLE_POSTS, help="JSON file with posts, used when there are no groups")
     parser.add_argument("--reparse", action="store_true",
                         help="Re-clean every post already in the database (after improving the parser)")
     args = parser.parse_args()
 
-    print("--- Starting real-estate data pipeline ---")
+    print(f"--- Starting real-estate data pipeline, {datetime.now():%Y-%m-%d %H:%M} ---")
     engine = database.connect()
     print(f"Database: {database.describe(engine)}")
 
@@ -49,31 +59,45 @@ def main():
         print_summary(engine)
         return
 
-    # Stage 0: collect posts
-    if args.group:
-        from facebook_data import scrape_facebook_group  # imported here so Selenium is only needed for scraping
-        print(f"Collecting posts from {args.group}")
-        posts = scrape_facebook_group(args.group, scrolls=args.scrolls)
-        save_to_json(posts, RAW_POSTS_JSON)
-        print(f"Saved {len(posts)} raw posts to {RAW_POSTS_JSON}")
+    groups = [args.group] if args.group else read_groups()
+    if groups:
+        from facebook_data import scrape_groups  # imported here so Selenium is only needed for scraping
+        print(f"Collecting from {len(groups)} group(s)")
+        batches = scrape_groups(groups, max_scrolls=args.scrolls, known_ids=database.known_post_ids(engine))
     else:
-        print(f"No group link given, using {args.posts}")
-        posts = load_posts(args.posts)
+        print(f"No groups in {GROUPS_FILE}, using {args.posts}")
+        batches = [(args.posts, load_posts(args.posts), None)]
 
-    # Stage 1: save the raw posts and keep only the ones we haven't seen before
-    run_id = database.start_run(engine, args.group or args.posts)
-    new_posts = database.save_raw_posts(engine, posts, group_url=args.group or None)
+    all_posts, all_apartments = [], []
+    for source, posts, error in batches:
+        apartments = process(engine, source, posts, error, is_group=bool(groups))
+        all_posts.extend(posts)
+        all_apartments.extend(apartments)
+
+    if groups:
+        save_to_json(all_posts, RAW_POSTS_JSON)
+    export(all_apartments)
+    print_summary(engine)
+
+
+def process(engine, source, posts, error=None, is_group=True):
+    """Save one group's posts, clean the new ones, and record the run."""
+    run_id = database.start_run(engine, source)
+    if error:
+        database.finish_run(engine, run_id, 0, 0, 0, error=error)
+        return []
+
+    # Save the raw posts and keep only the ones we haven't seen before
+    new_posts = database.save_raw_posts(engine, posts, group_url=source if is_group else None)
     print(f"{len(new_posts)} of {len(posts)} posts are new")
 
-    # Stage 2: clean the new posts into apartment data and save them
+    # Clean the new posts into apartment data and save them
     apartments = clean_apartments_data(new_posts)
     for apartment in apartments:
         print(apartment)
     database.save_apartments(engine, apartments)
     database.finish_run(engine, run_id, len(posts), len(new_posts), len(apartments))
-
-    export(apartments)
-    print_summary(engine)
+    return apartments
 
 
 def export(apartments):

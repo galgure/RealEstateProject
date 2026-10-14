@@ -1,3 +1,7 @@
+import os
+from pathlib import Path
+
+import facebook_data
 from facebook_data import extract_posts_from_html
 
 # A trimmed-down copy of how a Facebook group feed is structured.
@@ -77,3 +81,57 @@ def test_newest_first_adds_sorting_once():
         "https://www.facebook.com/groups/123/?ref=share&sorting_setting=CHRONOLOGICAL"
     assert newest_first("https://www.facebook.com/groups/123/?sorting_setting=TOP") == \
         "https://www.facebook.com/groups/123/?sorting_setting=TOP"
+
+
+def feed_with_posts(post_ids):
+    """A group page with one post per id, newest first."""
+    posts = "".join(
+        f'<div aria-posinset="{n}"><a href="/groups/123/posts/{post_id}/">time</a>'
+        f'<div data-ad-rendering-role="story_message">דירה {post_id} 5,000 ש"ח</div></div>'
+        for n, post_id in enumerate(post_ids, start=1)
+    )
+    return f'<div role="feed">{posts}</div>'
+
+
+class FakeDriver:
+    """Pretends to be Chrome: each scroll shows 3 more posts of a long group."""
+
+    def __init__(self, total_posts=30):
+        self.all_ids = [str(1000 - n) for n in range(total_posts)]  # newest first
+        self.shown = 3
+        self.current_url = "https://www.facebook.com/groups/123/"
+
+    @property
+    def page_source(self):
+        return feed_with_posts(self.all_ids[:self.shown])
+
+    def get(self, url):
+        pass
+
+    def find_elements(self, *args):
+        return []
+
+
+def run_collect(monkeypatch, driver, known_ids, max_scrolls=30):
+    monkeypatch.setattr(facebook_data.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(facebook_data, "DEBUG_PAGE", Path(os.devnull))
+
+    def scroll(driver):
+        driver.shown += 3
+    monkeypatch.setattr(facebook_data, "scroll_and_wait", scroll)
+    return facebook_data.collect_group_posts(driver, "https://www.facebook.com/groups/123/", max_scrolls, known_ids)
+
+
+def test_stops_scrolling_once_it_reaches_saved_posts(monkeypatch):
+    driver = FakeDriver()
+    known = set(driver.all_ids[6:])  # everything after the 6 newest posts was saved last run
+    posts = run_collect(monkeypatch, driver, known)
+    # 6 new posts + the first STOP_AFTER_KNOWN saved ones, not all 30
+    assert len(posts) < 15
+    assert {post["id"] for post in posts} >= set(driver.all_ids[:6])
+
+
+def test_first_run_scrolls_up_to_the_limit(monkeypatch):
+    driver = FakeDriver()
+    posts = run_collect(monkeypatch, driver, known_ids=set(), max_scrolls=4)
+    assert len(posts) == 12  # 4 scrolls x 3 posts, nothing known so no early stop

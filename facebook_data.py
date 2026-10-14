@@ -4,9 +4,10 @@ Collect posts (text + photos) from a Facebook group with Selenium.
 How it works:
 1. Opens Chrome with its own saved profile, so you log in to Facebook once
    and stay logged in on later runs.
-2. Opens the group, clicks "See more" on long posts and scrolls down
-   to load more posts.
+2. Opens each group sorted by new posts, clicks "See more" on long posts
+   and scrolls down to load more posts.
 3. Reads each post's text and photo links from the page.
+4. Stops scrolling once it reaches posts saved in an earlier run.
 
 Facebook changes its page layout often, so if no posts are found, the
 selectors in `extract_posts_from_html` are the place to update.
@@ -17,6 +18,7 @@ Keep runs small, use it for learning and personal research only.
 
 import hashlib
 import re
+import sys
 import time
 from pathlib import Path
 
@@ -31,6 +33,8 @@ MESSAGE_SELECTORS = [
     '[data-ad-comet-preview="message"]',
     '[data-ad-preview="message"]',
 ]
+# After this many posts that are already in the database, the rest of the group is old.
+STOP_AFTER_KNOWN = 5
 POST_LINK = re.compile(r"/(?:posts|permalink)/(\d+)|[?&]story_fbid=(\d+)|multi_permalinks=(\d+)")
 
 
@@ -163,39 +167,81 @@ def extract_posts_from_html(html):
     return posts
 
 
-def scrape_facebook_group(group_url, scrolls=10):
-    """Open the group in Chrome and return the posts found after scrolling `scrolls` times."""
+def wait_for_login(driver):
+    """Make sure Facebook is logged in before opening a group.
+
+    Facebook sets the "c_user" cookie only when you are logged in. Without it,
+    a group shows just one or two preview posts.
+    """
+    driver.get("https://www.facebook.com/")
+    time.sleep(3)
+    while not driver.get_cookie("c_user"):
+        if not sys.stdin.isatty():
+            # A scheduled run has nobody at the keyboard, so waiting would hang forever.
+            raise RuntimeError("Not logged in to Facebook. Run `python main.py` once by hand and log in.")
+        input("\nLog in to Facebook in the Chrome window and finish any security checks.\n"
+              "Take your time, Chrome stays open. When you see your Facebook feed, "
+              "come back here and press Enter...")
+    print("Logged in.")
+
+
+def collect_group_posts(driver, group_url, max_scrolls=10, known_ids=()):
+    """Scroll one group and return its posts.
+
+    The group is sorted newest first, so once we reach posts that are already
+    in the database, everything further down is old too. We stop after seeing
+    STOP_AFTER_KNOWN of them instead of always scrolling `max_scrolls` times.
+    That keeps scheduled runs short.
+    """
+    known_ids = set(known_ids)
+    driver.get(group_url)  # share links (facebook.com/share/g/...) redirect to the group itself
+    time.sleep(5)
+    driver.get(newest_first(driver.current_url))
+    time.sleep(5)
+
+    posts = {}
+    for scroll in range(1, max_scrolls + 1):
+        expand_long_posts(driver)
+        # Facebook removes posts that scrolled far off screen, so we collect after every scroll.
+        for post in extract_posts_from_html(driver.page_source):
+            posts[post["id"]] = post
+        already_saved = sum(1 for post_id in posts if post_id in known_ids)
+        print(f"Scroll {scroll}/{max_scrolls}: {len(posts)} posts so far, {already_saved} already saved")
+        if already_saved >= STOP_AFTER_KNOWN:
+            print("Reached posts saved in an earlier run, stopping here.")
+            break
+        scroll_and_wait(driver)
+
+    # Keep a copy of the last page so the selectors can be fixed if Facebook changes its layout.
+    DEBUG_PAGE.parent.mkdir(exist_ok=True)
+    DEBUG_PAGE.write_text(driver.page_source, encoding="utf-8")
+    return list(posts.values())
+
+
+def scrape_groups(group_urls, max_scrolls=10, known_ids=()):
+    """Open Chrome once, log in once, and collect posts from every group.
+
+    Yields (group_url, posts, error) for each group. If one group fails, the
+    error is reported and the next group still runs.
+    """
     print("Opening Chrome...")
     driver = open_browser()
     try:
-        driver.get("https://www.facebook.com/")
-        time.sleep(3)
-        # Facebook sets the "c_user" cookie only when you are logged in.
-        # Without logging in, a group shows just one or two preview posts.
-        while not driver.get_cookie("c_user"):
-            input("\nLog in to Facebook in the Chrome window and finish any security checks.\n"
-                  "Take your time, Chrome stays open. When you see your Facebook feed, "
-                  "come back here and press Enter...")
-        print("Logged in. Opening the group...")
-
-        driver.get(group_url)  # share links (facebook.com/share/g/...) redirect to the group itself
-        time.sleep(5)
-        driver.get(newest_first(driver.current_url))
-        time.sleep(5)
-
-        posts = {}
-        for scroll in range(1, scrolls + 1):
-            expand_long_posts(driver)
-            # Facebook removes posts that scrolled far off screen, so we collect after every scroll.
-            for post in extract_posts_from_html(driver.page_source):
-                posts[post["id"]] = post
-            print(f"Scroll {scroll}/{scrolls}: {len(posts)} posts so far")
-            scroll_and_wait(driver)
-
-        # Keep a copy of the last page so the selectors can be fixed if Facebook changes its layout.
-        DEBUG_PAGE.parent.mkdir(exist_ok=True)
-        DEBUG_PAGE.write_text(driver.page_source, encoding="utf-8")
+        wait_for_login(driver)
+        for group_url in group_urls:
+            print(f"\nCollecting posts from {group_url}")
+            try:
+                yield group_url, collect_group_posts(driver, group_url, max_scrolls, known_ids), None
+            except Exception as error:  # noqa: BLE001 - any failure in one group shouldn't stop the others
+                print(f"Failed to collect {group_url}: {error}")
+                yield group_url, [], str(error)
     finally:
         driver.quit()
 
-    return list(posts.values())
+
+def scrape_facebook_group(group_url, scrolls=10):
+    """Collect posts from a single group (kept for running this file on its own)."""
+    for _, posts, error in scrape_groups([group_url], max_scrolls=scrolls):
+        if error:
+            raise RuntimeError(error)
+        return posts

@@ -8,3 +8,5 @@ output/
 .DS_Store
 .chrome_profile/
 .env
+groups.txt
+logs/
