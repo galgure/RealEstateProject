@@ -2,6 +2,11 @@
 pytesseract==0.3.13
 Pillow>=10.0
 
+# Database (local SQLite file, or PostgreSQL on Neon)
+SQLAlchemy>=2.0
+psycopg[binary]>=3.1
+python-dotenv>=1.0
+
 # Facebook scraping (only needed with --group)
 selenium>=4.20
 webdriver-manager>=4.0

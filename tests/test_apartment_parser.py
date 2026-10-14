@@ -1,3 +1,5 @@
+import pytest
+
 from apartment_parser import is_seeker_post, parse_apartment
 
 
@@ -11,7 +13,8 @@ def test_full_text_post():
     assert apartment.size_sqm == 70
     assert apartment.floor == 3
     assert apartment.city == "תל אביב"
-    assert apartment.street == "דיזנגוף 120"
+    assert apartment.street == "דיזנגוף"
+    assert apartment.house_number == 120
     assert apartment.phone == "054-1234567"
     assert apartment.entry_date == "1/11"
     assert apartment.broker is False
@@ -65,3 +68,42 @@ def test_city_abbreviations():
     assert parse_apartment('דירה להשכרה בבסר שרונה ת"א').city == "תל אביב"
     assert parse_apartment('2 חדרים בת"א').city == "תל אביב"  # with the "ב" (in) prefix
     assert parse_apartment('2 חדרים, ר"ג').city == "רמת גן"
+
+
+# Real post from a Tel Aviv group (phone number changed).
+OLD_NORTH_POST = """להשכרה ! בצפון הישן 🌻
+3 חדרים
+דיזנגוף ליד רחוב יחזקאל בין ירמיהו לנורדאו.
+מרחק הליכה של חמש דקות מחוף מציצים ופארק הירקון
+דירה מקסימה ומרווחת🌺
+קומה 3 ללא מעלית
+2 שירותים !
+8,500₪
+תיווך 🙂
+לפרטים וסיור חייגו 050-0000000"""
+
+
+def test_street_named_first_wins_over_nearby_streets():
+    apartment = parse_apartment(OLD_NORTH_POST)
+    assert apartment.street == "דיזנגוף"
+    assert apartment.neighborhood == "הצפון הישן"
+    assert apartment.city == "תל אביב"  # inferred from the neighborhood
+    assert apartment.price == 8500
+    assert apartment.floor == 3
+
+
+@pytest.mark.parametrize("text, street, number", [
+    ("דירה ברחוב שקט ומבוקש, 2 חדרים", None, None),
+    ("דירת 2 חדרים ברחוב ליסין המבוקש", "ליסין", None),
+    ("ברחוב רוטשילד המחיר 9000", "רוטשילד", None),
+    ("דירה בפלורנטין בבניין לשימור", "פלורנטין", None),
+    ("ברחוב איתיאל בתל אביב", "איתיאל", None),
+    ("להשכרה בגורדון 12, קומה 2", "גורדון", 12),
+    ("בשדרות רוטשילד, 3 חדרים", "רוטשילד", None),
+    ("ברחוב בר כוכבא 3 חדרים", "בר כוכבא", None),
+    ("דירה בהרצליה פיתוח", None, None),
+    ("ברחוב הגפן 5, חולון", "הגפן", 5),
+])
+def test_street_extraction(text, street, number):
+    apartment = parse_apartment(text)
+    assert (apartment.street, apartment.house_number) == (street, number)
