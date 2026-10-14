@@ -227,28 +227,57 @@ def collect_group_posts(driver, group_url, max_scrolls=10, known_ids=()):
     return list(posts.values()), caught_up
 
 
-def scrape_groups(group_urls, max_scrolls=10, known_ids=(), visited_groups=()):
+def browser_is_alive(driver):
+    try:
+        driver.current_url  # any command fails once Chrome has closed
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def short_error(error):
+    """The first line of an error, without Selenium's long stack trace."""
+    return (getattr(error, "msg", None) or str(error)).strip().splitlines()[0]
+
+
+def scrape_groups(group_urls, max_scrolls=10, known_ids=(), visited_groups=(), browser_factory=None):
     """Open Chrome once, log in once, and collect posts from every group.
 
     Yields (group_url, posts, error, caught_up) for each group. If one group
-    fails, the error is reported and the next group still runs. A group not in
-    `visited_groups` is new, so it gets at most FIRST_VISIT_SCROLLS scrolls.
+    fails, the error is reported and the next group still runs. If Chrome
+    itself died (for example the Mac went to sleep), it is reopened and the
+    group is tried once more. A group not in `visited_groups` is new, so it
+    gets at most FIRST_VISIT_SCROLLS scrolls.
     """
-    print("Opening Chrome...")
-    driver = open_browser()
+    browser_factory = browser_factory or open_browser
+
+    def start_browser():
+        print("Opening Chrome...")
+        new_driver = browser_factory()
+        wait_for_login(new_driver)
+        return new_driver
+
+    driver = start_browser()
     try:
-        wait_for_login(driver)
         for number, group_url in enumerate(group_urls):
             if number > 0:
                 time.sleep(random.uniform(*PAUSE_BETWEEN_GROUPS))
             scrolls = max_scrolls if group_url in visited_groups else min(max_scrolls, FIRST_VISIT_SCROLLS)
             print(f"\nCollecting posts from {group_url}")
-            try:
-                posts, caught_up = collect_group_posts(driver, group_url, scrolls, known_ids)
-                yield group_url, posts, None, caught_up
-            except Exception as error:  # noqa: BLE001 - any failure in one group shouldn't stop the others
-                print(f"Failed to collect {group_url}: {error}")
-                yield group_url, [], str(error), None
+            for attempt in (1, 2):
+                try:
+                    posts, caught_up = collect_group_posts(driver, group_url, scrolls, known_ids)
+                    yield group_url, posts, None, caught_up
+                    break
+                except Exception as error:  # noqa: BLE001 - any failure in one group shouldn't stop the others
+                    if attempt == 1 and not browser_is_alive(driver):
+                        print("Chrome closed unexpectedly, reopening it and trying this group again.")
+                        driver.quit()
+                        driver = start_browser()
+                        continue
+                    print(f"Failed to collect {group_url}: {short_error(error)}")
+                    yield group_url, [], short_error(error), None
+                    break
     finally:
         driver.quit()
 

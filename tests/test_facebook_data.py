@@ -137,3 +137,46 @@ def test_first_run_scrolls_up_to_the_limit(monkeypatch):
     posts, caught_up = run_collect(monkeypatch, driver, known_ids=set(), max_scrolls=4)
     assert len(posts) == 12  # 4 scrolls x 3 posts, nothing known so no early stop
     assert not caught_up  # hit the limit without reaching saved posts
+
+
+class DyingDriver(FakeDriver):
+    """A Chrome that closes the first time it loads a page, like after the Mac sleeps."""
+
+    def __init__(self, crash):
+        super().__init__()
+        self.crash = crash
+
+    def get(self, url):
+        if self.crash and "groups" in url:
+            self.dead = True
+            raise RuntimeError("invalid session id\nStacktrace: ...")
+
+    @property
+    def current_url(self):
+        if getattr(self, "dead", False):
+            raise RuntimeError("invalid session id")
+        return "https://www.facebook.com/groups/123/"
+
+    @current_url.setter
+    def current_url(self, value):
+        pass
+
+    def get_cookie(self, name):
+        return {"value": "1"}
+
+    def quit(self):
+        pass
+
+
+def test_dead_chrome_is_reopened_and_the_group_retried(monkeypatch):
+    monkeypatch.setattr(facebook_data.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(facebook_data, "DEBUG_PAGE", Path(os.devnull))
+    monkeypatch.setattr(facebook_data, "scroll_and_wait", lambda driver: None)
+    browsers = iter([DyingDriver(crash=True), DyingDriver(crash=False)])
+
+    results = list(facebook_data.scrape_groups(
+        ["https://www.facebook.com/groups/123/"], max_scrolls=1, browser_factory=lambda: next(browsers)))
+
+    url, posts, error, _ = results[0]
+    assert error is None
+    assert len(posts) == 3
