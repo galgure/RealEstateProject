@@ -116,7 +116,9 @@ bash scripts/schedule_mac.sh uninstall   # turn it off
 This uses launchd, the scheduler built into macOS, and writes to
 `logs/pipeline.log`. To keep the account safe, a scheduled run starts at a
 random time within 20 minutes of the hour, waits 30 to 90 seconds between
-groups, and stops scrolling as soon as it reaches posts it already has. The scraper runs on the Mac rather than in the cloud
+groups, and stops scrolling as soon as it reaches posts it already has.
+While it runs, `caffeinate` keeps the Mac from going to sleep. For a long run
+by hand, use `caffeinate -i python main.py` for the same effect. The scraper runs on the Mac rather than in the cloud
 because it needs a logged-in Facebook session in Chrome, which a cloud server
 doesn't have (and Facebook blocks logins from data centers). The data itself
 goes to the cloud database, so everything after collection can run anywhere.

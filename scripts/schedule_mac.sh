@@ -8,6 +8,8 @@
 #
 # It uses launchd, the scheduler built into macOS. If the Mac is asleep at a
 # run time, the run happens when it wakes up. If the Mac is off, that run is skipped.
+# While a run is going, caffeinate keeps the Mac from falling asleep, so it can
+# finish even if you walk away (closing the lid still stops it).
 # Output goes to logs/pipeline.log in the project folder.
 
 set -e
@@ -40,6 +42,8 @@ install() {
     <key>Label</key><string>$LABEL</string>
     <key>ProgramArguments</key>
     <array>
+        <string>/usr/bin/caffeinate</string>
+        <string>-i</string>
         <string>$PYTHON</string>
         <string>$PROJECT_DIR/main.py</string>
     </array>
