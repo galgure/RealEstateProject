@@ -1,5 +1,7 @@
 # Real Estate Data from Facebook Groups
 
+![Tests](https://github.com/galgure/RealEstateProject/actions/workflows/tests.yml/badge.svg)
+
 A Python project that collects apartment-for-rent posts from Facebook groups
 (written in Hebrew) and turns them into clean, structured data.
 
@@ -22,11 +24,34 @@ it produces:
 It also drops posts that aren't listings, such as people looking for an
 apartment or selling furniture.
 
+## How the data is stored
+
+Every run saves to a PostgreSQL database in the cloud ([Neon](https://neon.tech)),
+or to a local SQLite file when no database is set up.
+
+```
+Facebook group ──► raw_posts ──► parser ──► apartments
+                  (as scraped)              (clean fields)
+                        └──── scrape_runs (one row per run)
+```
+
+| Table | What's in it |
+|---|---|
+| `raw_posts` | Every post exactly as scraped, with when it was first and last seen |
+| `apartments` | The clean details parsed from each post |
+| `scrape_runs` | When each run happened, how many posts it found and how many were new |
+
+- **Only new posts are processed.** Posts are matched by their Facebook id, so
+  running again doesn't create duplicates.
+- **Raw posts are kept.** After improving the parser, `python main.py --reparse`
+  re-cleans the whole history without scraping again.
+
 ## Project structure
 
 | File | What it does |
 |---|---|
-| `main.py` | Runs the pipeline: load posts, clean them, save CSV and JSON to `output/` |
+| `main.py` | Runs the pipeline: collect posts, save them, clean the new ones, save the apartments |
+| `database.py` | The database tables and saving/loading (PostgreSQL on Neon, or local SQLite) |
 | `facebook_data.py` | Collects post text and photo links from a Facebook group with Selenium |
 | `data_cleaner.py` | Stage 1: turns posts (text + images) into apartment records |
 | `apartment_parser.py` | Extracts each field (price, rooms, floor...) from Hebrew text |
@@ -45,6 +70,10 @@ pip install -r requirements.txt
 brew install tesseract tesseract-lang
 ```
 
+To save to Neon, copy `.env.example` to `.env` and paste your Neon connection
+string after `DATABASE_URL=`. `.env` is ignored by git, so the password stays
+on your computer. Without it, data goes to `output/apartments.db`.
+
 ## Run
 
 To collect from a Facebook group, paste its link into `GROUP_URL` at the top
@@ -55,19 +84,26 @@ that window and press Enter in the terminal. The login is saved in
 ```bash
 python main.py                               # GROUP_URL empty: clean the sample posts
 python main.py --group <group-url>           # scrape a group, then clean
-python main.py --posts output/raw_posts.json # re-clean posts collected earlier
+python main.py --posts output/raw_posts.json # load posts collected earlier
+python main.py --reparse                     # re-clean every post in the database
 pytest                                       # run the tests
 ```
 
-Raw posts are saved to `output/raw_posts.json`, the clean apartments to
-`output/apartments.csv` and `output/apartments.json`.
+Besides the database, each run also writes its new apartments to
+`output/apartments.csv` and `output/apartments.json` for a quick look.
+
+Tests run automatically on GitHub Actions on every push, against both SQLite
+and a real PostgreSQL database.
 
 ## Roadmap
 
 1. Clean posts into raw apartment data (text and images) ✅
 2. Collect posts and images directly from a group link ✅
-3. Add Yad2 listings
-4. Store in a cloud database and analyze prices by city and neighborhood
+3. Store every run in a cloud database (Neon), processing only new posts ✅
+4. Collect from many groups automatically on a schedule
+5. Remove duplicates across groups, add data quality checks
+6. Price statistics and a public dashboard
+7. Alerts for new posts that match a search
 
 Note: automated collection of data is restricted by Facebook's terms of
 service. This project is for learning and personal research, keeps runs

@@ -1,0 +1,211 @@
+"""
+Store posts and apartments in a database, so every run adds to the history.
+
+Three tables:
+- raw_posts:   every post exactly as it was scraped (the "raw layer").
+               Keeping the raw text means a better parser can re-clean old posts
+               later without scraping Facebook again.
+- apartments:  the clean apartment details parsed from each post (the "clean layer").
+- scrape_runs: one row per run: when it ran, where the posts came from, how many were new.
+
+Where the data goes:
+- If DATABASE_URL is set (in the environment or in a `.env` file), it uses that
+  database, for example a free PostgreSQL database on Neon.
+- Otherwise it uses a local SQLite file, output/apartments.db, so the project
+  also works offline and in tests.
+"""
+
+import json
+import os
+from datetime import datetime, timezone
+
+from sqlalchemy import (
+    JSON, Boolean, Column, DateTime, Float, ForeignKey, Integer, MetaData, String, Table, Text,
+    create_engine, func, select,
+)
+from sqlalchemy.dialects.postgresql import insert as postgres_insert
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+
+LOCAL_DATABASE = "sqlite:///output/apartments.db"
+
+metadata = MetaData()
+
+raw_posts = Table(
+    "raw_posts", metadata,
+    Column("post_id", String, primary_key=True),
+    Column("group_url", String),
+    Column("text", Text),
+    Column("images", JSON),
+    Column("first_seen_at", DateTime(timezone=True), nullable=False),
+    Column("last_seen_at", DateTime(timezone=True), nullable=False),
+)
+
+apartments = Table(
+    "apartments", metadata,
+    Column("post_id", String, ForeignKey("raw_posts.post_id"), primary_key=True),
+    Column("price", Integer),
+    Column("rooms", Float),
+    Column("size_sqm", Integer),
+    Column("floor", Integer),
+    Column("city", String),
+    Column("neighborhood", String),
+    Column("street", String),
+    Column("phone", String),
+    Column("entry_date", String),
+    Column("broker", Boolean),
+    Column("features", String),
+    Column("source", String),
+    Column("parsed_at", DateTime(timezone=True), nullable=False),
+)
+
+scrape_runs = Table(
+    "scrape_runs", metadata,
+    Column("run_id", Integer, primary_key=True, autoincrement=True),
+    Column("source", String),  # the group link, or the JSON file the posts came from
+    Column("started_at", DateTime(timezone=True), nullable=False),
+    Column("finished_at", DateTime(timezone=True)),
+    Column("posts_found", Integer),
+    Column("new_posts", Integer),
+    Column("apartments_saved", Integer),
+)
+
+APARTMENT_FIELDS = [column.name for column in apartments.columns if column.name not in ("post_id", "parsed_at")]
+
+
+def now():
+    return datetime.now(timezone.utc)
+
+
+def database_url():
+    """DATABASE_URL from the environment or `.env`, or the local SQLite file."""
+    try:
+        from dotenv import load_dotenv
+        load_dotenv()
+    except ImportError:
+        pass
+    return database_url_from(os.environ.get("DATABASE_URL", "").strip() or LOCAL_DATABASE)
+
+
+def database_url_from(url):
+    """Neon gives links that start with postgres:// or postgresql://.
+    SQLAlchemy needs to be told to use the psycopg driver."""
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix):]
+    return url
+
+
+def connect(url=None):
+    """Open the database and create the tables if they don't exist yet."""
+    url = url or database_url()
+    if url.startswith("sqlite:///"):
+        os.makedirs(os.path.dirname(url[len("sqlite:///"):]) or ".", exist_ok=True)
+    engine = create_engine(url)
+    metadata.create_all(engine)
+    return engine
+
+
+def describe(engine):
+    """Where the data is going, without printing the password."""
+    return engine.url.render_as_string(hide_password=True)
+
+
+def _insert(engine, table):
+    """INSERT that can skip or update rows that already exist (works on SQLite and PostgreSQL)."""
+    return (postgres_insert if engine.dialect.name == "postgresql" else sqlite_insert)(table)
+
+
+def save_raw_posts(engine, posts, group_url=None):
+    """Save scraped posts and return only the ones never seen before.
+
+    Posts we already have are not duplicated: we only update when we last saw them.
+    """
+    if not posts:
+        return []
+    seen_at = now()
+    unique = {str(post["id"]): post for post in posts}  # the same post can appear twice in one scrape
+    with engine.begin() as connection:
+        existing = set(connection.scalars(
+            select(raw_posts.c.post_id).where(raw_posts.c.post_id.in_(list(unique)))
+        ))
+        rows = [
+            {
+                "post_id": post_id,
+                "group_url": group_url,
+                "text": post.get("text", ""),
+                "images": post.get("images", []),
+                "first_seen_at": seen_at,
+                "last_seen_at": seen_at,
+            }
+            for post_id, post in unique.items()
+        ]
+        statement = _insert(engine, raw_posts)
+        connection.execute(
+            statement.on_conflict_do_update(
+                index_elements=["post_id"], set_={"last_seen_at": statement.excluded.last_seen_at}
+            ),
+            rows,
+        )
+    return [post for post_id, post in unique.items() if post_id not in existing]
+
+
+def save_apartments(engine, records):
+    """Save clean apartment records. A post parsed again replaces its old record."""
+    if not records:
+        return 0
+    parsed_at = now()
+    rows = [
+        {"post_id": str(record["post_id"]), "parsed_at": parsed_at,
+         **{field: record.get(field) for field in APARTMENT_FIELDS}}
+        for record in records
+    ]
+    statement = _insert(engine, apartments)
+    with engine.begin() as connection:
+        connection.execute(
+            statement.on_conflict_do_update(
+                index_elements=["post_id"],
+                set_={column: statement.excluded[column] for column in APARTMENT_FIELDS + ["parsed_at"]},
+            ),
+            rows,
+        )
+    return len(rows)
+
+
+def load_raw_posts(engine):
+    """All raw posts, in the same {"id", "text", "images"} shape the scraper returns."""
+    with engine.connect() as connection:
+        rows = connection.execute(select(raw_posts).order_by(raw_posts.c.first_seen_at)).mappings()
+        return [
+            {
+                "id": row["post_id"],
+                "text": row["text"] or "",
+                # SQLite can hand JSON back as a string, PostgreSQL as a list.
+                "images": json.loads(row["images"]) if isinstance(row["images"], str) else (row["images"] or []),
+            }
+            for row in rows
+        ]
+
+
+def start_run(engine, source=None):
+    with engine.begin() as connection:
+        result = connection.execute(scrape_runs.insert().values(source=source, started_at=now()))
+        return result.inserted_primary_key[0]
+
+
+def finish_run(engine, run_id, posts_found, new_posts, apartments_saved):
+    with engine.begin() as connection:
+        connection.execute(
+            scrape_runs.update().where(scrape_runs.c.run_id == run_id).values(
+                finished_at=now(), posts_found=posts_found, new_posts=new_posts,
+                apartments_saved=apartments_saved,
+            )
+        )
+
+
+def count_rows(engine):
+    """How many rows each table has, for a short summary at the end of a run."""
+    with engine.connect() as connection:
+        return {
+            table.name: connection.scalar(select(func.count()).select_from(table))
+            for table in (raw_posts, apartments, scrape_runs)
+        }
