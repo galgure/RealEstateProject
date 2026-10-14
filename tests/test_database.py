@@ -49,7 +49,7 @@ def test_same_post_twice_in_one_scrape_is_saved_once(engine):
 def test_raw_posts_load_back_in_scraper_shape(engine):
     post = {"id": "9", "text": "שלום", "images": ["https://example.com/a.jpg"]}
     database.save_raw_posts(engine, [post])
-    assert database.load_raw_posts(engine) == [post]
+    assert database.load_raw_posts(engine) == [{**post, "image_text": None}]  # not read with OCR yet
 
 
 def test_reparsed_apartment_replaces_old_record(engine):
@@ -101,3 +101,18 @@ def test_failed_group_is_recorded_and_others_still_run(engine):
     assert database.known_post_ids(engine) == {"1", "2"}
     assert runs[1]["caught_up"] is True
     assert database.visited_groups(engine) == {"https://www.facebook.com/groups/ok/"}
+
+
+def test_image_text_is_read_once_and_reused(engine, monkeypatch):
+    calls = []
+    monkeypatch.setattr("data_cleaner.read_text_from_image",
+                        lambda image: calls.append(image) or "דירת 2 חדרים, 6,000 ש\"ח")
+    database.save_raw_posts(engine, [{"id": "9", "text": "", "images": ["flyer.jpg"]}])
+
+    for _ in range(2):  # the first clean reads the image, the re-clean reuses the saved text
+        posts = database.load_raw_posts(engine)
+        apartments = clean_apartments_data(posts)
+        database.save_image_texts(engine, posts)
+        assert apartments[0]["price"] == 6000
+
+    assert calls == ["flyer.jpg"]

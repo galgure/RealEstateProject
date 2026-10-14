@@ -56,13 +56,20 @@ def merge(text_result, image_result):
     return merged
 
 
+def read_images(post):
+    """OCR text of the post's images. Read once, then reused from post["image_text"]."""
+    if post.get("image_text") is None:
+        post["image_text"] = "\n".join(read_text_from_image(image) for image in post.get("images", []))
+    return post["image_text"]
+
+
 def clean_post(post):
     """Return a clean Apartment for one post, or None if it isn't a usable listing."""
     text = post.get("text", "")
     if is_seeker_post(text):
         return None
 
-    image_text = "\n".join(read_text_from_image(image) for image in post.get("images", []))
+    image_text = read_images(post)
 
     text_result = parse_apartment(text, source="text")
     if image_text.strip():

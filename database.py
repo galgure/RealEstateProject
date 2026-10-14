@@ -22,7 +22,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy import (
     JSON, Boolean, Column, DateTime, Float, ForeignKey, Integer, MetaData, String, Table, Text,
-    create_engine, func, inspect, select, text,
+    bindparam, create_engine, func, inspect, select, text,
 )
 from sqlalchemy.dialects.postgresql import insert as postgres_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
@@ -37,6 +37,9 @@ raw_posts = Table(
     Column("group_url", String),
     Column("text", Text),
     Column("images", JSON),
+    # Text read from the images with OCR, saved the first time so re-cleaning
+    # doesn't download and read every image again (Facebook image links also expire).
+    Column("image_text", Text),
     Column("first_seen_at", DateTime(timezone=True), nullable=False),
     Column("last_seen_at", DateTime(timezone=True), nullable=False),
 )
@@ -210,9 +213,23 @@ def load_raw_posts(engine):
                 "text": row["text"] or "",
                 # SQLite can hand JSON back as a string, PostgreSQL as a list.
                 "images": json.loads(row["images"]) if isinstance(row["images"], str) else (row["images"] or []),
+                "image_text": row["image_text"],
             }
             for row in rows
         ]
+
+
+def save_image_texts(engine, posts):
+    """Remember the OCR text of posts that were just read, for the next re-clean."""
+    rows = [{"id": str(post["id"]), "image_text": post["image_text"]}
+            for post in posts if post.get("image_text") is not None]
+    if not rows:
+        return
+    with engine.begin() as connection:
+        connection.execute(
+            raw_posts.update().where(raw_posts.c.post_id == bindparam("id")).values(image_text=bindparam("image_text")),
+            rows,
+        )
 
 
 def start_run(engine, source=None):

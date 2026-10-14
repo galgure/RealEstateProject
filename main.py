@@ -59,6 +59,7 @@ def main():
         posts = database.load_raw_posts(engine)
         print(f"Re-cleaning all {len(posts)} posts in the database")
         apartments = clean_apartments_data(posts)
+        database.save_image_texts(engine, posts)
         database.save_apartments(engine, apartments)
         export(apartments)
         print_summary(engine)
@@ -103,6 +104,7 @@ def process(engine, source, posts, error=None, is_group=True, caught_up=None):
 
     # Clean the new posts into apartment data and save them
     apartments = clean_apartments_data(new_posts)
+    database.save_image_texts(engine, new_posts)
     for apartment in apartments:
         print(apartment)
     database.save_apartments(engine, apartments)
