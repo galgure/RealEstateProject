@@ -17,6 +17,7 @@ Keep runs small, use it for learning and personal research only.
 """
 
 import hashlib
+import random
 import re
 import sys
 import time
@@ -35,6 +36,8 @@ MESSAGE_SELECTORS = [
 ]
 # After this many posts that are already in the database, the rest of the group is old.
 STOP_AFTER_KNOWN = 5
+# Pause between groups, in seconds, so the visits don't come in a fast, regular rhythm.
+PAUSE_BETWEEN_GROUPS = (30, 90)
 POST_LINK = re.compile(r"/(?:posts|permalink)/(\d+)|[?&]story_fbid=(\d+)|multi_permalinks=(\d+)")
 
 
@@ -228,7 +231,9 @@ def scrape_groups(group_urls, max_scrolls=10, known_ids=()):
     driver = open_browser()
     try:
         wait_for_login(driver)
-        for group_url in group_urls:
+        for number, group_url in enumerate(group_urls):
+            if number > 0:
+                time.sleep(random.uniform(*PAUSE_BETWEEN_GROUPS))
             print(f"\nCollecting posts from {group_url}")
             try:
                 yield group_url, collect_group_posts(driver, group_url, max_scrolls, known_ids), None

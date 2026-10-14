@@ -14,6 +14,9 @@ From the terminal you can also run:
 """
 
 import argparse
+import random
+import sys
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -22,6 +25,8 @@ from data_cleaner import clean_apartments_data, load_posts, save_to_csv, save_to
 
 GROUPS_FILE = "groups.txt"
 MAX_SCROLLS = 30  # upper limit per group; it stops earlier once it reaches posts it already has
+# A scheduled run first waits a random 0-20 minutes, so Facebook doesn't see a visit at exactly 9:00:00 every day.
+SCHEDULED_START_DELAY_MINUTES = 20
 
 SAMPLE_POSTS = "sample_data/sample_posts.json"
 RAW_POSTS_JSON = "output/raw_posts.json"
@@ -62,6 +67,10 @@ def main():
     groups = [args.group] if args.group else read_groups()
     if groups:
         from facebook_data import scrape_groups  # imported here so Selenium is only needed for scraping
+        if not sys.stdin.isatty():  # started by the schedule, not by hand
+            delay = random.uniform(0, SCHEDULED_START_DELAY_MINUTES * 60)
+            print(f"Scheduled run: waiting {delay / 60:.0f} minutes before opening Facebook")
+            time.sleep(delay)
         print(f"Collecting from {len(groups)} group(s)")
         batches = scrape_groups(groups, max_scrolls=args.scrolls, known_ids=database.known_post_ids(engine))
     else:
