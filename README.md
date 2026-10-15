@@ -46,12 +46,37 @@ Facebook group ──► raw_posts ──► parser ──► apartments
 - **Raw posts are kept.** After improving the parser, `python main.py --reparse`
   re-cleans the whole history without scraping again.
 
+### Duplicates and data quality (in SQL)
+
+The same apartment is often posted in several groups, or posted again a few
+days later with a new post id. Instead of deleting rows, SQL views in
+[`sql/views/`](sql/views) build cleaned-up versions on top of the tables, so
+the raw data is never lost and the rules can be changed at any time:
+
+| View | What it shows |
+|---|---|
+| `apartments_unique` | One row per apartment: posts with the same phone, price and rooms (or, without a phone, the same text) count as one. Adds `times_posted` and when it was first and last seen. |
+| `quality_field_coverage` | How often the parser found each field, in percent |
+| `quality_issues` | Values that are probably wrong (price, rooms, size or floor out of range) |
+| `quality_by_day` | Posts per day, how many became apartments, and how many had a price |
+
+The views are rebuilt every time the pipeline opens the database. To see them:
+
+```bash
+python main.py --quality
+```
+
+or query them directly in the Neon SQL Editor (`SELECT * FROM apartments_unique`).
+[`sql/checks/find_duplicates.sql`](sql/checks/find_duplicates.sql) lists the
+apartments that were posted more than once.
+
 ## Project structure
 
 | File | What it does |
 |---|---|
 | `main.py` | Runs the pipeline: collect posts, save them, clean the new ones, save the apartments |
 | `database.py` | The database tables and saving/loading (PostgreSQL on Neon, or local SQLite) |
+| `sql/views/` | SQL views that remove duplicate apartments and check data quality |
 | `facebook_data.py` | Collects post text and photo links from a Facebook group with Selenium |
 | `data_cleaner.py` | Stage 1: turns posts (text + images) into apartment records |
 | `apartment_parser.py` | Extracts each field (price, rooms, floor...) from Hebrew text |
@@ -95,6 +120,7 @@ python main.py                               # collect every group in groups.txt
 python main.py --group <group-url>           # collect just this one group
 python main.py --posts output/raw_posts.json # load posts collected earlier
 python main.py --reparse                     # re-clean every post in the database
+python main.py --quality                     # data quality report: duplicates, missing fields, odd values
 pytest                                       # run the tests
 ```
 
@@ -129,7 +155,7 @@ goes to the cloud database, so everything after collection can run anywhere.
 2. Collect posts and images directly from a group link ✅
 3. Store every run in a cloud database (Neon), processing only new posts ✅
 4. Collect from many groups automatically on a schedule ✅
-5. Remove duplicates across groups, add data quality checks
+5. Remove duplicates across groups, add data quality checks ✅
 6. Price statistics and a public dashboard
 7. Alerts for new posts that match a search
 

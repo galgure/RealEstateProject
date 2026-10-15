@@ -9,6 +9,9 @@ Three tables:
 - scrape_runs: one row per group per run: when it ran, where the posts came from,
                how many were new, and whether it failed.
 
+On top of the tables, the SQL views in sql/views/ remove duplicate apartments
+and check data quality. They are rebuilt every time the database is opened.
+
 Where the data goes:
 - If DATABASE_URL is set (in the environment or in a `.env` file), it uses that
   database, for example a free PostgreSQL database on Neon.
@@ -19,6 +22,7 @@ Where the data goes:
 import json
 import os
 from datetime import datetime, timezone
+from pathlib import Path
 
 from sqlalchemy import (
     JSON, Boolean, Column, DateTime, Float, ForeignKey, Integer, MetaData, String, Table, Text,
@@ -28,6 +32,7 @@ from sqlalchemy.dialects.postgresql import insert as postgres_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
 LOCAL_DATABASE = "sqlite:///output/apartments.db"
+VIEWS_DIR = Path(__file__).parent / "sql" / "views"
 
 metadata = MetaData()
 
@@ -115,7 +120,9 @@ def connect(url=None):
     # use and quietly opens a new one if the old one was closed.
     engine = create_engine(url, pool_pre_ping=True, pool_recycle=240)
     metadata.create_all(engine)
+    drop_views(engine)  # PostgreSQL won't change a table while a view reads from it
     add_missing_columns(engine)
+    create_views(engine)
     return engine
 
 
@@ -135,6 +142,31 @@ def add_missing_columns(engine):
                     column_type = column.type.compile(dialect=engine.dialect)
                     connection.execute(text(f'ALTER TABLE {table.name} ADD COLUMN "{column.name}" {column_type}'))
                     print(f"Added new column {table.name}.{column.name}")
+
+
+def create_views(engine):
+    """(Re)build the views from sql/views/: each file is one SELECT, named after the file.
+
+    They are dropped and created again every time, so a change to a .sql file
+    (or a new column in a table) is picked up on the next run.
+    """
+    drop_views(engine)
+    with engine.begin() as connection:
+        for path in sorted(VIEWS_DIR.glob("*.sql")):
+            connection.execute(text(f"CREATE VIEW {path.stem} AS\n{path.read_text(encoding='utf-8')}"))
+
+
+def drop_views(engine):
+    """Remove the views, for example before dropping the tables they read from."""
+    with engine.begin() as connection:
+        for path in sorted(VIEWS_DIR.glob("*.sql")):
+            connection.execute(text(f"DROP VIEW IF EXISTS {path.stem}"))
+
+
+def query_view(engine, name):
+    """All rows of one view, as dicts."""
+    with engine.connect() as connection:
+        return [dict(row) for row in connection.execute(text(f"SELECT * FROM {name}")).mappings()]
 
 
 def describe(engine):
@@ -267,4 +299,4 @@ def count_rows(engine):
         return {
             table.name: connection.scalar(select(func.count()).select_from(table))
             for table in (raw_posts, apartments, scrape_runs)
-        }
+        } | {"apartments_unique": connection.scalar(text("SELECT COUNT(*) FROM apartments_unique"))}

@@ -11,6 +11,7 @@ From the terminal you can also run:
     python main.py --group https://www.facebook.com/groups/...   # scrape just this group
     python main.py --posts output/raw_posts.json                 # load posts you already collected
     python main.py --reparse                                     # re-clean every post in the database
+    python main.py --quality                                     # data quality report (duplicates, missing fields, odd values)
 """
 
 import argparse
@@ -49,11 +50,17 @@ def main():
     parser.add_argument("--posts", default=SAMPLE_POSTS, help="JSON file with posts, used when there are no groups")
     parser.add_argument("--reparse", action="store_true",
                         help="Re-clean every post already in the database (after improving the parser)")
+    parser.add_argument("--quality", action="store_true",
+                        help="Print a data quality report from the SQL views and exit")
     args = parser.parse_args()
 
     print(f"--- Starting real-estate data pipeline, {datetime.now():%Y-%m-%d %H:%M} ---")
     engine = database.connect()
     print(f"Database: {database.describe(engine)}")
+
+    if args.quality:
+        print_quality_report(engine)
+        return
 
     if args.reparse:
         posts = database.load_raw_posts(engine)
@@ -124,8 +131,30 @@ def export(apartments):
 def print_summary(engine):
     counts = database.count_rows(engine)
     print(f"Database now holds {counts['raw_posts']} posts and {counts['apartments']} apartments "
-          f"from {counts['scrape_runs']} runs.")
+          f"({counts['apartments_unique']} without duplicates) from {counts['scrape_runs']} runs.")
     print("--- Done ---")
+
+
+def print_quality_report(engine):
+    """Print what the quality views in sql/views/ found."""
+    counts = database.count_rows(engine)
+    print(f"\nDuplicates: {counts['apartments']} apartments, {counts['apartments_unique']} unique "
+          f"({counts['apartments'] - counts['apartments_unique']} were posted more than once)")
+
+    [coverage] = database.query_view(engine, "quality_field_coverage")
+    print("\nHow often each field was found:")
+    for column, value in coverage.items():
+        if column.endswith("_pct"):
+            print(f"  {column[:-4]:<13}{value or 0:>6}%")
+
+    issues = database.query_view(engine, "quality_issues")
+    print(f"\nValues that look wrong: {len(issues)}")
+    for issue in issues:
+        print(f"  post {issue['post_id']}: {issue['issue']} ({issue['value']})")
+
+    print("\nBy day (posts first seen, apartments found, % with a price):")
+    for day in sorted(database.query_view(engine, "quality_by_day"), key=lambda row: str(row["day"])):
+        print(f"  {day['day']}  {day['posts']:>4}  {day['apartments']:>4}  {day['price_found_pct'] or 0:>5}%")
 
 
 if __name__ == "__main__":
