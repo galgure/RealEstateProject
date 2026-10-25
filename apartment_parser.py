@@ -134,9 +134,21 @@ def extract_rooms(text):
     return None
 
 
+# A size right after one of these words belongs to that part, not the whole apartment
+# ("מרפסת 12 מ"ר" is the balcony).
+PART_OF_APARTMENT = re.compile(r"(?:מרפסת|מרפסות|מחסן|גינה|חצר|גג|מרתף|מטבח|סלון)[^\d\n]{0,15}$")
+# "50 מטר מהים" is a distance, not a size.
+DISTANCE_AFTER = re.compile(r"\s*מ(?:ה|ן\s)")
+
+
 def extract_size(text):
-    match = re.search(r'(?<!\d)(\d{2,3})\s*(?:מ"ר|מטר|מ\'ר|מר\b|sqm|m2)', text)
-    return int(match.group(1)) if match else None
+    for match in re.finditer(r'(?<!\d)(\d{2,3})\s*(?:מ"ר|מטר|מ\'ר|מר\b|sqm|m2)', text):
+        if PART_OF_APARTMENT.search(text[max(0, match.start() - 25):match.start()]):
+            continue
+        if DISTANCE_AFTER.match(text, match.end()):
+            continue
+        return int(match.group(1))
+    return None
 
 
 def extract_floor(text):

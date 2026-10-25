@@ -144,3 +144,15 @@ def test_price_per_roommate_is_skipped():
 
 def test_jerusalem_boulevard_is_not_the_city():
     assert parse_apartment("דירה ליד שדרות ירושלים ביפו").city == "תל אביב"
+
+
+def test_balcony_size_is_not_the_apartment_size():
+    # From real posts the quality report flagged as "12 sqm, 3 rooms".
+    assert parse_apartment('דירת 3 חדרים, מרפסת 12 מ"ר, סה"כ 80 מ"ר').size_sqm == 80
+    assert parse_apartment('4 חד 100 מ"ר + מרפסת 18 מ"ר').size_sqm == 100
+    assert parse_apartment('2 חדרים עם מרפסת שמש 15 מ"ר').size_sqm is None
+
+
+def test_distance_is_not_the_apartment_size():
+    assert parse_apartment('3 חדרים 70 מ"ר, 50 מטר מהים').size_sqm == 70
+    assert parse_apartment("2 חדרים, 200 מטר מהפארק").size_sqm is None
