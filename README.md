@@ -70,6 +70,29 @@ or query them directly in the Neon SQL Editor (`SELECT * FROM apartments_unique`
 [`sql/checks/find_duplicates.sql`](sql/checks/find_duplicates.sql) lists the
 apartments that were posted more than once.
 
+### Rent statistics (in SQL)
+
+More views answer the questions people searching for a flat actually ask.
+They use only `rent_base`: each apartment once, whole apartments only (the
+parser tags rooms in shared flats and sublets, which cost much less), with a
+price, and without the values `quality_issues` flags.
+
+| View | What it shows |
+|---|---|
+| `rent_by_rooms` | Typical (median) rent and average rent per m² for each number of rooms |
+| `rent_by_neighborhood` | Typical rent, average rooms and rent per m² in each neighborhood |
+| `rent_by_broker` | Typical rent with a broker, without one, or not said, for each number of rooms |
+| `rent_by_day` | Apartments first posted each day and their typical rent |
+
+Prices are medians, not averages, so a few luxury flats don't pull them up.
+SQLite has no median function, so the views compute it with window functions
+(`ROW_NUMBER()` and `COUNT(*) OVER`), which works the same on PostgreSQL.
+Groups with fewer than 3 apartments are left out.
+
+```bash
+python main.py --stats
+```
+
 ## Project structure
 
 | File | What it does |
@@ -121,6 +144,7 @@ python main.py --group <group-url>           # collect just this one group
 python main.py --posts output/raw_posts.json # load posts collected earlier
 python main.py --reparse                     # re-clean every post in the database
 python main.py --quality                     # data quality report: duplicates, missing fields, odd values
+python main.py --stats                       # typical rents by rooms, neighborhood, broker and day
 pytest                                       # run the tests
 ```
 

@@ -51,6 +51,9 @@ def merge(text_result, image_result):
         image_value = getattr(image_result, field_name)
         if field_name == "features":
             merged.features = sorted(set(text_value) | set(image_value))
+        elif field_name == "listing_type":
+            # "apartment" is only the default, so a room or sublet found in either one wins.
+            merged.listing_type = text_value if text_value != "apartment" else image_value
         else:
             setattr(merged, field_name, text_value if text_value is not None else image_value)
     return merged

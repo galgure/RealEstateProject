@@ -182,3 +182,11 @@ def test_size_on_the_next_line_is_not_the_floor():
 
 def test_street_name_stops_at_the_end_of_the_line():
     assert parse_apartment("דירה ברחוב החלוצים\nחדר אחד גדול").street == "החלוצים"
+
+
+def test_listing_type():
+    assert parse_apartment("סאבלט בחדר מרווח עם מרפסת גדולה בתל אביב").listing_type == "sublet"
+    assert parse_apartment("מתפנים שני חדרים בדירת שלושה שותפים").listing_type == "room"
+    assert parse_apartment("מחפשת שותפה לא מעשנת, 3,675 ₪").listing_type == "room"
+    assert parse_apartment("דירת 3 חדרים, מתאימה גם לשותפים, 7,000 ש\"ח").listing_type == "apartment"
+    assert parse_apartment("4 חדרים בדירת גן עם חצר").listing_type == "apartment"

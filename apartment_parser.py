@@ -64,6 +64,7 @@ class Apartment:
     entry_date: str | None = None
     broker: bool | None = None
     features: list[str] = field(default_factory=list)
+    listing_type: str = "apartment"  # "apartment", "room" (in a shared flat) or "sublet"
     source: str = "text"  # "text", "image" or "text+image"
 
     def to_dict(self):
@@ -338,6 +339,25 @@ def extract_features(text):
     return found
 
 
+# A room in a shared flat, or a short sublet, has a much lower price than a whole
+# apartment with the same number of rooms, so the statistics keep them apart.
+SUBLET_PATTERN = re.compile(r"סאבלט|סבלט|sublet", re.IGNORECASE)
+ROOM_PATTERN = re.compile(
+    r"מחפש(?:ת|ים|ות)? שותפ"         # "מחפשת שותפה"
+    r"|דירת שותפים"
+    r"|מתפנ(?:ה|ים) (?:\S+ )?חדר"     # "מתפנה חדר", "מתפנים שני חדרים"
+    r"|חדר(?:ים)? בדירת(?! גן)"        # "חדר בדירת 4 חדרים", but not a garden flat ("דירת גן")
+    r"|roommate", re.IGNORECASE)
+
+
+def extract_listing_type(text):
+    if SUBLET_PATTERN.search(text):
+        return "sublet"
+    if ROOM_PATTERN.search(text):
+        return "room"
+    return "apartment"
+
+
 def is_seeker_post(text):
     return bool(SEEKER_PATTERN.search(normalize_text(text)))
 
@@ -363,5 +383,6 @@ def parse_apartment(text, source="text"):
         entry_date=extract_entry_date(text),
         broker=extract_broker(text),
         features=extract_features(text),
+        listing_type=extract_listing_type(text),
         source=source,
     )

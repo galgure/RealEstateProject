@@ -173,3 +173,46 @@ def test_quality_report_prints(engine, capsys):
     save(engine, "2", "b", phone="054-0000001", price=6000, rooms=3)
     main.print_quality_report(engine)
     assert "2 apartments, 1 unique" in capsys.readouterr().out
+
+
+def test_rent_statistics(engine):
+    # Three 3-room apartments: the median is the middle price, 7,000.
+    save(engine, "1", "a", phone="054-0000001", price=6000, rooms=3, size_sqm=60, neighborhood="פלורנטין", city="תל אביב", broker=True)
+    save(engine, "2", "b", phone="054-0000002", price=7000, rooms=3, size_sqm=70, neighborhood="פלורנטין", city="תל אביב", broker=True)
+    save(engine, "3", "c", phone="054-0000003", price=20000, rooms=3, size_sqm=100, neighborhood="פלורנטין", city="תל אביב", broker=True)
+    # Four 2-room apartments: the median is the average of the two middle prices, (5,000 + 6,000) / 2.
+    for post_id, price in [("4", 4000), ("5", 5000), ("6", 6000), ("7", 9000)]:
+        save(engine, post_id, post_id, phone=f"054-000000{post_id}", price=price, rooms=2)
+    # Left out of the statistics:
+    save(engine, "8", "8", phone="054-0000002", price=7000, rooms=3)  # a repost of apartment 2
+    save(engine, "9", "9", phone="054-0000009", price=2500, rooms=3, listing_type="room")  # a room in a shared flat
+    save(engine, "10", "10", phone="054-0000010", price=300, rooms=3)  # quality_issues flags the price
+
+    assert {row["post_id"] for row in database.query_view(engine, "rent_base")} == {"1", "2", "3", "4", "5", "6", "7"}
+
+    by_rooms = {float(row["rooms"]): row for row in database.query_view(engine, "rent_by_rooms")}
+    assert float(by_rooms[3]["median_price"]) == 7000
+    assert by_rooms[3]["listings"] == 3
+    assert float(by_rooms[3]["avg_price_per_sqm"]) == 133  # (100 + 100 + 200) / 3, rounded
+    assert float(by_rooms[2]["median_price"]) == 5500
+
+    [florentin] = database.query_view(engine, "rent_by_neighborhood")
+    assert (florentin["neighborhood"], florentin["listings"], float(florentin["median_price"])) == ("פלורנטין", 3, 7000)
+    assert float(florentin["avg_rooms"]) == 3
+
+    by_broker = {(float(row["rooms"]), row["broker"]): float(row["median_price"]) for row in database.query_view(engine, "rent_by_broker")}
+    assert by_broker == {(3, "broker"): 7000, (2, "not said"): 5500}
+
+    [today] = database.query_view(engine, "rent_by_day")
+    assert (today["listings"], float(today["median_price"])) == (7, 6000)
+
+
+def test_rent_statistics_report_prints(engine, capsys):
+    import main
+    for post_id, price in [("1", 5000), ("2", 6000), ("3", 7000)]:
+        save(engine, post_id, post_id, phone=f"054-000000{post_id}", price=price, rooms=2, neighborhood="נווה צדק", city="תל אביב")
+    main.print_rent_statistics(engine)
+    output = capsys.readouterr().out
+    assert "Based on 3 whole apartments" in output
+    assert "6,000 ₪" in output
+    assert "נווה צדק" in output
