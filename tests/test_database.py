@@ -22,6 +22,7 @@ def engine(request, tmp_path):
         url = database.database_url_from(request.param)
     engine = database.connect(url)
     yield engine
+    database.drop_views(engine)
     database.metadata.drop_all(engine)
     engine.dispose()
 
@@ -84,6 +85,7 @@ def test_no_database_url_uses_local_file(monkeypatch):
 
 
 def test_new_column_is_added_to_an_older_table(engine):
+    database.drop_views(engine)
     with engine.begin() as connection:
         connection.execute(database.text("ALTER TABLE apartments DROP COLUMN house_number"))
     database.add_missing_columns(engine)
@@ -116,3 +118,58 @@ def test_image_text_is_read_once_and_reused(engine, monkeypatch):
         assert apartments[0]["price"] == 6000
 
     assert calls == ["flyer.jpg"]
+
+
+def save(engine, post_id, text="", group=None, **fields):
+    """Save one raw post and its apartment record."""
+    database.save_raw_posts(engine, [{"id": post_id, "text": text, "images": []}], group_url=group)
+    database.save_apartments(engine, [{"post_id": post_id, **fields}])
+
+
+def test_same_apartment_in_two_groups_is_kept_once(engine):
+    save(engine, "1", "דירה יפה בפלורנטין", group="g1", phone="054-0000001", price=6000, rooms=3)
+    save(engine, "2", "דירה מהממת, פלורנטין!", group="g2", phone="054-0000001", price=6000, rooms=3)
+    save(engine, "3", "דירה אחרת", phone="054-0000001", price=8000, rooms=4)  # same broker, another flat
+
+    unique = {row["post_id"]: row for row in database.query_view(engine, "apartments_unique")}
+    assert set(unique) == {"1", "3"}  # the first post of each apartment
+    assert unique["1"]["times_posted"] == 2
+    assert unique["3"]["times_posted"] == 1
+    assert database.count_rows(engine)["apartments_unique"] == 2
+
+
+def test_posts_without_phone_match_only_on_identical_text(engine):
+    save(engine, "1", "3 חדרים ברוטשילד 9000", price=9000, rooms=3)
+    save(engine, "2", "3 חדרים ברוטשילד 9000", price=9000, rooms=3)  # copied word for word
+    save(engine, "3", "3 חדרים, רוטשילד, 9000", price=9000, rooms=3)
+    save(engine, "4", "", price=5000, rooms=2)  # image-only posts never match each other
+    save(engine, "5", "", price=5000, rooms=2)
+
+    unique = {row["post_id"] for row in database.query_view(engine, "apartments_unique")}
+    assert unique == {"1", "3", "4", "5"}
+
+
+def test_quality_views(engine):
+    save(engine, "1", "a", price=6000, rooms=3, size_sqm=70, city="תל אביב")
+    save(engine, "2", "b", price=300, rooms=4, size_sqm=20)  # price is probably per night or a typo
+    database.save_raw_posts(engine, [{"id": "3", "text": "מחפשת דירה", "images": []}])  # not an apartment
+
+    issues = {(row["post_id"], row["issue"]) for row in database.query_view(engine, "quality_issues")}
+    assert issues == {("2", "price out of range"), ("2", "too small for the rooms")}
+
+    [coverage] = database.query_view(engine, "quality_field_coverage")
+    assert coverage["apartments"] == 2
+    assert float(coverage["price_pct"]) == 100
+    assert float(coverage["city_pct"]) == 50
+    assert float(coverage["phone_pct"]) == 0
+
+    [today] = database.query_view(engine, "quality_by_day")
+    assert (today["posts"], today["apartments"], float(today["price_found_pct"])) == (3, 2, 100)
+
+
+def test_quality_report_prints(engine, capsys):
+    import main
+    save(engine, "1", "a", phone="054-0000001", price=6000, rooms=3)
+    save(engine, "2", "b", phone="054-0000001", price=6000, rooms=3)
+    main.print_quality_report(engine)
+    assert "2 apartments, 1 unique" in capsys.readouterr().out
