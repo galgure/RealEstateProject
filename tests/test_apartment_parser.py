@@ -144,3 +144,41 @@ def test_price_per_roommate_is_skipped():
 
 def test_jerusalem_boulevard_is_not_the_city():
     assert parse_apartment("דירה ליד שדרות ירושלים ביפו").city == "תל אביב"
+
+
+def test_balcony_size_is_not_the_apartment_size():
+    # From real posts the quality report flagged as "12 sqm, 3 rooms".
+    assert parse_apartment('דירת 3 חדרים, מרפסת 12 מ"ר, סה"כ 80 מ"ר').size_sqm == 80
+    assert parse_apartment('4 חד 100 מ"ר + מרפסת 18 מ"ר').size_sqm == 100
+    assert parse_apartment('2 חדרים עם מרפסת שמש 15 מ"ר').size_sqm is None
+
+
+def test_distance_is_not_the_apartment_size():
+    assert parse_apartment('3 חדרים 70 מ"ר, 50 מטר מהים').size_sqm == 70
+    assert parse_apartment("2 חדרים, 200 מטר מהפארק").size_sqm is None
+
+
+# Real posts the quality report flagged (phone numbers removed).
+
+def test_price_on_the_line_before_is_not_a_room_count():
+    text = ("מתפנים שני חדרים בדירת שלושה שותפים ברחוב החלוצים\n"
+            "חדר אחד גדול מאוד ומרווח שפונה לרחוב החלוצים עם מרפסת משותפת 2,400\n"
+            "חדר שני קטן קצת יותר קטן אבל עדיין מרווח ונעים, עורפי ושקט יותר ב2,150 !")
+    assert parse_apartment(text).rooms == 2  # "שני חדרים", not 400
+
+
+def test_time_is_not_a_room_count():
+    text = "מראה ראשון ושני מ 18:00 עד 20  חדר עם מקלחת ושירותים פרטיים במרכז דיזנגוף!"
+    assert parse_apartment(text).rooms is None
+
+
+def test_size_on_the_next_line_is_not_the_floor():
+    text = 'דירת 3 חדרים\nקומה שלישית\n2 מעליות\n2 ממ"ק בכול קומה\n67 מ"ר +12 מ"ר מרפסת\nמחיר 11000 ש"ח'
+    apartment = parse_apartment(text)
+    assert apartment.floor == 3
+    assert apartment.size_sqm == 67
+    assert apartment.price == 11000
+
+
+def test_street_name_stops_at_the_end_of_the_line():
+    assert parse_apartment("דירה ברחוב החלוצים\nחדר אחד גדול").street == "החלוצים"

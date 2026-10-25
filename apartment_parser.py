@@ -122,25 +122,44 @@ def extract_price(text):
     return None
 
 
+MAX_ROOMS = 12
+
+
 def extract_rooms(text):
-    match = re.search(r"(\d+(?:\.5)?)\s*(?:חדרים|חדר|חד'|חד\b)", text)
-    if match:
-        return float(match.group(1))
-    for words, value in ROOM_WORDS.items():
-        if words in text:
-            return value
+    # The number must stand alone on the same line: "2,400\nחדר שני" is a price, not 400 rooms.
+    for match in re.finditer(r"(?<![\d,.:])(\d{1,2}(?:\.5)?)[ \t]*(?:חדרים|חדר|חד'|חד\b)", text):
+        rooms = float(match.group(1))
+        if 1 <= rooms <= MAX_ROOMS:  # "עד 20 חדר" is a time ("until 20:00"), not 20 rooms
+            return rooms
+    # Room counts in words ("שני חדרים"): take the one that comes first in the post.
+    in_words = [(text.find(words), value) for words, value in ROOM_WORDS.items() if words in text]
+    if in_words:
+        return min(in_words)[1]
     if re.search(r"דירת\s+חדר\b|סטודיו|יחידת דיור", text):
         return 1.0
     return None
 
 
+# A size right after one of these words belongs to that part, not the whole apartment
+# ("מרפסת 12 מ"ר" is the balcony).
+PART_OF_APARTMENT = re.compile(r"(?:מרפסת|מרפסות|מחסן|גינה|חצר|גג|מרתף|מטבח|סלון)[^\d\n]{0,15}$")
+# "50 מטר מהים" is a distance, not a size.
+DISTANCE_AFTER = re.compile(r"\s*מ(?:ה|ן\s)")
+
+
 def extract_size(text):
-    match = re.search(r'(?<!\d)(\d{2,3})\s*(?:מ"ר|מטר|מ\'ר|מר\b|sqm|m2)', text)
-    return int(match.group(1)) if match else None
+    for match in re.finditer(r'(?<!\d)(\d{2,3})\s*(?:מ"ר|מטר|מ\'ר|מר\b|sqm|m2)', text):
+        if PART_OF_APARTMENT.search(text[max(0, match.start() - 25):match.start()]):
+            continue
+        if DISTANCE_AFTER.match(text, match.end()):
+            continue
+        return int(match.group(1))
+    return None
 
 
 def extract_floor(text):
-    match = re.search(r"קומה\s*:?\s*(\d{1,2})", text)
+    # Same line only: in "בכול קומה\n67 מ"ר" the 67 is the size on the next line.
+    match = re.search(r"קומה[ \t]*:?[ \t]*(-?\d{1,2})(?!\d)(?![ \t]*(?:מ\"ר|מטר))", text)
     if match:
         return int(match.group(1))
     match = re.search(r"קומ(?:ה|ת)\s+(" + "|".join(FLOOR_WORDS) + r")", text)
@@ -239,7 +258,7 @@ def extract_neighborhood(text):
     known = find_known_places(text, TEL_AVIV_NEIGHBORHOODS)
     if known:
         return known[0][1]
-    match = re.search(r"(?:בשכונת|שכונת|שכונה)\s+([\u0590-\u05FF\"']+(?:\s[\u0590-\u05FF\"']+)?)", text)
+    match = re.search(r"(?:בשכונת|שכונת|שכונה)\s+([\u0590-\u05FF\"']+(?:[ \t][\u0590-\u05FF\"']+)?)", text)
     return _strip_trailing_words(match.group(1)) if match else None
 
 
@@ -269,7 +288,7 @@ def extract_street(text):
     if known:
         return known[0][1], None
 
-    match = re.search(r"(?:ברחוב|ברח'|רחוב|רח')\s+([\u0590-\u05FF\"']+)(?:\s([\u0590-\u05FF\"']+))?(?:\s+(\d{1,3}))?", text)
+    match = re.search(r"(?:ברחוב|ברח'|רחוב|רח')\s+([\u0590-\u05FF\"']+)(?:[ \t]([\u0590-\u05FF\"']+))?(?:[ \t]+(\d{1,3}))?", text)
     if not match or match.group(1) in NOT_A_STREET or match.group(1) in STOP_WORDS:
         return None, None
     street = match.group(1)
