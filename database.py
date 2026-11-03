@@ -64,6 +64,7 @@ apartments = Table(
     Column("entry_date", String),
     Column("broker", Boolean),
     Column("features", String),
+    Column("listing_type", String),
     Column("source", String),
     Column("parsed_at", DateTime(timezone=True), nullable=False),
 )
@@ -152,6 +153,8 @@ def create_views(engine):
     """
     drop_views(engine)
     with engine.begin() as connection:
+        # Alphabetical order, so a view is created after the views it reads from
+        # (apartments_unique before quality_issues before rent_base before rent_by_rooms).
         for path in sorted(VIEWS_DIR.glob("*.sql")):
             connection.execute(text(f"CREATE VIEW {path.stem} AS\n{path.read_text(encoding='utf-8')}"))
 
@@ -159,7 +162,8 @@ def create_views(engine):
 def drop_views(engine):
     """Remove the views, for example before dropping the tables they read from."""
     with engine.begin() as connection:
-        for path in sorted(VIEWS_DIR.glob("*.sql")):
+        # Reverse order: PostgreSQL won't drop a view while another view still reads from it.
+        for path in sorted(VIEWS_DIR.glob("*.sql"), reverse=True):
             connection.execute(text(f"DROP VIEW IF EXISTS {path.stem}"))
 
 

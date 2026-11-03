@@ -12,6 +12,7 @@ From the terminal you can also run:
     python main.py --posts output/raw_posts.json                 # load posts you already collected
     python main.py --reparse                                     # re-clean every post in the database
     python main.py --quality                                     # data quality report (duplicates, missing fields, odd values)
+    python main.py --stats                                       # typical rents by rooms, neighborhood, broker and day
 """
 
 import argparse
@@ -52,6 +53,8 @@ def main():
                         help="Re-clean every post already in the database (after improving the parser)")
     parser.add_argument("--quality", action="store_true",
                         help="Print a data quality report from the SQL views and exit")
+    parser.add_argument("--stats", action="store_true",
+                        help="Print rent statistics from the SQL views and exit")
     args = parser.parse_args()
 
     print(f"--- Starting real-estate data pipeline, {datetime.now():%Y-%m-%d %H:%M} ---")
@@ -60,6 +63,10 @@ def main():
 
     if args.quality:
         print_quality_report(engine)
+        return
+
+    if args.stats:
+        print_rent_statistics(engine)
         return
 
     if args.reparse:
@@ -155,6 +162,37 @@ def print_quality_report(engine):
     print("\nBy day (posts first seen, apartments found, % with a price):")
     for day in sorted(database.query_view(engine, "quality_by_day"), key=lambda row: str(row["day"])):
         print(f"  {day['day']}  {day['posts']:>4}  {day['apartments']:>4}  {day['price_found_pct'] or 0:>5}%")
+
+
+def _shekels(value):
+    return f"{int(value):,} ₪" if value is not None else "-"
+
+
+def print_rent_statistics(engine):
+    """Print the rent statistics views (sql/views/rent_*.sql). Prices are medians."""
+    base = database.query_view(engine, "rent_base")
+    print(f"\nBased on {len(base)} whole apartments with a price "
+          "(each counted once, rooms in shared flats, sublets and odd values left out).")
+
+    print("\nBy rooms (apartments, typical rent, average rent per m²):")
+    for row in sorted(database.query_view(engine, "rent_by_rooms"), key=lambda row: float(row["rooms"])):
+        print(f"  {float(row['rooms']):>4g} rooms  {row['listings']:>4}  {_shekels(row['median_price']):>9}"
+              f"  {_shekels(row['avg_price_per_sqm']):>7}")
+
+    print("\nBy neighborhood, most apartments first (apartments, typical rent, average rooms, rent per m²):")
+    neighborhoods = sorted(database.query_view(engine, "rent_by_neighborhood"), key=lambda row: -row["listings"])
+    for row in neighborhoods:
+        place = f"{row['neighborhood']}, {row['city'] or '?'}"
+        print(f"  {place:<28}{row['listings']:>4}  {_shekels(row['median_price']):>9}"
+              f"  {float(row['avg_rooms'] or 0):>4}  {_shekels(row['avg_price_per_sqm']):>7}")
+
+    print("\nBroker or not, by rooms (apartments, typical rent):")
+    for row in sorted(database.query_view(engine, "rent_by_broker"), key=lambda row: (float(row["rooms"]), row["broker"])):
+        print(f"  {float(row['rooms']):>4g} rooms  {row['broker']:<10}{row['listings']:>4}  {_shekels(row['median_price']):>9}")
+
+    print("\nBy day first posted (apartments, typical rent):")
+    for row in sorted(database.query_view(engine, "rent_by_day"), key=lambda row: str(row["day"])):
+        print(f"  {row['day']}  {row['listings']:>4}  {_shekels(row['median_price']):>9}")
 
 
 if __name__ == "__main__":
