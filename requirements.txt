@@ -12,5 +12,8 @@ selenium>=4.20
 webdriver-manager>=4.0
 beautifulsoup4>=4.12
 
+# Dashboard
+streamlit>=1.50
+
 # Tests
 pytest>=8.0
