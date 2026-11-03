@@ -93,11 +93,23 @@ Groups with fewer than 3 apartments are left out.
 python main.py --stats
 ```
 
+## Dashboard
+
+```bash
+streamlit run dashboard.py
+```
+
+[`dashboard.py`](dashboard.py) is a [Streamlit](https://streamlit.io) page built
+on the rent views above: typical rent and rent per m² by number of rooms, rent
+by neighborhood, broker vs. no broker, and new apartments each day. It reads
+the same database as the pipeline, so it shows whatever has been collected.
+
 ## Project structure
 
 | File | What it does |
 |---|---|
 | `main.py` | Runs the pipeline: collect posts, save them, clean the new ones, save the apartments |
+| `dashboard.py` | The Streamlit dashboard of rents |
 | `database.py` | The database tables and saving/loading (PostgreSQL on Neon, or local SQLite) |
 | `sql/views/` | SQL views that remove duplicate apartments and check data quality |
 | `facebook_data.py` | Collects post text and photo links from a Facebook group with Selenium |
@@ -145,6 +157,7 @@ python main.py --posts output/raw_posts.json # load posts collected earlier
 python main.py --reparse                     # re-clean every post in the database
 python main.py --quality                     # data quality report: duplicates, missing fields, odd values
 python main.py --stats                       # typical rents by rooms, neighborhood, broker and day
+streamlit run dashboard.py                   # the dashboard, in the browser
 pytest                                       # run the tests
 ```
 
@@ -180,7 +193,7 @@ goes to the cloud database, so everything after collection can run anywhere.
 3. Store every run in a cloud database (Neon), processing only new posts ✅
 4. Collect from many groups automatically on a schedule ✅
 5. Remove duplicates across groups, add data quality checks ✅
-6. Price statistics and a public dashboard
+6. Price statistics and a dashboard ✅
 7. Alerts for new posts that match a search
 
 Note: automated collection of data is restricted by Facebook's terms of
