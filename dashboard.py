@@ -18,6 +18,9 @@ import database
 # Columns that hold numbers. PostgreSQL returns some of them as Decimal, which charts can't plot.
 NUMBER_COLUMNS = ["price", "rooms", "size_sqm", "listings", "median_price", "avg_rooms", "avg_price_per_sqm"]
 DAYS_FOR_A_TREND = 28
+# A typical rent from fewer apartments than this is decided by one or two flats
+# (or one wrong price), so those groups are left off the charts.
+MIN_APARTMENTS = 10
 
 
 @st.cache_resource
@@ -41,6 +44,18 @@ def shekels(value):
 
 def rooms_label(rooms):
     return f"{rooms:g}"
+
+
+def enough(table):
+    """Only the groups with at least MIN_APARTMENTS apartments."""
+    return table[table["listings"] >= MIN_APARTMENTS].copy()
+
+
+def hidden_note(table, shown, what):
+    hidden = len(table) - len(shown)
+    if hidden:
+        st.caption(f"{hidden} {what}{'s' if hidden > 1 else ''} with fewer than {MIN_APARTMENTS} apartments "
+                   f"{'are' if hidden > 1 else 'is'} not shown.")
 
 
 st.set_page_config(page_title="Tel Aviv rents", page_icon="🏠", layout="wide")
@@ -71,19 +86,22 @@ st.caption(
 
 # --- By rooms -----------------------------------------------------------------
 st.header("Rent by number of rooms")
-by_rooms = load("rent_by_rooms").sort_values("rooms")
+all_rooms = load("rent_by_rooms")
+by_rooms = enough(all_rooms).sort_values("rooms")
 by_rooms["label"] = by_rooms["rooms"].map(rooms_label)
 room_order = list(by_rooms["label"])
 
 left, right = st.columns(2)
+rent_bars = alt.Chart(by_rooms).mark_bar().encode(
+    x=alt.X("label:N", sort=room_order, title="Rooms", axis=alt.Axis(labelAngle=0)),
+    y=alt.Y("median_price:Q", title="Typical rent (₪ a month)"),
+    tooltip=[alt.Tooltip("label:N", title="Rooms"),
+             alt.Tooltip("median_price:Q", title="Typical rent", format=",.0f"),
+             alt.Tooltip("listings:Q", title="Apartments")],
+)
 left.altair_chart(
-    alt.Chart(by_rooms).mark_bar().encode(
-        x=alt.X("label:N", sort=room_order, title="Rooms", axis=alt.Axis(labelAngle=0)),
-        y=alt.Y("median_price:Q", title="Typical rent (₪ a month)"),
-        tooltip=[alt.Tooltip("label:N", title="Rooms"),
-                 alt.Tooltip("median_price:Q", title="Typical rent", format=",.0f"),
-                 alt.Tooltip("listings:Q", title="Apartments")],
-    ).properties(title="Typical monthly rent"),
+    (rent_bars + rent_bars.mark_text(dy=-8, color="gray").encode(text="listings:Q"))
+    .properties(title="Typical monthly rent (number of apartments above each bar)"),
     width="stretch",
 )
 right.altair_chart(
@@ -95,22 +113,28 @@ right.altair_chart(
     ).properties(title="Average rent per m²"),
     width="stretch",
 )
+hidden_note(all_rooms, by_rooms, "room count")
 
 # --- By neighborhood ------------------------------------------------------------
 st.header("Rent by neighborhood")
-neighborhoods = load("rent_by_neighborhood").sort_values("median_price", ascending=False)
+all_neighborhoods = load("rent_by_neighborhood")
+neighborhoods = enough(all_neighborhoods).sort_values("median_price", ascending=False)
+neighborhoods["bar_label"] = [f"{shekels(price)} · {count} apartments"
+                              for price, count in zip(neighborhoods["median_price"], neighborhoods["listings"])]
+neighborhood_bars = alt.Chart(neighborhoods).mark_bar().encode(
+    y=alt.Y("neighborhood:N", sort="-x", title=None),
+    x=alt.X("median_price:Q", title="Typical rent (₪ a month)"),
+    tooltip=[alt.Tooltip("neighborhood:N", title="Neighborhood"),
+             alt.Tooltip("median_price:Q", title="Typical rent", format=",.0f"),
+             alt.Tooltip("avg_rooms:Q", title="Average rooms"),
+             alt.Tooltip("avg_price_per_sqm:Q", title="₪ per m²", format=",.0f"),
+             alt.Tooltip("listings:Q", title="Apartments")],
+)
 st.altair_chart(
-    alt.Chart(neighborhoods).mark_bar().encode(
-        y=alt.Y("neighborhood:N", sort="-x", title=None),
-        x=alt.X("median_price:Q", title="Typical rent (₪ a month)"),
-        tooltip=[alt.Tooltip("neighborhood:N", title="Neighborhood"),
-                 alt.Tooltip("median_price:Q", title="Typical rent", format=",.0f"),
-                 alt.Tooltip("avg_rooms:Q", title="Average rooms"),
-                 alt.Tooltip("avg_price_per_sqm:Q", title="₪ per m²", format=",.0f"),
-                 alt.Tooltip("listings:Q", title="Apartments")],
-    ),
+    neighborhood_bars + neighborhood_bars.mark_text(align="left", dx=4, color="gray").encode(text="bar_label:N"),
     width="stretch",
 )
+hidden_note(all_neighborhoods, neighborhoods, "neighborhood")
 st.caption("Neighborhoods have different flat sizes, so compare the average rooms and the rent per m² too.")
 st.dataframe(
     neighborhoods[["neighborhood", "listings", "median_price", "avg_rooms", "avg_price_per_sqm"]],
@@ -127,22 +151,26 @@ st.dataframe(
 
 # --- Broker ---------------------------------------------------------------------
 st.header("With a broker or without one")
-by_broker = load("rent_by_broker").sort_values("rooms")
+all_broker = load("rent_by_broker")
+by_broker = enough(all_broker).sort_values("rooms")
 by_broker["label"] = by_broker["rooms"].map(rooms_label)
+broker_bars = alt.Chart(by_broker).mark_bar().encode(
+    x=alt.X("label:N", sort=room_order, title="Rooms", axis=alt.Axis(labelAngle=0)),
+    xOffset=alt.XOffset("broker:N", sort=["no broker", "broker", "not said"]),
+    y=alt.Y("median_price:Q", title="Typical rent (₪ a month)"),
+    color=alt.Color("broker:N", title=None, scale=alt.Scale(
+        domain=["no broker", "broker", "not said"], range=["#1f77b4", "#ff7f0e", "#c7c7c7"])),
+    tooltip=[alt.Tooltip("label:N", title="Rooms"), alt.Tooltip("broker:N", title="Broker"),
+             alt.Tooltip("median_price:Q", title="Typical rent", format=",.0f"),
+             alt.Tooltip("listings:Q", title="Apartments")],
+)
 st.altair_chart(
-    alt.Chart(by_broker).mark_bar().encode(
-        x=alt.X("label:N", sort=room_order, title="Rooms", axis=alt.Axis(labelAngle=0)),
-        xOffset=alt.XOffset("broker:N", sort=["no broker", "broker", "not said"]),
-        y=alt.Y("median_price:Q", title="Typical rent (₪ a month)"),
-        color=alt.Color("broker:N", title=None, scale=alt.Scale(
-            domain=["no broker", "broker", "not said"], range=["#1f77b4", "#ff7f0e", "#c7c7c7"])),
-        tooltip=[alt.Tooltip("label:N", title="Rooms"), alt.Tooltip("broker:N", title="Broker"),
-                 alt.Tooltip("median_price:Q", title="Typical rent", format=",.0f"),
-                 alt.Tooltip("listings:Q", title="Apartments")],
-    ),
+    broker_bars + broker_bars.mark_text(dy=-8, color="gray").encode(text="listings:Q"),
     width="stretch",
 )
-st.caption("Compared at the same number of rooms. Posts that don't say either way are shown separately.")
+st.caption("Compared at the same number of rooms. Posts that don't say either way are shown separately. "
+           "The number above each bar is how many apartments it is based on.")
+hidden_note(all_broker, by_broker, "group")
 
 # --- Over time ------------------------------------------------------------------
 st.header("New apartments each day")
