@@ -43,7 +43,7 @@ def anyone_may_use_the_bot(monkeypatch):
     ("/need parking ממ\"ד, Elevator", {"features": ["parking", "safe_room", "elevator"]}),
     ("/nobroker on", {"no_broker": True}),
     ("/stop", {"active": False}),
-    ("/start", {"active": True}),
+    ("/find", {"active": True}),
     ("/price@MyRentBot 5000", {"max_price": 5000}),  # how commands look in a group chat
 ])
 def test_commands_change_the_filters(text, changes):
@@ -59,20 +59,49 @@ def test_unclear_commands_get_a_helpful_answer(text):
 def test_commands_are_saved_and_answered(engine):  # noqa: F811
     telegram = FakeTelegram([(42, "/start"), (42, "/price 7000"), (42, "/rooms 2-3"), (42, "/oops")])
 
-    assert alerts.read_commands(engine, telegram) == ["42", "42", "42"]
+    assert alerts.read_commands(engine, telegram) == []  # nobody sent /find yet
 
     [filters] = database.load_alert_filters(engine)
     assert (filters["max_price"], filters["min_rooms"], filters["max_rooms"]) == (7000, 2, 3)
+    assert filters["active"] is False  # alerts start only after /find
     replies = telegram.texts(42)
     assert "Your chat id: 42" in replies[0]
-    assert replies[2] == "Saved. Your search: up to 7,000 ₪; 2 to 3 rooms."
+    assert replies[2] == "Saved. Your search: up to 7,000 ₪; 2 to 3 rooms.\nSend /find when you're done."
     assert "/help" in replies[3]
     assert telegram.get_updates() == []  # confirmed, so they aren't handled again next run
+
+    telegram = FakeTelegram([(42, "/find")])
+    assert alerts.read_commands(engine, telegram) == ["42"]
+    assert database.load_alert_filters(engine)[0]["active"] is True
+    assert "Searching now" in telegram.texts(42)[0]
+
+
+def test_whole_search_in_one_message(engine):  # noqa: F811
+    telegram = FakeTelegram([(42, "/price 7000\n/rooms 2-3\n/area לב העיר\n/find")])
+
+    assert alerts.read_commands(engine, telegram) == ["42"]
+    [filters] = database.load_alert_filters(engine)
+    assert (filters["max_price"], filters["max_rooms"], filters["areas"], filters["active"]) == (7000, 3, ["לב העיר"], True)
+    [reply] = telegram.texts(42)  # one answer for the whole message
+    assert reply.startswith("Your search: up to 7,000 ₪; 2 to 3 rooms; in לב העיר.\nSearching now")
+
+
+def test_find_without_any_filter_asks_for_one(engine):  # noqa: F811
+    telegram = FakeTelegram([(42, "/find")])
+    assert alerts.read_commands(engine, telegram) == []
+    assert "Set at least one filter first" in telegram.texts(42)[0]
+
+
+def test_stop_pauses_the_alerts(engine):  # noqa: F811
+    telegram = FakeTelegram([(42, "/price 7000\n/find"), (42, "/stop")])
+    alerts.read_commands(engine, telegram)
+    assert database.load_alert_filters(engine)[0]["active"] is False
+    assert telegram.texts(42)[-1] == "Alerts paused. Send /find to turn them back on."
 
 
 def test_private_bot_only_answers_allowed_chats(engine, monkeypatch):  # noqa: F811
     monkeypatch.setenv("TELEGRAM_ALLOWED_CHATS", "1, 2")
-    telegram = FakeTelegram([(1, "/price 5000"), (3, "/price 5000")])
+    telegram = FakeTelegram([(1, "/price 5000\n/find"), (3, "/price 5000\n/find")])
 
     assert alerts.read_commands(engine, telegram) == ["1"]
     assert telegram.texts(3) == ["Sorry, this bot is private. Your chat id is 3."]
@@ -106,7 +135,7 @@ def test_no_broker_filter_skips_posts_where_the_broker_is_unknown():
 
 
 def test_new_matching_apartments_are_sent_once(engine):  # noqa: F811
-    database.save_alert_filter(engine, 42, max_price=7000, areas=["פלורנטין"])
+    database.save_alert_filter(engine, 42, max_price=7000, areas=["פלורנטין"], active=True)
     save(engine, "111", "דירה בפלורנטין", group="https://www.facebook.com/groups/telaviv/",
          phone="054-1111111", **FLORENTIN)
     save(engine, "2", "יקר מדי", phone="054-2222222", **{**FLORENTIN, "price": 9000})
@@ -127,7 +156,7 @@ def test_new_matching_apartments_are_sent_once(engine):  # noqa: F811
 
 def test_paused_chats_and_old_apartments_get_nothing(engine, monkeypatch):  # noqa: F811
     database.save_alert_filter(engine, 1, active=False)
-    database.save_alert_filter(engine, 2, max_price=9000)
+    database.save_alert_filter(engine, 2, max_price=9000, active=True)
     save(engine, "1", "דירה", phone="054-1111111", **FLORENTIN)
 
     in_three_days = database.now() + timedelta(days=alerts.ALERT_WINDOW_DAYS + 1)
@@ -138,7 +167,7 @@ def test_paused_chats_and_old_apartments_get_nothing(engine, monkeypatch):  # no
 
 def test_a_wide_new_search_gets_only_the_newest_matches(engine, monkeypatch):  # noqa: F811
     monkeypatch.setattr(alerts, "MAX_ALERTS_PER_RUN", 2)
-    database.save_alert_filter(engine, 42, max_price=9000)
+    database.save_alert_filter(engine, 42, max_price=9000, active=True)
     for number in range(5):
         save(engine, str(number), f"דירה {number}", phone=f"054-000000{number}", **FLORENTIN)
 

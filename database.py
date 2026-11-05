@@ -98,7 +98,7 @@ alert_filters = Table(
     Column("areas", JSON),       # neighborhoods or cities; empty means anywhere
     Column("features", JSON),    # must have all of these, e.g. ["parking", "elevator"]
     Column("no_broker", Boolean),
-    Column("active", Boolean, nullable=False),  # False after /stop
+    Column("active", Boolean, nullable=False),  # True after /find, False after /stop
     Column("updated_at", DateTime(timezone=True), nullable=False),
 )
 
@@ -328,7 +328,7 @@ def save_alert_filter(engine, chat_id, **changes):
     chat_id = str(chat_id)
     [current] = load_alert_filters(engine, chat_id) or [{
         "chat_id": chat_id, "max_price": None, "min_rooms": None, "max_rooms": None,
-        "areas": [], "features": [], "no_broker": False, "active": True,
+        "areas": [], "features": [], "no_broker": False, "active": False,  # until /find
     }]
     row = {**current, **changes, "updated_at": now()}
     statement = _insert(engine, alert_filters)

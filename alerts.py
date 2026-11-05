@@ -42,16 +42,23 @@ FEATURE_WORDS |= {"mamad": "safe_room", "ac": "air_conditioning", "pets": "pets_
 
 HELP = """Hi! I send new Tel Aviv apartments for rent that match your search.
 
-Set your search (send "off" to clear one, e.g. /price off):
+1. Set your search (send "off" to clear one, e.g. /price off):
 /price 6500 - highest rent in ₪
 /rooms 2-3 - number of rooms (or just /rooms 3)
 /area פלורנטין, לב העיר - neighborhoods or cities, separated by commas
 /need parking, elevator - must have all of these ({features})
 /nobroker on - only apartments without a broker
-Alerts start once you set at least one of these.
+
+2. Send /find when you're done. I send the matches from the last 2 days, then new ones after every scrape.
+
+You can also send it all in one message, one per line:
+/price 7000
+/rooms 2-3
+/area לב העיר
+/find
 
 /show - your current search
-/stop - pause the alerts, /start to turn them back on
+/stop - pause the alerts (/find turns them back on)
 
 Your chat id: {chat_id}"""
 
@@ -188,12 +195,12 @@ def parse_command(text):
         raise ValueError("Send /nobroker on or /nobroker off")
 
     if command == "/stop":
-        return {"active": False}, "Alerts paused. Send /start to turn them back on."
+        return {"active": False}, "Alerts paused. Send /find to turn them back on."
 
-    if command in ("/start", "/help"):
-        return ({"active": True} if command == "/start" else {}), None  # the reply is the help text
+    if command == "/find":
+        return {"active": True}, None
 
-    if command == "/show":
+    if command in ("/start", "/help", "/show"):
         return {}, None
 
     raise ValueError("I didn't get that. Send /help to see what I understand.")
@@ -207,8 +214,6 @@ def has_search(filters):
 
 def describe_filters(filters):
     """A short summary of a chat's search, for /show."""
-    if not filters.get("active", True):
-        return "Alerts are paused (send /start to turn them on)."
     parts = []
     if filters.get("max_price"):
         parts.append(f"up to {filters['max_price']:,} ₪")
@@ -222,12 +227,16 @@ def describe_filters(filters):
     if filters.get("no_broker"):
         parts.append("no broker")
     if not parts:
-        return "No search set yet. Set at least one filter (e.g. /price 6500) to start getting apartments."
+        return "No search set yet. Set at least one filter (e.g. /price 6500), then send /find."
     return "Your search: " + "; ".join(parts) + "."
 
 
 def handle_message(engine, telegram, message):
-    """Answer one message sent to the bot and save the filter change. Returns the chat id, or None."""
+    """Answer one message sent to the bot and save the filter changes in it.
+
+    A message can hold several commands, one per line (/price 7000, /rooms 2-3, /find).
+    Returns the chat id if the message had /find (so its matches should be sent now), else None.
+    """
     chat_id = str(message.get("chat", {}).get("id", ""))
     text = message.get("text") or ""
     if not chat_id or not text.startswith("/"):
@@ -236,33 +245,60 @@ def handle_message(engine, telegram, message):
     if allowed is not None and chat_id not in allowed:
         telegram.send_message(chat_id, f"Sorry, this bot is private. Your chat id is {chat_id}.")
         return None
-    try:
-        changes, reply = parse_command(text)
-    except ValueError as error:
-        telegram.send_message(chat_id, str(error))
-        return None
+
+    replies, changes, find, show = [], {}, False, False
+    for line in filter(None, (line.strip() for line in text.splitlines())):
+        command = line.split()[0].split("@")[0].lower()
+        if command in ("/start", "/help"):
+            replies.append(HELP.format(features=", ".join(FEATURE_NAMES), chat_id=chat_id))
+            continue
+        try:
+            line_changes, _ = parse_command(line)
+        except ValueError as error:
+            replies.append(str(error))
+            continue
+        if command == "/find":
+            find = True
+        elif command == "/show":
+            show = True
+        else:
+            changes |= line_changes
+
     filters = database.save_alert_filter(engine, chat_id, **changes)
-    if text.split()[0].split("@")[0].lower() in ("/start", "/help"):
-        telegram.send_message(chat_id, HELP.format(features=", ".join(FEATURE_NAMES), chat_id=chat_id))
-    else:
+    if find:
+        if has_search(filters):
+            filters = database.save_alert_filter(engine, chat_id, active=True)
+            replies.append(describe_filters(filters) + "\nSearching now. After this, I send new matches "
+                           "after every scrape. /stop pauses.")
+        else:
+            find = False
+            replies.append("Set at least one filter first, e.g. /price 6500. Send /help to see them all.")
+    elif changes.get("active") is False:
+        replies.append("Alerts paused. Send /find to turn them back on.")
+    elif changes or show:
         # The whole search after the change, so it's always clear what the bot will send.
-        telegram.send_message(chat_id, ("Saved. " if changes else "") + describe_filters(filters))
-    return chat_id
+        summary = ("Saved. " if changes else "") + describe_filters(filters)
+        if has_search(filters):
+            summary += ("\nAlerts are on: new apartments use this search. Send /find to search again now."
+                        if filters["active"] else "\nSend /find when you're done.")
+        replies.append(summary)
+    telegram.send_message(chat_id, "\n\n".join(replies))
+    return chat_id if find else None
 
 
 def read_commands(engine, telegram, wait_seconds=0):
-    """Handle the messages sent to the bot since the last call. Returns the chats whose filters changed."""
+    """Handle the messages sent to the bot since the last call. Returns the chats that sent /find."""
     updates = telegram.get_updates(wait_seconds=wait_seconds)
-    changed = []
+    found = []
     for update in updates:
         if "message" in update:
             chat_id = handle_message(engine, telegram, update["message"])
             if chat_id:
-                changed.append(chat_id)
+                found.append(chat_id)
     if updates:
         # Confirm them, so Telegram doesn't send them again next time.
         telegram.get_updates(offset=updates[-1]["update_id"] + 1)
-    return changed
+    return found
 
 
 # ---------- Matching apartments and sending the alerts ----------
@@ -359,9 +395,9 @@ def run_once(engine):
         print("Alerts: off (no TELEGRAM_BOT_TOKEN in .env)")
         return
     try:
-        changed = read_commands(engine, telegram)
+        read_commands(engine, telegram)
         sent = send_alerts(engine, telegram)
-        print(f"Alerts: {len(changed)} filter change(s), {sent} apartment(s) sent")
+        print(f"Alerts: {sent} apartment(s) sent")
     except Exception as error:  # a Telegram problem shouldn't fail the scrape, the data is already saved
         print(f"Alerts failed: {error}")
 
@@ -380,9 +416,9 @@ def run_bot(engine):
     print(f"Bot @{bot['username']} is running: send it /start in Telegram. Press Ctrl+C to stop.")
     try:
         while True:
-            changed = read_commands(engine, telegram, wait_seconds=25)
-            if changed:
-                sent = send_alerts(engine, telegram, chat_ids=set(changed))
-                print(f"{len(changed)} filter change(s), {sent} apartment(s) sent")
+            found = read_commands(engine, telegram, wait_seconds=25)
+            if found:
+                sent = send_alerts(engine, telegram, chat_ids=set(found))
+                print(f"/find from {len(found)} chat(s): {sent} apartment(s) sent")
     except KeyboardInterrupt:
         print("\nBot stopped.")

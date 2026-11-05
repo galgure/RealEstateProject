@@ -122,9 +122,20 @@ Get a Telegram message when a new apartment matches your search.
 | `/area פלורנטין, לב העיר` | neighborhoods or cities |
 | `/need parking, elevator` | must have all of these |
 | `/nobroker on` | only apartments without a broker |
-| `/show`, `/stop`, `/start` | see the search, pause, resume |
+| `/find` | done: send the matches now, and new ones after every run |
+| `/show`, `/stop` | see the search, pause the alerts |
 
-Send `off` to clear one, e.g. `/price off`. Press Ctrl+C to stop `--bot`.
+Send `off` to clear one, e.g. `/price off`. Nothing is sent until `/find`.
+The whole search also fits in one message, one command per line:
+
+```
+/price 7000
+/rooms 2-3
+/area לב העיר
+/find
+```
+
+Press Ctrl+C to stop `--bot`.
 
 After that, nothing else needs to run. Every pipeline run, before sending
 alerts, reads the messages sent to the bot since the last run (Telegram keeps
