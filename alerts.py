@@ -48,6 +48,7 @@ Set your search (send "off" to clear one, e.g. /price off):
 /area פלורנטין, לב העיר - neighborhoods or cities, separated by commas
 /need parking, elevator - must have all of these ({features})
 /nobroker on - only apartments without a broker
+Alerts start once you set at least one of these.
 
 /show - your current search
 /stop - pause the alerts, /start to turn them back on
@@ -198,6 +199,12 @@ def parse_command(text):
     raise ValueError("I didn't get that. Send /help to see what I understand.")
 
 
+def has_search(filters):
+    """True once the chat set at least one filter. A fresh /start alone would match every apartment."""
+    return bool(filters.get("max_price") or filters.get("min_rooms") is not None or filters.get("areas")
+                or filters.get("features") or filters.get("no_broker"))
+
+
 def describe_filters(filters):
     """A short summary of a chat's search, for /show."""
     if not filters.get("active", True):
@@ -214,7 +221,9 @@ def describe_filters(filters):
         parts.append("with " + ", ".join(FEATURE_NAMES[f] for f in filters["features"]))
     if filters.get("no_broker"):
         parts.append("no broker")
-    return "Your search: " + ("; ".join(parts) if parts else "every new apartment") + "."
+    if not parts:
+        return "No search set yet. Set at least one filter (e.g. /price 6500) to start getting apartments."
+    return "Your search: " + "; ".join(parts) + "."
 
 
 def handle_message(engine, telegram, message):
@@ -236,7 +245,8 @@ def handle_message(engine, telegram, message):
     if text.split()[0].split("@")[0].lower() in ("/start", "/help"):
         telegram.send_message(chat_id, HELP.format(features=", ".join(FEATURE_NAMES), chat_id=chat_id))
     else:
-        telegram.send_message(chat_id, " ".join(filter(None, [reply, describe_filters(filters)])))
+        # The whole search after the change, so it's always clear what the bot will send.
+        telegram.send_message(chat_id, ("Saved. " if changes else "") + describe_filters(filters))
     return chat_id
 
 
@@ -322,7 +332,7 @@ def send_alerts(engine, telegram, chat_ids=None):
     sent = 0
     for filters in database.load_alert_filters(engine):
         chat_id = filters["chat_id"]
-        if not filters["active"] or (chat_ids is not None and chat_id not in chat_ids):
+        if not filters["active"] or not has_search(filters) or (chat_ids is not None and chat_id not in chat_ids):
             continue
         allowed = allowed_chats()
         if allowed is not None and chat_id not in allowed:
@@ -334,12 +344,11 @@ def send_alerts(engine, telegram, chat_ids=None):
             telegram.send_message(chat_id, format_alert(apartment))
             database.mark_alert_sent(engine, chat_id, apartment["post_id"])
             sent += 1
-        skipped = new_matches[:-MAX_ALERTS_PER_RUN]
-        if skipped:
-            telegram.send_message(chat_id, f"{len(skipped)} more older matches were not sent. "
-                                           "Narrow your search to get fewer at a time.")
-            for apartment in skipped:
-                database.mark_alert_sent(engine, chat_id, apartment["post_id"])
+        waiting = len(new_matches) - MAX_ALERTS_PER_RUN
+        if waiting > 0:
+            # Not marked as sent: they come on the next runs, or drop out if the search gets narrower.
+            telegram.send_message(chat_id, f"{waiting} more older matches are waiting and will come "
+                                           f"{MAX_ALERTS_PER_RUN} at a time. Narrow your search to get fewer.")
     return sent
 
 

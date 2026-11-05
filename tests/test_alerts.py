@@ -65,7 +65,7 @@ def test_commands_are_saved_and_answered(engine):  # noqa: F811
     assert (filters["max_price"], filters["min_rooms"], filters["max_rooms"]) == (7000, 2, 3)
     replies = telegram.texts(42)
     assert "Your chat id: 42" in replies[0]
-    assert replies[2] == "2 to 3 rooms. Your search: up to 7,000 ₪; 2 to 3 rooms."
+    assert replies[2] == "Saved. Your search: up to 7,000 ₪; 2 to 3 rooms."
     assert "/help" in replies[3]
     assert telegram.get_updates() == []  # confirmed, so they aren't handled again next run
 
@@ -127,7 +127,7 @@ def test_new_matching_apartments_are_sent_once(engine):  # noqa: F811
 
 def test_paused_chats_and_old_apartments_get_nothing(engine, monkeypatch):  # noqa: F811
     database.save_alert_filter(engine, 1, active=False)
-    database.save_alert_filter(engine, 2)
+    database.save_alert_filter(engine, 2, max_price=9000)
     save(engine, "1", "דירה", phone="054-1111111", **FLORENTIN)
 
     in_three_days = database.now() + timedelta(days=alerts.ALERT_WINDOW_DAYS + 1)
@@ -138,15 +138,16 @@ def test_paused_chats_and_old_apartments_get_nothing(engine, monkeypatch):  # no
 
 def test_a_wide_new_search_gets_only_the_newest_matches(engine, monkeypatch):  # noqa: F811
     monkeypatch.setattr(alerts, "MAX_ALERTS_PER_RUN", 2)
-    database.save_alert_filter(engine, 42)
+    database.save_alert_filter(engine, 42, max_price=9000)
     for number in range(5):
         save(engine, str(number), f"דירה {number}", phone=f"054-000000{number}", **FLORENTIN)
 
     telegram = FakeTelegram()
     assert alerts.send_alerts(engine, telegram) == 2
-    assert "3 more older matches were not sent" in telegram.texts(42)[-1]
-    assert alerts.send_alerts(engine, telegram) == 0  # the skipped ones don't come later either
-
+    assert "3 more older matches are waiting" in telegram.texts(42)[-1]
+    assert alerts.send_alerts(engine, telegram) == 2  # the waiting ones come on the next runs
+    assert alerts.send_alerts(engine, telegram) == 1
+    assert alerts.send_alerts(engine, telegram) == 0
 
 def test_without_a_token_alerts_are_off(engine, monkeypatch, capsys):  # noqa: F811
     monkeypatch.setattr(alerts, "telegram_from_env", lambda: None)
@@ -171,3 +172,12 @@ class FakeResponse:
 def test_a_wrong_token_gets_a_clear_message():
     with pytest.raises(RuntimeError, match="Telegram doesn't know this bot token"):
         alerts.Telegram._result("getMe", FakeResponse({"ok": False, "error_code": 404, "description": "Not Found"}))
+
+
+def test_a_chat_without_any_filter_gets_nothing(engine):  # noqa: F811
+    telegram = FakeTelegram([(42, "/start")])
+    alerts.read_commands(engine, telegram)
+    save(engine, "1", "דירה", phone="054-1111111", **FLORENTIN)
+
+    assert alerts.send_alerts(engine, telegram) == 0
+    assert "No search set yet" in alerts.describe_filters(database.load_alert_filters(engine)[0])
