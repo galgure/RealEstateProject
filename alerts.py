@@ -67,9 +67,15 @@ class Telegram:
     @staticmethod
     def _result(method, response):
         result = response.json()
+        if result.get("error_code") in (401, 404):  # Telegram's answer to a token it doesn't know
+            raise RuntimeError(BAD_TOKEN)
         if not result.get("ok"):
             raise RuntimeError(f"Telegram {method} failed: {result.get('description')}")
         return result["result"]
+
+    def get_me(self):
+        """The bot's own details; a cheap way to check the token works."""
+        return self._call("getMe")
 
     def get_updates(self, offset=None, wait_seconds=0):
         """Messages sent to the bot that weren't confirmed yet. Telegram keeps them for 24 hours."""
@@ -83,10 +89,21 @@ class Telegram:
         self._call("sendMessage", chat_id=chat_id, text=text, disable_web_page_preview=True)
 
 
+BAD_TOKEN = ("Telegram doesn't know this bot token. Check the TELEGRAM_BOT_TOKEN line in .env: it should look like "
+             "TELEGRAM_BOT_TOKEN=1234567890:AAH... on one line, with no spaces, quotes or <> around it. "
+             "To copy it again, send /token to @BotFather in Telegram.")
+
+
+def clean_token(token):
+    """Forgive the usual copy-paste extras: spaces, quotes, <brackets>, or a "bot" in front."""
+    token = re.sub(r"\s", "", token or "").strip("\"'<>")
+    return token[3:] if token.lower().startswith("bot") else token
+
+
 def telegram_from_env():
     """A Telegram client if TELEGRAM_BOT_TOKEN is set (in the environment or .env), else None."""
     database.database_url()  # loads .env
-    token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    token = clean_token(os.environ.get("TELEGRAM_BOT_TOKEN", ""))
     return Telegram(token) if token else None
 
 
@@ -346,7 +363,12 @@ def run_bot(engine):
     if telegram is None:
         print("Put TELEGRAM_BOT_TOKEN=... in .env first (create a bot with @BotFather in Telegram).")
         return
-    print("Bot is running: send it /start in Telegram. Press Ctrl+C to stop.")
+    try:
+        bot = telegram.get_me()
+    except RuntimeError as error:
+        print(error)
+        return
+    print(f"Bot @{bot['username']} is running: send it /start in Telegram. Press Ctrl+C to stop.")
     try:
         while True:
             changed = read_commands(engine, telegram, wait_seconds=25)

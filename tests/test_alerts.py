@@ -152,3 +152,22 @@ def test_without_a_token_alerts_are_off(engine, monkeypatch, capsys):  # noqa: F
     monkeypatch.setattr(alerts, "telegram_from_env", lambda: None)
     alerts.run_once(engine)
     assert "Alerts: off" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("raw", ["123456:ABC-def_ghi", " <123456:ABC-def_ghi> ", '"123456:ABC-def_ghi"',
+                                 "bot123456:ABC-def_ghi", "123456:ABC-def_\nghi"])
+def test_copy_paste_extras_are_removed_from_the_token(raw):
+    assert alerts.clean_token(raw) == "123456:ABC-def_ghi"
+
+
+class FakeResponse:
+    def __init__(self, body):
+        self.body = body
+
+    def json(self):
+        return self.body
+
+
+def test_a_wrong_token_gets_a_clear_message():
+    with pytest.raises(RuntimeError, match="Telegram doesn't know this bot token"):
+        alerts.Telegram._result("getMe", FakeResponse({"ok": False, "error_code": 404, "description": "Not Found"}))
