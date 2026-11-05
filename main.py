@@ -13,6 +13,11 @@ From the terminal you can also run:
     python main.py --reparse                                     # re-clean every post in the database
     python main.py --quality                                     # data quality report (duplicates, missing fields, odd values)
     python main.py --stats                                       # typical rents by rooms, neighborhood, broker and day
+    python main.py --alerts                                      # send Telegram alerts now, without scraping
+    python main.py --bot                                         # answer the Telegram bot right away (Ctrl+C stops)
+
+After each run, new apartments that match someone's search are sent on Telegram
+(see alerts.py; needs TELEGRAM_BOT_TOKEN in .env).
 """
 
 import argparse
@@ -22,6 +27,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+import alerts
 import database
 from data_cleaner import clean_apartments_data, load_posts, save_to_csv, save_to_json
 
@@ -55,6 +61,10 @@ def main():
                         help="Print a data quality report from the SQL views and exit")
     parser.add_argument("--stats", action="store_true",
                         help="Print rent statistics from the SQL views and exit")
+    parser.add_argument("--alerts", action="store_true",
+                        help="Read the Telegram bot's messages and send matching apartments, then exit")
+    parser.add_argument("--bot", action="store_true",
+                        help="Keep answering the Telegram bot right away, until Ctrl+C")
     args = parser.parse_args()
 
     print(f"--- Starting real-estate data pipeline, {datetime.now():%Y-%m-%d %H:%M} ---")
@@ -67,6 +77,14 @@ def main():
 
     if args.stats:
         print_rent_statistics(engine)
+        return
+
+    if args.alerts:
+        alerts.run_once(engine)
+        return
+
+    if args.bot:
+        alerts.run_bot(engine)
         return
 
     if args.reparse:
@@ -102,6 +120,7 @@ def main():
     if groups:
         save_to_json(all_posts, RAW_POSTS_JSON)
     export(all_apartments)
+    alerts.run_once(engine)
     print_summary(engine)
 
 

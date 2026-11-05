@@ -40,6 +40,7 @@ Facebook group ──► raw_posts ──► parser ──► apartments
 | `raw_posts` | Every post exactly as scraped, with when it was first and last seen |
 | `apartments` | The clean details parsed from each post |
 | `scrape_runs` | When each run happened, how many posts it found and how many were new |
+| `alert_filters`, `sent_alerts` | Each Telegram chat's search, and which apartments were already sent to it |
 
 - **Only new posts are processed.** Posts are matched by their Facebook id, so
   running again doesn't create duplicates.
@@ -104,12 +105,47 @@ on the rent views above: typical rent and rent per m² by number of rooms, rent
 by neighborhood, broker vs. no broker, and new apartments each day. It reads
 the same database as the pipeline, so it shows whatever has been collected.
 
+## Telegram alerts
+
+Get a Telegram message when a new apartment matches your search.
+
+1. In Telegram, talk to **@BotFather**, send `/newbot`, and pick a name. It
+   gives you a token.
+2. Put it in `.env`: `TELEGRAM_BOT_TOKEN=123456:ABC...` (`.env` is not in git).
+3. Run `python main.py --bot`, open your bot in Telegram and send `/start`.
+   Then set your search:
+
+| Command | Meaning |
+|---|---|
+| `/price 6500` | highest rent in ₪ |
+| `/rooms 2-3` | number of rooms (or `/rooms 3`) |
+| `/area פלורנטין, לב העיר` | neighborhoods or cities |
+| `/need parking, elevator` | must have all of these |
+| `/nobroker on` | only apartments without a broker |
+| `/show`, `/stop`, `/start` | see the search, pause, resume |
+
+Send `off` to clear one, e.g. `/price off`. Press Ctrl+C to stop `--bot`.
+
+After that, nothing else needs to run. Every pipeline run, before sending
+alerts, reads the messages sent to the bot since the last run (Telegram keeps
+them for 24 hours), saves each chat's search in the `alert_filters` table and
+answers. Then it checks the apartments first posted in the last two days
+against every search and sends the ones that weren't sent yet (`sent_alerts`
+remembers them). Like the statistics, alerts use the `rent_base` view, so a
+repost of the same flat doesn't alert twice, and rooms in shared flats,
+sublets and flagged values are left out. Since the scraper runs three times a
+day, an alert arrives at the next run.
+
+Posts include phone numbers, so to keep the bot to yourself, set
+`TELEGRAM_ALLOWED_CHATS` in `.env` to your chat id (the bot shows it on `/start`).
+
 ## Project structure
 
 | File | What it does |
 |---|---|
 | `main.py` | Runs the pipeline: collect posts, save them, clean the new ones, save the apartments |
 | `dashboard.py` | The Streamlit dashboard of rents |
+| `alerts.py` | The Telegram bot: reads people's searches and sends matching new apartments |
 | `database.py` | The database tables and saving/loading (PostgreSQL on Neon, or local SQLite) |
 | `sql/views/` | SQL views that remove duplicate apartments and check data quality |
 | `facebook_data.py` | Collects post text and photo links from a Facebook group with Selenium |
@@ -157,6 +193,8 @@ python main.py --posts output/raw_posts.json # load posts collected earlier
 python main.py --reparse                     # re-clean every post in the database
 python main.py --quality                     # data quality report: duplicates, missing fields, odd values
 python main.py --stats                       # typical rents by rooms, neighborhood, broker and day
+python main.py --alerts                      # send Telegram alerts now, without scraping
+python main.py --bot                         # answer the Telegram bot right away (Ctrl+C stops)
 streamlit run dashboard.py                   # the dashboard, in the browser
 pytest                                       # run the tests
 ```
@@ -194,7 +232,7 @@ goes to the cloud database, so everything after collection can run anywhere.
 4. Collect from many groups automatically on a schedule ✅
 5. Remove duplicates across groups, add data quality checks ✅
 6. Price statistics and a dashboard ✅
-7. Alerts for new posts that match a search
+7. Telegram alerts for new posts that match a search ✅
 
 Note: automated collection of data is restricted by Facebook's terms of
 service. This project is for learning and personal research, keeps runs

@@ -12,6 +12,9 @@ selenium>=4.20
 webdriver-manager>=4.0
 beautifulsoup4>=4.12
 
+# Telegram alerts
+requests>=2.31
+
 # Dashboard
 streamlit>=1.50
 

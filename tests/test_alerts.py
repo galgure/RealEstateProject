@@ -1,0 +1,154 @@
+from datetime import timedelta
+
+import pytest
+
+import alerts
+import database
+from tests.test_database import engine, save  # noqa: F401 (engine is a pytest fixture)
+
+
+class FakeTelegram:
+    """Stands in for the Telegram API: holds the messages people "sent" and records the replies."""
+
+    def __init__(self, messages=()):
+        self.updates = [{"update_id": number, "message": {"chat": {"id": chat_id}, "text": text}}
+                        for number, (chat_id, text) in enumerate(messages, start=1)]
+        self.sent = []
+
+    def get_updates(self, offset=None, wait_seconds=0):
+        if offset is not None:
+            self.updates = [update for update in self.updates if update["update_id"] >= offset]
+        return list(self.updates)
+
+    def send_message(self, chat_id, text):
+        self.sent.append((str(chat_id), text))
+
+    def texts(self, chat_id):
+        return [text for chat, text in self.sent if chat == str(chat_id)]
+
+
+@pytest.fixture(autouse=True)
+def anyone_may_use_the_bot(monkeypatch):
+    monkeypatch.delenv("TELEGRAM_ALLOWED_CHATS", raising=False)
+
+
+# ---------- Commands ----------
+
+@pytest.mark.parametrize("text, changes", [
+    ("/price 6,500", {"max_price": 6500}),
+    ("/price off", {"max_price": None}),
+    ("/rooms 3", {"min_rooms": 3, "max_rooms": 3}),
+    ("/rooms 3.5-2", {"min_rooms": 2, "max_rooms": 3.5}),
+    ("/area פלורנטין, לב תל אביב, רמת גן", {"areas": ["פלורנטין", "לב העיר", "רמת גן"]}),  # a spelling variant
+    ("/need parking ממ\"ד, Elevator", {"features": ["parking", "safe_room", "elevator"]}),
+    ("/nobroker on", {"no_broker": True}),
+    ("/stop", {"active": False}),
+    ("/start", {"active": True}),
+    ("/price@MyRentBot 5000", {"max_price": 5000}),  # how commands look in a group chat
+])
+def test_commands_change_the_filters(text, changes):
+    assert alerts.parse_command(text)[0] == changes
+
+
+@pytest.mark.parametrize("text", ["/price cheap", "/rooms many", "/area נרניה", "/need jacuzzi", "/hello"])
+def test_unclear_commands_get_a_helpful_answer(text):
+    with pytest.raises(ValueError):
+        alerts.parse_command(text)
+
+
+def test_commands_are_saved_and_answered(engine):  # noqa: F811
+    telegram = FakeTelegram([(42, "/start"), (42, "/price 7000"), (42, "/rooms 2-3"), (42, "/oops")])
+
+    assert alerts.read_commands(engine, telegram) == ["42", "42", "42"]
+
+    [filters] = database.load_alert_filters(engine)
+    assert (filters["max_price"], filters["min_rooms"], filters["max_rooms"]) == (7000, 2, 3)
+    replies = telegram.texts(42)
+    assert "Your chat id: 42" in replies[0]
+    assert replies[2] == "2 to 3 rooms. Your search: up to 7,000 ₪; 2 to 3 rooms."
+    assert "/help" in replies[3]
+    assert telegram.get_updates() == []  # confirmed, so they aren't handled again next run
+
+
+def test_private_bot_only_answers_allowed_chats(engine, monkeypatch):  # noqa: F811
+    monkeypatch.setenv("TELEGRAM_ALLOWED_CHATS", "1, 2")
+    telegram = FakeTelegram([(1, "/price 5000"), (3, "/price 5000")])
+
+    assert alerts.read_commands(engine, telegram) == ["1"]
+    assert telegram.texts(3) == ["Sorry, this bot is private. Your chat id is 3."]
+
+
+# ---------- Matching and sending ----------
+
+FLORENTIN = {"price": 6000, "rooms": 3, "neighborhood": "פלורנטין", "city": "תל אביב",
+             "features": "parking, balcony", "broker": False}
+
+
+@pytest.mark.parametrize("filters, expected", [
+    ({}, True),
+    ({"max_price": 6000}, True),
+    ({"max_price": 5999}, False),
+    ({"min_rooms": 2, "max_rooms": 3}, True),
+    ({"min_rooms": 3.5, "max_rooms": 4}, False),
+    ({"areas": ["לב העיר", "פלורנטין"]}, True),
+    ({"areas": ["תל אביב"]}, True),  # a city matches every neighborhood in it
+    ({"areas": ["נווה צדק"]}, False),
+    ({"features": ["parking"]}, True),
+    ({"features": ["parking", "elevator"]}, False),
+    ({"no_broker": True}, True),
+])
+def test_matching(filters, expected):
+    assert alerts.matches(FLORENTIN, filters) is expected
+
+
+def test_no_broker_filter_skips_posts_where_the_broker_is_unknown():
+    assert not alerts.matches({**FLORENTIN, "broker": None}, {"no_broker": True})
+
+
+def test_new_matching_apartments_are_sent_once(engine):  # noqa: F811
+    database.save_alert_filter(engine, 42, max_price=7000, areas=["פלורנטין"])
+    save(engine, "111", "דירה בפלורנטין", group="https://www.facebook.com/groups/telaviv/",
+         phone="054-1111111", **FLORENTIN)
+    save(engine, "2", "יקר מדי", phone="054-2222222", **{**FLORENTIN, "price": 9000})
+    save(engine, "3", "חדר בדירת שותפים", phone="054-3333333", **{**FLORENTIN, "listing_type": "room"})
+    save(engine, "4", "שוב אותה דירה", phone="054-1111111", **FLORENTIN)  # a repost of post 111
+    save(engine, "5", "מחיר משוגע", phone="054-5555555", **{**FLORENTIN, "price": 1200, "size_sqm": 5})  # flagged
+
+    telegram = FakeTelegram()
+    assert alerts.send_alerts(engine, telegram) == 1
+    [(chat_id, text)] = telegram.sent
+    assert chat_id == "42"
+    assert text.splitlines()[0] == "🏠 3 rooms, 6,000 ₪"
+    assert "https://www.facebook.com/groups/telaviv/posts/111" in text
+    assert "Phone: 054-1111111" in text
+
+    assert alerts.send_alerts(engine, telegram) == 0  # not sent again on the next run
+
+
+def test_paused_chats_and_old_apartments_get_nothing(engine, monkeypatch):  # noqa: F811
+    database.save_alert_filter(engine, 1, active=False)
+    database.save_alert_filter(engine, 2)
+    save(engine, "1", "דירה", phone="054-1111111", **FLORENTIN)
+
+    in_three_days = database.now() + timedelta(days=alerts.ALERT_WINDOW_DAYS + 1)
+    monkeypatch.setattr(database, "now", lambda: in_three_days)
+    telegram = FakeTelegram()
+    assert alerts.send_alerts(engine, telegram) == 0  # chat 1 is paused, and the post is too old for chat 2
+
+
+def test_a_wide_new_search_gets_only_the_newest_matches(engine, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(alerts, "MAX_ALERTS_PER_RUN", 2)
+    database.save_alert_filter(engine, 42)
+    for number in range(5):
+        save(engine, str(number), f"דירה {number}", phone=f"054-000000{number}", **FLORENTIN)
+
+    telegram = FakeTelegram()
+    assert alerts.send_alerts(engine, telegram) == 2
+    assert "3 more older matches were not sent" in telegram.texts(42)[-1]
+    assert alerts.send_alerts(engine, telegram) == 0  # the skipped ones don't come later either
+
+
+def test_without_a_token_alerts_are_off(engine, monkeypatch, capsys):  # noqa: F811
+    monkeypatch.setattr(alerts, "telegram_from_env", lambda: None)
+    alerts.run_once(engine)
+    assert "Alerts: off" in capsys.readouterr().out
