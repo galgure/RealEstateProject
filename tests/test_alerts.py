@@ -210,3 +210,14 @@ def test_a_chat_without_any_filter_gets_nothing(engine):  # noqa: F811
 
     assert alerts.send_alerts(engine, telegram) == 0
     assert "No search set yet" in alerts.describe_filters(database.load_alert_filters(engine)[0])
+
+
+def test_find_with_no_matches_says_so(engine):  # noqa: F811
+    database.save_alert_filter(engine, 42, max_price=3000, active=True)
+    save(engine, "1", "דירה", phone="054-1111111", **FLORENTIN)
+
+    telegram = FakeTelegram()
+    assert alerts.send_alerts(engine, telegram, chat_ids={"42"}) == 0
+    assert telegram.texts(42) == ["Nothing new matches yet. 1 apartments were posted in the last 2 days and none "
+                                  "fit your search. I'll check again after every scrape."]
+    assert alerts.send_alerts(engine, FakeTelegram()) == 0  # a scheduled run stays quiet

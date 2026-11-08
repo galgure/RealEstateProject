@@ -380,6 +380,11 @@ def send_alerts(engine, telegram, chat_ids=None):
             telegram.send_message(chat_id, format_alert(apartment))
             database.mark_alert_sent(engine, chat_id, apartment["post_id"])
             sent += 1
+        if not new_matches and chat_ids is not None:
+            # An answer to /find: say so instead of staying silent.
+            telegram.send_message(chat_id, f"Nothing new matches yet. {len(apartments)} apartments were posted in the "
+                                           f"last {ALERT_WINDOW_DAYS} days and none fit your search. "
+                                           "I'll check again after every scrape.")
         waiting = len(new_matches) - MAX_ALERTS_PER_RUN
         if waiting > 0:
             # Not marked as sent: they come on the next runs, or drop out if the search gets narrower.
