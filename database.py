@@ -2,7 +2,7 @@
 Store posts and apartments in a database, so every run adds to the history.
 
 Three tables:
-- raw_posts:   every post exactly as it was scraped (the "raw layer").
+- raw_posts:   every post exactly as it was scraped, from Facebook or Yad2 (the "raw layer").
                Keeping the raw text means a better parser can re-clean old posts
                later without scraping Facebook again.
 - apartments:  the clean apartment details parsed from each post (the "clean layer").
@@ -43,12 +43,16 @@ metadata = MetaData()
 raw_posts = Table(
     "raw_posts", metadata,
     Column("post_id", String, primary_key=True),
-    Column("group_url", String),
+    Column("group_url", String),  # the Facebook group, or the Yad2 search link
+    # "facebook" or "yad2". Posts saved before Yad2 was added are empty, which means Facebook.
+    Column("site", String),
     Column("text", Text),
     Column("images", JSON),
     # Text read from the images with OCR, saved the first time so re-cleaning
     # doesn't download and read every image again (Facebook image links also expire).
     Column("image_text", Text),
+    # The listing exactly as the site gave it (Yad2's JSON). Empty for Facebook posts.
+    Column("data", JSON),
     Column("first_seen_at", DateTime(timezone=True), nullable=False),
     Column("last_seen_at", DateTime(timezone=True), nullable=False),
 )
@@ -224,8 +228,10 @@ def save_raw_posts(engine, posts, group_url=None):
             {
                 "post_id": post_id,
                 "group_url": group_url,
+                "site": post.get("site", "facebook"),
                 "text": post.get("text", ""),
                 "images": post.get("images", []),
+                "data": post.get("data"),
                 "first_seen_at": seen_at,
                 "last_seen_at": seen_at,
             }
@@ -264,7 +270,7 @@ def save_apartments(engine, records):
 
 
 def load_raw_posts(engine):
-    """All raw posts, in the same {"id", "text", "images"} shape the scraper returns."""
+    """All raw posts, in the same {"id", "text", "images", "site", "data"} shape the scrapers return."""
     with engine.connect() as connection:
         rows = connection.execute(select(raw_posts).order_by(raw_posts.c.first_seen_at)).mappings()
         return [
@@ -274,6 +280,8 @@ def load_raw_posts(engine):
                 # SQLite can hand JSON back as a string, PostgreSQL as a list.
                 "images": json.loads(row["images"]) if isinstance(row["images"], str) else (row["images"] or []),
                 "image_text": row["image_text"],
+                "site": row["site"] or "facebook",
+                "data": json.loads(row["data"]) if isinstance(row["data"], str) else row["data"],
             }
             for row in rows
         ]
@@ -382,8 +390,12 @@ def known_post_ids(engine):
 
 def count_rows(engine):
     """How many rows each table has, for a short summary at the end of a run."""
+    site = func.coalesce(raw_posts.c.site, "facebook")
     with engine.connect() as connection:
         return {
             table.name: connection.scalar(select(func.count()).select_from(table))
             for table in (raw_posts, apartments, scrape_runs)
-        } | {"apartments_unique": connection.scalar(text("SELECT COUNT(*) FROM apartments_unique"))}
+        } | {
+            "apartments_unique": connection.scalar(text("SELECT COUNT(*) FROM apartments_unique")),
+            "posts_by_site": dict(connection.execute(select(site, func.count()).group_by(site)).all()),
+        }

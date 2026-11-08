@@ -9,4 +9,5 @@ output/
 .chrome_profile/
 .env
 groups.txt
+yad2.txt
 logs/

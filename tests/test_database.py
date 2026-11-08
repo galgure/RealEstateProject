@@ -50,7 +50,8 @@ def test_same_post_twice_in_one_scrape_is_saved_once(engine):
 def test_raw_posts_load_back_in_scraper_shape(engine):
     post = {"id": "9", "text": "שלום", "images": ["https://example.com/a.jpg"]}
     database.save_raw_posts(engine, [post])
-    assert database.load_raw_posts(engine) == [{**post, "image_text": None}]  # not read with OCR yet
+    # not read with OCR yet; posts without a site are from Facebook
+    assert database.load_raw_posts(engine) == [{**post, "image_text": None, "site": "facebook", "data": None}]
 
 
 def test_reparsed_apartment_replaces_old_record(engine):
@@ -216,3 +217,21 @@ def test_rent_statistics_report_prints(engine, capsys):
     assert "Based on 3 whole apartments" in output
     assert "6,000 ₪" in output
     assert "נווה צדק" in output
+
+
+def test_same_flat_on_facebook_and_yad2_is_kept_once(engine):
+    # Yad2 listings have no phone, so the street and house number match them.
+    save(engine, "1", "3 חדרים בדיזנגוף 200, 7800", phone="054-0000001", price=7800, rooms=3,
+         street="דיזנגוף", house_number=200)
+    database.save_raw_posts(engine, [{"id": "yad2-abc", "text": "דירה להשכרה", "images": [], "site": "yad2",
+                                      "data": {"token": "abc"}}], group_url="https://www.yad2.co.il/realestate/rent")
+    database.save_apartments(engine, [{"post_id": "yad2-abc", "price": 7800, "rooms": 3, "street": "דיזנגוף",
+                                       "house_number": 200, "source": "yad2"}])
+    save(engine, "2", "4 חדרים בדיזנגוף 200", price=9500, rooms=4, street="דיזנגוף", house_number=200)  # another flat
+
+    unique = {row["post_id"]: row for row in database.query_view(engine, "apartments_unique")}
+    assert set(unique) == {"1", "2"}
+    assert unique["1"]["times_posted"] == 2
+    assert database.count_rows(engine)["posts_by_site"] == {"facebook": 2, "yad2": 1}
+    [yad2_post] = [post for post in database.load_raw_posts(engine) if post["site"] == "yad2"]
+    assert yad2_post["data"] == {"token": "abc"}

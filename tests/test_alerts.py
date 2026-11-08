@@ -228,3 +228,10 @@ def test_help_is_left_out_when_the_message_also_has_a_search(engine):  # noqa: F
     alerts.read_commands(engine, telegram)
     [reply] = telegram.texts(42)
     assert reply.startswith("Your search: up to 7,000 ₪.")
+
+
+def test_yad2_alert_links_to_the_listing():
+    apartment = {"post_id": "yad2-abc123", "group_url": "https://www.yad2.co.il/realestate/rent?city=5000",
+                 "price": 7800, "rooms": 3, "text": "דירה להשכרה"}
+    assert alerts.post_link(apartment) == "https://www.yad2.co.il/realestate/item/abc123"
+    assert "https://www.yad2.co.il/realestate/item/abc123" in alerts.format_alert(apartment)

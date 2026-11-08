@@ -1,14 +1,17 @@
 """
 Real-estate data project: collect apartment-for-rent posts and clean them.
 
-Put the Facebook groups to collect in groups.txt, one link per line, and run
-this file. Without groups.txt it runs on the sample posts instead.
+Put the Facebook groups to collect in groups.txt and the Yad2 searches in
+yad2.txt, one link per line, and run this file. Without either file it runs on
+the sample posts instead.
 
 Every run saves the posts and apartments to a database (see database.py) and
 only cleans posts it hasn't seen before.
 
 From the terminal you can also run:
     python main.py --group https://www.facebook.com/groups/...   # scrape just this group
+    python main.py --yad2-only                                   # scrape just the Yad2 searches in yad2.txt
+    python main.py --yad2-search "https://www.yad2.co.il/realestate/rent?city=5000"  # just this Yad2 search
     python main.py --posts output/raw_posts.json                 # load posts you already collected
     python main.py --reparse                                     # re-clean every post in the database
     python main.py --quality                                     # data quality report (duplicates, missing fields, odd values)
@@ -29,9 +32,11 @@ from pathlib import Path
 
 import alerts
 import database
+import yad2_data
 from data_cleaner import clean_apartments_data, load_posts, save_to_csv, save_to_json
 
 GROUPS_FILE = "groups.txt"
+YAD2_FILE = "yad2.txt"
 MAX_SCROLLS = 30  # upper limit per group; it stops earlier once it reaches posts it already has
 # A scheduled run first waits a random 0-20 minutes, so Facebook doesn't see a visit at exactly 9:00:00 every day.
 SCHEDULED_START_DELAY_MINUTES = 20
@@ -43,7 +48,7 @@ OUTPUT_JSON = "output/apartments.json"
 
 
 def read_groups(path=GROUPS_FILE):
-    """Group links from groups.txt: one per line, lines starting with # are skipped."""
+    """Links from groups.txt (or yad2.txt): one per line, lines starting with # are skipped."""
     if not Path(path).exists():
         return []
     lines = Path(path).read_text(encoding="utf-8").splitlines()
@@ -54,6 +59,11 @@ def main():
     parser = argparse.ArgumentParser(description="Clean apartment-for-rent posts into structured data.")
     parser.add_argument("--group", help="Facebook group URL to scrape (instead of the groups in groups.txt)")
     parser.add_argument("--scrolls", type=int, default=MAX_SCROLLS, help="Most times to scroll each group")
+    parser.add_argument("--yad2-only", action="store_true",
+                        help=f"Only collect the Yad2 searches in {YAD2_FILE}, not the Facebook groups")
+    parser.add_argument("--yad2-search", help="Yad2 search link to collect (instead of the searches in yad2.txt)")
+    parser.add_argument("--pages", type=int, default=yad2_data.PAGES_PER_SEARCH,
+                        help="How many result pages to read from each Yad2 search")
     parser.add_argument("--posts", default=SAMPLE_POSTS, help="JSON file with posts, used when there are no groups")
     parser.add_argument("--reparse", action="store_true",
                         help="Re-clean every post already in the database (after improving the parser)")
@@ -97,31 +107,49 @@ def main():
         print_summary(engine)
         return
 
-    groups = [args.group] if args.group else read_groups()
-    if groups:
-        from facebook_data import scrape_groups  # imported here so Selenium is only needed for scraping
+    groups, searches = choose_sources(args)
+    scraping = bool(groups or searches)
+    if scraping:
         if not sys.stdin.isatty():  # started by the schedule, not by hand
             delay = random.uniform(0, SCHEDULED_START_DELAY_MINUTES * 60)
-            print(f"Scheduled run: waiting {delay / 60:.0f} minutes before opening Facebook")
+            print(f"Scheduled run: waiting {delay / 60:.0f} minutes before opening Chrome")
             time.sleep(delay)
-        print(f"Collecting from {len(groups)} group(s)")
-        batches = scrape_groups(groups, max_scrolls=args.scrolls, known_ids=database.known_post_ids(engine),
-                                visited_groups=database.visited_groups(engine))
+        batches = collect(engine, groups, searches, args)
     else:
-        print(f"No groups in {GROUPS_FILE}, using {args.posts}")
+        print(f"No groups in {GROUPS_FILE} or searches in {YAD2_FILE}, using {args.posts}")
         batches = [(args.posts, load_posts(args.posts), None, None)]
 
     all_posts, all_apartments = [], []
     for source, posts, error, caught_up in batches:
-        apartments = process(engine, source, posts, error, is_group=bool(groups), caught_up=caught_up)
+        apartments = process(engine, source, posts, error, is_group=scraping, caught_up=caught_up)
         all_posts.extend(posts)
         all_apartments.extend(apartments)
 
-    if groups:
+    if scraping:
         save_to_json(all_posts, RAW_POSTS_JSON)
     export(all_apartments)
     alerts.run_once(engine)
     print_summary(engine)
+
+
+def choose_sources(args):
+    """The Facebook groups and Yad2 searches this run collects."""
+    if args.group or args.yad2_search:
+        return [args.group] if args.group else [], [args.yad2_search] if args.yad2_search else []
+    groups = [] if args.yad2_only else read_groups(GROUPS_FILE)
+    return groups, read_groups(YAD2_FILE)
+
+
+def collect(engine, groups, searches, args):
+    """Facebook groups first, then Yad2 searches. Yields one (source, posts, error, caught_up) per link."""
+    if groups:
+        from facebook_data import scrape_groups  # imported here so Selenium is only needed for scraping
+        print(f"Collecting from {len(groups)} Facebook group(s)")
+        yield from scrape_groups(groups, max_scrolls=args.scrolls, known_ids=database.known_post_ids(engine),
+                                 visited_groups=database.visited_groups(engine))
+    if searches:
+        print(f"\nCollecting from {len(searches)} Yad2 search(es)")
+        yield from yad2_data.scrape_searches(searches, pages=args.pages)
 
 
 def process(engine, source, posts, error=None, is_group=True, caught_up=None):
@@ -156,8 +184,9 @@ def export(apartments):
 
 def print_summary(engine):
     counts = database.count_rows(engine)
-    print(f"Database now holds {counts['raw_posts']} posts and {counts['apartments']} apartments "
-          f"({counts['apartments_unique']} without duplicates) from {counts['scrape_runs']} runs.")
+    sites = ", ".join(f"{count} from {site}" for site, count in sorted(counts["posts_by_site"].items()))
+    print(f"Database now holds {counts['raw_posts']} posts ({sites or 'none yet'}) and {counts['apartments']} "
+          f"apartments ({counts['apartments_unique']} without duplicates) from {counts['scrape_runs']} runs.")
     print("--- Done ---")
 
 
