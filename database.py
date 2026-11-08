@@ -9,6 +9,10 @@ Three tables:
 - scrape_runs: one row per group per run: when it ran, where the posts came from,
                how many were new, and whether it failed.
 
+And two small tables for the Telegram alerts (see alerts.py):
+- alert_filters: one row per Telegram chat: the search it set (max price, rooms...).
+- sent_alerts:   which apartment was already sent to which chat, so nothing is sent twice.
+
 On top of the tables, the SQL views in sql/views/ remove duplicate apartments
 and check data quality. They are rebuilt every time the database is opened.
 
@@ -83,6 +87,26 @@ scrape_runs = Table(
     # limit first (posts may have been missed: a sign to run more often).
     Column("caught_up", Boolean),
     Column("error", Text),
+)
+
+alert_filters = Table(
+    "alert_filters", metadata,
+    Column("chat_id", String, primary_key=True),  # the Telegram chat that gets the alerts
+    Column("max_price", Integer),
+    Column("min_rooms", Float),
+    Column("max_rooms", Float),
+    Column("areas", JSON),       # neighborhoods or cities; empty means anywhere
+    Column("features", JSON),    # must have all of these, e.g. ["parking", "elevator"]
+    Column("no_broker", Boolean),
+    Column("active", Boolean, nullable=False),  # True after /find, False after /stop
+    Column("updated_at", DateTime(timezone=True), nullable=False),
+)
+
+sent_alerts = Table(
+    "sent_alerts", metadata,
+    Column("chat_id", String, primary_key=True),
+    Column("post_id", String, ForeignKey("raw_posts.post_id"), primary_key=True),
+    Column("sent_at", DateTime(timezone=True), nullable=False),
 )
 
 APARTMENT_FIELDS = [column.name for column in apartments.columns if column.name not in ("post_id", "parsed_at")]
@@ -283,6 +307,65 @@ def finish_run(engine, run_id, posts_found, new_posts, apartments_saved, error=N
                 caught_up=caught_up,
             )
         )
+
+
+def load_alert_filters(engine, chat_id=None):
+    """Every chat's alert filters (or just one chat's), as dicts. Lists come back as lists on SQLite too."""
+    statement = select(alert_filters)
+    if chat_id is not None:
+        statement = statement.where(alert_filters.c.chat_id == str(chat_id))
+    with engine.connect() as connection:
+        rows = [dict(row) for row in connection.execute(statement).mappings()]
+    for row in rows:
+        for column in ("areas", "features"):
+            value = row[column]
+            row[column] = json.loads(value) if isinstance(value, str) else (value or [])
+    return rows
+
+
+def save_alert_filter(engine, chat_id, **changes):
+    """Create a chat's filters, or change some of them. Returns the chat's filters after the change."""
+    chat_id = str(chat_id)
+    [current] = load_alert_filters(engine, chat_id) or [{
+        "chat_id": chat_id, "max_price": None, "min_rooms": None, "max_rooms": None,
+        "areas": [], "features": [], "no_broker": False, "active": False,  # until /find
+    }]
+    row = {**current, **changes, "updated_at": now()}
+    statement = _insert(engine, alert_filters)
+    with engine.begin() as connection:
+        connection.execute(
+            statement.on_conflict_do_update(
+                index_elements=["chat_id"],
+                set_={column: statement.excluded[column] for column in row if column != "chat_id"},
+            ),
+            [row],
+        )
+    return row
+
+
+def recent_apartments_for_alerts(engine, since):
+    """Apartments first posted after `since` that alerts may send, oldest first.
+
+    They come from the rent_base view, so, like the statistics, each apartment
+    appears once (a repost doesn't alert again), and rooms in shared flats,
+    sublets, posts without a price and flagged values are left out.
+    """
+    statement = text(
+        "SELECT b.*, r.group_url, r.text FROM rent_base b JOIN raw_posts r ON r.post_id = b.post_id "
+        "WHERE b.first_posted_at >= :since ORDER BY b.first_posted_at, b.post_id"
+    ).bindparams(bindparam("since", type_=DateTime(timezone=True)))
+    with engine.connect() as connection:
+        return [dict(row) for row in connection.execute(statement, {"since": since}).mappings()]
+
+
+def sent_post_ids(engine, chat_id):
+    with engine.connect() as connection:
+        return set(connection.scalars(select(sent_alerts.c.post_id).where(sent_alerts.c.chat_id == str(chat_id))))
+
+
+def mark_alert_sent(engine, chat_id, post_id):
+    with engine.begin() as connection:
+        connection.execute(sent_alerts.insert().values(chat_id=str(chat_id), post_id=str(post_id), sent_at=now()))
 
 
 def visited_groups(engine):
