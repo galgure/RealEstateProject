@@ -45,7 +45,8 @@ HELP = """Hi! I send new Tel Aviv apartments for rent that match your search.
 1. Set your search (send "off" to clear one, e.g. /price off):
 /price 6500 - highest rent in ₪
 /rooms 2-3 - number of rooms (or just /rooms 3)
-/area פלורנטין, לב העיר - neighborhoods or cities, separated by commas
+/area - neighborhoods or cities, separated by commas, e.g.
+/area פלורנטין, לב העיר
 /need parking, elevator - must have all of these ({features})
 /nobroker on - only apartments without a broker
 
@@ -250,7 +251,9 @@ def handle_message(engine, telegram, message):
     for line in filter(None, (line.strip() for line in text.splitlines())):
         command = line.split()[0].split("@")[0].lower()
         if command in ("/start", "/help"):
-            replies.append(HELP.format(features=", ".join(FEATURE_NAMES), chat_id=chat_id))
+            # Only when it's the whole message: next to a search it would bury the answer.
+            if len(text.splitlines()) == 1:
+                replies.append(HELP.format(features=", ".join(FEATURE_NAMES), chat_id=chat_id))
             continue
         try:
             line_changes, _ = parse_command(line)

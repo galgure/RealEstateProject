@@ -221,3 +221,10 @@ def test_find_with_no_matches_says_so(engine):  # noqa: F811
     assert telegram.texts(42) == ["Nothing new matches yet. 1 apartments were posted in the last 2 days and none "
                                   "fit your search. I'll check again after every scrape."]
     assert alerts.send_alerts(engine, FakeTelegram()) == 0  # a scheduled run stays quiet
+
+
+def test_help_is_left_out_when_the_message_also_has_a_search(engine):  # noqa: F811
+    telegram = FakeTelegram([(42, "/start\n/price 7000\n/find")])
+    alerts.read_commands(engine, telegram)
+    [reply] = telegram.texts(42)
+    assert reply.startswith("Your search: up to 7,000 ₪.")
