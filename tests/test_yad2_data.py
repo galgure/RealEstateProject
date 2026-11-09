@@ -131,3 +131,10 @@ def test_yes_no_switches_become_features_not_words():
                "inProperty": {"isEarlyAccess": True, "includeElevator": True, "includeParking": False}}
     assert listing_to_apartment(listing).features == ["elevator"]
     assert "isEarlyAccess" not in yad2_data.summary_text(listing)
+
+
+def test_parking_spot_is_not_an_apartment():
+    parking = {**LISTING, "token": "p1", "price": 800,
+               "additionalDetails": {"property": {"text": "חניה"}, "roomsCount": 1, "squareMeter": 7}}
+    posts = extract_listings_from_html(page({"private": [LISTING, parking]}))
+    assert [record["post_id"] for record in clean_apartments_data(posts)] == ["yad2-abc123"]

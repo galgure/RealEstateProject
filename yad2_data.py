@@ -175,6 +175,15 @@ def listing_tags(listing):
     return words
 
 
+# Yad2 property types that aren't a home (a parking spot or a storage room for rent).
+NOT_A_HOME = ("חניה", "חנייה", "מחסן", "מגרש", "חנות", "משרד", "מבנה תעשיה", "קרקע")
+
+
+def is_a_home(listing):
+    property_type = _text(_get(listing, "additionalDetails", "property")) or ""
+    return not any(word in property_type for word in NOT_A_HOME)
+
+
 # Part of the name of a Yad2 yes/no switch -> our feature name.
 SWITCH_FEATURES = {
     "elevator": "elevator", "parking": "parking", "balcon": "balcony", "securityroom": "safe_room",

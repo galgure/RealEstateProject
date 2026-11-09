@@ -103,6 +103,10 @@ def main():
         apartments = clean_apartments_data(posts)
         database.save_image_texts(engine, posts)
         database.save_apartments(engine, apartments)
+        kept = {str(apartment["post_id"]) for apartment in apartments}
+        removed = database.delete_apartments(engine, [post["id"] for post in posts if str(post["id"]) not in kept])
+        if removed:
+            print(f"Removed {removed} old apartment records whose posts are no longer apartments")
         export(apartments)
         print_summary(engine)
         return

@@ -269,6 +269,18 @@ def save_apartments(engine, records):
     return len(rows)
 
 
+def delete_apartments(engine, post_ids):
+    """Remove the apartment records of posts that are no longer apartments (after a re-clean).
+
+    The raw posts stay, so a later rule change can bring them back.
+    """
+    post_ids = [str(post_id) for post_id in post_ids]
+    if not post_ids:
+        return 0
+    with engine.begin() as connection:
+        return connection.execute(apartments.delete().where(apartments.c.post_id.in_(post_ids))).rowcount
+
+
 def load_raw_posts(engine):
     """All raw posts, in the same {"id", "text", "images", "site", "data"} shape the scrapers return."""
     with engine.connect() as connection:

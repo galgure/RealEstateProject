@@ -13,7 +13,7 @@ from pathlib import Path
 
 from apartment_parser import Apartment, is_seeker_post, parse_apartment
 from image_reader import read_text_from_image
-from yad2_data import listing_to_apartment
+from yad2_data import is_a_home, listing_to_apartment
 
 POST_SEPARATOR = "--- מודעה הבאה ---"
 
@@ -73,7 +73,10 @@ def clean_post(post):
     if post.get("site") == "yad2":
         # Yad2 already has separate fields, so there is no text to parse and no flyer to read
         # (its photos are of the apartment).
-        apartment = listing_to_apartment(post.get("data") or {})
+        listing = post.get("data") or {}
+        if not is_a_home(listing):  # a parking spot or storage room, not an apartment
+            return None
+        apartment = listing_to_apartment(listing)
         return apartment if apartment.has_core_details() else None
 
     text = post.get("text", "")

@@ -235,3 +235,10 @@ def test_same_flat_on_facebook_and_yad2_is_kept_once(engine):
     assert database.count_rows(engine)["posts_by_site"] == {"facebook": 2, "yad2": 1}
     [yad2_post] = [post for post in database.load_raw_posts(engine) if post["site"] == "yad2"]
     assert yad2_post["data"] == {"token": "abc"}
+
+
+def test_delete_apartments_keeps_the_raw_post(engine):
+    save(engine, "1", "חניה להשכרה", price=800, rooms=1)
+    assert database.delete_apartments(engine, ["1"]) == 1
+    assert database.count_rows(engine)["apartments"] == 0
+    assert database.count_rows(engine)["raw_posts"] == 1
