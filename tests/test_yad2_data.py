@@ -124,3 +124,10 @@ def test_searches_read_page_by_page_and_failures_dont_stop_others(monkeypatch, t
 
 def test_price_zero_means_no_price():
     assert listing_to_apartment({**LISTING, "price": 0}).price is None
+
+
+def test_yes_no_switches_become_features_not_words():
+    listing = {**LISTING, "tags": [{"name": "מקבלן"}],
+               "inProperty": {"isEarlyAccess": True, "includeElevator": True, "includeParking": False}}
+    assert listing_to_apartment(listing).features == ["elevator"]
+    assert "isEarlyAccess" not in yad2_data.summary_text(listing)

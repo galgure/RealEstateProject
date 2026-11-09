@@ -34,7 +34,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from bs4 import BeautifulSoup
 
 from apartment_parser import (
-    TEL_AVIV_NEIGHBORHOODS, TEL_AVIV_STREETS, Apartment, extract_features, extract_listing_type,
+    FEATURE_KEYWORDS, TEL_AVIV_NEIGHBORHOODS, TEL_AVIV_STREETS, Apartment, extract_features, extract_listing_type,
     find_known_places,
 )
 
@@ -160,14 +160,37 @@ def _known_name(name, places):
 
 
 def listing_tags(listing):
-    """The listing's tags and extras ("מעלית", "חניה"...) as words."""
+    """The listing's tags ("מעלית", "חניה", "מקבלן"...) as words.
+
+    Only lists are read here. Yad2 also has yes/no switches like
+    {"inProperty": {"includeElevator": true}}; those are in `switch_features()`.
+    """
     words = []
     for key in ("tags", "inProperty", "features"):
-        for tag in listing.get(key) or []:
+        tags = listing.get(key)
+        for tag in tags if isinstance(tags, list) else []:
             word = _text(tag) or (tag.get("name") if isinstance(tag, dict) else None)
             if word:
                 words.append(word)
     return words
+
+
+# Part of the name of a Yad2 yes/no switch -> our feature name.
+SWITCH_FEATURES = {
+    "elevator": "elevator", "parking": "parking", "balcon": "balcony", "securityroom": "safe_room",
+    "shelter": "safe_room", "mamad": "safe_room", "furni": "furnished", "aircondition": "air_conditioning",
+    "pet": "pets_allowed",
+}
+
+
+def switch_features(listing):
+    """Features from Yad2's yes/no switches, like {"inProperty": {"includeElevator": true}}."""
+    found = set()
+    switches = listing.get("inProperty")
+    for name, on in (switches.items() if isinstance(switches, dict) else []):
+        if on is True:
+            found.update(feature for part, feature in SWITCH_FEATURES.items() if part in name.lower())
+    return found
 
 
 def listing_images(listing):
@@ -199,7 +222,9 @@ def listing_to_apartment(listing):
         phone=None,  # Yad2 shows the phone only after a click, so the listing doesn't have it
         entry_date=None,
         broker=(ad_type == "agency") if ad_type in ("agency", "private") else None,
-        features=extract_features(description),
+        # In FEATURE_KEYWORDS order, like the Facebook parser.
+        features=[feature for feature in FEATURE_KEYWORDS
+                  if feature in set(extract_features(description)) | switch_features(listing)],
         listing_type=extract_listing_type(description),
         source="yad2",
     )
