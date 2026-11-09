@@ -1,10 +1,13 @@
--- One row per apartment, even when the same flat was posted in several groups
--- or posted again a few days later (each repost gets a new post_id).
+-- One row per apartment, even when the same flat was posted in several groups,
+-- posted again a few days later (each repost gets a new post_id), or listed on
+-- both Facebook and Yad2.
 --
--- Two posts count as the same apartment when they have:
---   * the same phone, price and rooms (one landlord has one phone, but a broker
---     uses the same phone for many flats, so price and rooms are needed too), or
---   * no phone and exactly the same text.
+-- Two posts count as the same apartment when they have the same price and rooms, and:
+--   * the same street and house number (this is how a Yad2 listing, which has
+--     no phone, matches the same flat posted on Facebook), or
+--   * no full address, and the same phone (one landlord has one phone, but a
+--     broker uses the same phone for many flats, so price and rooms are needed too), or
+--   * no full address and no phone, and exactly the same text.
 -- Of each group, the first post seen is kept. Nothing is deleted: the raw rows
 -- stay in the tables, so this rule can be changed later and the view rebuilt.
 SELECT *
@@ -20,10 +23,14 @@ FROM (
     JOIN raw_posts r ON r.post_id = a.post_id
     WINDOW same_apartment AS (
         PARTITION BY
-            a.phone, a.price, a.rooms,
-            -- Without a phone, only identical text counts. An empty text (an
-            -- image-only post) never matches another post.
-            CASE WHEN a.phone IS NULL THEN COALESCE(NULLIF(r.text, ''), a.post_id) END
+            a.price, a.rooms,
+            CASE
+                WHEN a.street IS NOT NULL AND a.house_number IS NOT NULL
+                    THEN 'address: ' || a.street || ' ' || CAST(a.house_number AS VARCHAR)
+                WHEN a.phone IS NOT NULL THEN 'phone: ' || a.phone
+                -- An empty text (an image-only post) never matches another post.
+                ELSE 'text: ' || COALESCE(NULLIF(r.text, ''), a.post_id)
+            END
     )
 ) numbered
 WHERE copy_number = 1

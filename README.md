@@ -3,7 +3,8 @@
 ![Tests](https://github.com/galgure/RealEstateProject/actions/workflows/tests.yml/badge.svg)
 
 A Python project that collects apartment-for-rent posts from Facebook groups
-(written in Hebrew) and turns them into clean, structured data.
+(written in Hebrew) and listings from Yad2, and turns them into clean,
+structured data in one database.
 
 Many posts are free text, and many put all the details inside a photo or a
 designed flyer. This project handles both: it reads text with regular
@@ -30,14 +31,15 @@ Every run saves to a PostgreSQL database in the cloud ([Neon](https://neon.tech)
 or to a local SQLite file when no database is set up.
 
 ```
-Facebook group ──► raw_posts ──► parser ──► apartments
-                  (as scraped)              (clean fields)
+Facebook group ──► raw_posts ──► parser ─────────► apartments
+Yad2 search ─────► (as scraped,  Yad2's own fields  (clean fields)
+                    site column)
                         └──── scrape_runs (one row per run)
 ```
 
 | Table | What's in it |
 |---|---|
-| `raw_posts` | Every post exactly as scraped, with when it was first and last seen |
+| `raw_posts` | Every post exactly as scraped, with its `site` (`facebook` or `yad2`), Yad2's original JSON in `data`, and when it was first and last seen |
 | `apartments` | The clean details parsed from each post |
 | `scrape_runs` | When each run happened, how many posts it found and how many were new |
 | `alert_filters`, `sent_alerts` | Each Telegram chat's search, and which apartments were already sent to it |
@@ -56,7 +58,7 @@ the raw data is never lost and the rules can be changed at any time:
 
 | View | What it shows |
 |---|---|
-| `apartments_unique` | One row per apartment: posts with the same phone, price and rooms (or, without a phone, the same text) count as one. Adds `times_posted` and when it was first and last seen. |
+| `apartments_unique` | One row per apartment: posts with the same price and rooms and the same street and house number (or, without an address, the same phone, or else the same text) count as one. The address rule is what matches a Yad2 listing to the same flat posted on Facebook. Adds `times_posted` and when it was first and last seen. |
 | `quality_field_coverage` | How often the parser found each field, in percent |
 | `quality_issues` | Values that are probably wrong (price, rooms, size or floor out of range) |
 | `quality_by_day` | Posts per day, how many became apartments, and how many had a price |
@@ -160,6 +162,7 @@ Posts include phone numbers, so to keep the bot to yourself, set
 | `database.py` | The database tables and saving/loading (PostgreSQL on Neon, or local SQLite) |
 | `sql/views/` | SQL views that remove duplicate apartments and check data quality |
 | `facebook_data.py` | Collects post text and photo links from a Facebook group with Selenium |
+| `yad2_data.py` | Collects Yad2 listings from the JSON inside each results page, and copies their fields into apartments |
 | `data_cleaner.py` | Stage 1: turns posts (text + images) into apartment records |
 | `apartment_parser.py` | Extracts each field (price, rooms, floor...) from Hebrew text |
 | `reference_data/` | Lists of Tel Aviv streets and neighborhoods used to recognize places in posts |
@@ -197,9 +200,19 @@ new group only collects its recent posts (10 scrolls). Each run records in
 which shows whether running three times a day is often enough. If one group fails,
 the others still run, and the failure is recorded in `scrape_runs`.
 
+To also collect from Yad2, copy `yad2.example.txt` to `yad2.txt` and put one
+Yad2 search link per line (search on yad2.co.il, then copy the address bar).
+Each run reads the first 3 result pages of each search, with a pause between
+pages. Yad2 listings already have separate fields (price, rooms, size, floor,
+street), so they skip the Hebrew parser and OCR. If Yad2 shows its "are you a
+robot?" check, a run started by hand waits for you to solve it in Chrome. The
+last page read is saved to `output/last_yad2_page.html` for debugging.
+
 ```bash
-python main.py                               # collect every group in groups.txt (or the sample posts)
+python main.py                               # collect groups.txt and yad2.txt (or the sample posts)
 python main.py --group <group-url>           # collect just this one group
+python main.py --yad2-only                   # collect just the Yad2 searches in yad2.txt
+python main.py --yad2-search <search-url>    # collect just this one Yad2 search
 python main.py --posts output/raw_posts.json # load posts collected earlier
 python main.py --reparse                     # re-clean every post in the database
 python main.py --quality                     # data quality report: duplicates, missing fields, odd values
@@ -244,7 +257,8 @@ goes to the cloud database, so everything after collection can run anywhere.
 5. Remove duplicates across groups, add data quality checks ✅
 6. Price statistics and a dashboard ✅
 7. Telegram alerts for new posts that match a search ✅
+8. A second source (Yad2), matched against Facebook to remove duplicates ✅
 
-Note: automated collection of data is restricted by Facebook's terms of
+Note: automated collection of data is restricted by Facebook's and Yad2's terms of
 service. This project is for learning and personal research, keeps runs
 small, and is developed against sample data.

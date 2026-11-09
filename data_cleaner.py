@@ -1,7 +1,8 @@
 """
-Stage 1 of the pipeline: turn raw Facebook posts into clean apartment records.
+Stage 1 of the pipeline: turn raw posts into clean apartment records.
 
-Input:  a list of posts, each a dict like {"id": ..., "text": ..., "images": [...]}
+Input:  a list of posts, each a dict like {"id": ..., "text": ..., "images": [...]}.
+        Yad2 listings also have "site": "yad2" and their original fields in "data".
 Output: a list of dicts with only the apartment details (price, rooms, city...),
         ready to save as CSV or JSON.
 """
@@ -12,6 +13,7 @@ from pathlib import Path
 
 from apartment_parser import Apartment, is_seeker_post, parse_apartment
 from image_reader import read_text_from_image
+from yad2_data import is_a_home, listing_to_apartment
 
 POST_SEPARATOR = "--- מודעה הבאה ---"
 
@@ -68,6 +70,15 @@ def read_images(post):
 
 def clean_post(post):
     """Return a clean Apartment for one post, or None if it isn't a usable listing."""
+    if post.get("site") == "yad2":
+        # Yad2 already has separate fields, so there is no text to parse and no flyer to read
+        # (its photos are of the apartment).
+        listing = post.get("data") or {}
+        if not is_a_home(listing):  # a parking spot or storage room, not an apartment
+            return None
+        apartment = listing_to_apartment(listing)
+        return apartment if apartment.has_core_details() else None
+
     text = post.get("text", "")
     if is_seeker_post(text):
         return None

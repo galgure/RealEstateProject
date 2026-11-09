@@ -28,6 +28,7 @@ import requests
 
 import database
 from apartment_parser import FEATURE_KEYWORDS, KNOWN_CITIES, TEL_AVIV_NEIGHBORHOODS
+from yad2_data import item_link
 
 ALERT_WINDOW_DAYS = 2  # a new filter also gets the matches from the last 2 days
 MAX_ALERTS_PER_RUN = 10  # per chat, so a wide new filter doesn't send 80 messages at once
@@ -326,8 +327,10 @@ def matches(apartment, filters):
 
 
 def post_link(apartment):
-    """A link to the post on Facebook, when we know the group and the post number."""
+    """A link to the listing on Yad2, or to the post on Facebook when we know the group and the post number."""
     group, post_id = apartment.get("group_url"), str(apartment["post_id"])
+    if post_id.startswith("yad2-"):
+        return item_link(post_id)
     if group and post_id.isdigit():
         return f"{group.rstrip('/')}/posts/{post_id}"
     return None
