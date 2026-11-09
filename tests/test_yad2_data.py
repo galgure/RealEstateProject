@@ -120,3 +120,7 @@ def test_searches_read_page_by_page_and_failures_dont_stop_others(monkeypatch, t
     assert no_error is None and caught_up is None
     assert {post["id"] for post in posts} == {"yad2-abc123", "yad2-def456", "yad2-x9"}
     assert page_url(good, 3) in driver.visited  # page 3 was empty, so it stopped there
+
+
+def test_price_zero_means_no_price():
+    assert listing_to_apartment({**LISTING, "price": 0}).price is None

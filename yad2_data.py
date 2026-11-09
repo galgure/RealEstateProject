@@ -185,8 +185,9 @@ def listing_to_apartment(listing):
         city = "תל אביב"  # "תל אביב יפו" on Yad2, "תל אביב" in the Facebook parser
     description = " ".join(filter(None, [_text(listing.get("description")), *listing_tags(listing)]))
     ad_type = listing.get("adType")
+    price = _int(listing.get("price"))
     return Apartment(
-        price=_int(listing.get("price")),
+        price=price or None,  # Yad2 writes 0 when the listing has no price
         rooms=_number(details.get("roomsCount") or listing.get("rooms")),
         size_sqm=_int(details.get("squareMeter") or listing.get("squareMeter")),
         floor=_int(_get(address, "house", "floor") if _get(address, "house", "floor") is not None
