@@ -177,6 +177,10 @@ st.header("New apartments each day")
 by_day = load("rent_by_day")
 by_day["day"] = pd.to_datetime(by_day["day"])
 by_day = by_day.sort_values("day")
+st.caption(
+    "Counted by the day an apartment was first seen. The collector runs on a laptop about three times a day, "
+    "so a day with few or no apartments usually means the laptop was off or offline that day, not that nothing was posted."
+)
 left, right = st.columns(2)
 left.altair_chart(
     alt.Chart(by_day).mark_bar().encode(
@@ -200,6 +204,6 @@ if days < DAYS_FOR_A_TREND:
 
 st.divider()
 st.caption(
-    "How it's made: Selenium collects posts → a Hebrew text parser and OCR pull out price, rooms, size and "
+    "How it's made: Selenium and Yad2 collect posts → a Claude AI model (or the regex baseline) and OCR pull out price, rooms, size and "
     "place → PostgreSQL (Neon) → SQL views remove duplicates and compute the medians → this Streamlit page."
 )

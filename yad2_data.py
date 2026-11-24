@@ -236,6 +236,7 @@ def listing_to_apartment(listing):
                   if feature in set(extract_features(description)) | switch_features(listing)],
         listing_type=extract_listing_type(description),
         source="yad2",
+        parser="yad2",
     )
 
 

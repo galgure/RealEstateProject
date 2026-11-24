@@ -9,6 +9,9 @@ Three tables:
 - scrape_runs: one row per group per run: when it ran, where the posts came from,
                how many were new, and whether it failed.
 
+- ai_extractions: every answer the AI parser got from the model, by prompt version
+               and model, so nothing is paid for twice (see ai_parser.py).
+
 And two small tables for the Telegram alerts (see alerts.py):
 - alert_filters: one row per Telegram chat: the search it set (max price, rooms...).
 - sent_alerts:   which apartment was already sent to which chat, so nothing is sent twice.
@@ -74,7 +77,21 @@ apartments = Table(
     Column("features", String),
     Column("listing_type", String),
     Column("source", String),
+    Column("parser", String),  # "regex", "ai" or "yad2": which method made this row. Empty = regex (older rows)
     Column("parsed_at", DateTime(timezone=True), nullable=False),
+)
+
+# Every answer the AI model gave (see ai_parser.py), so re-cleaning the same post with
+# the same instructions and model costs nothing. The key holds the prompt version, the
+# model and a fingerprint of the text, so a new prompt version asks the model again.
+ai_extractions = Table(
+    "ai_extractions", metadata,
+    Column("cache_key", String, primary_key=True),
+    Column("post_id", String),
+    Column("prompt_version", String, nullable=False),
+    Column("model", String, nullable=False),
+    Column("response", JSON, nullable=False),  # the model's raw JSON answer, before the checks
+    Column("created_at", DateTime(timezone=True), nullable=False),
 )
 
 scrape_runs = Table(
@@ -310,6 +327,27 @@ def save_image_texts(engine, posts):
             raw_posts.update().where(raw_posts.c.post_id == bindparam("id")).values(image_text=bindparam("image_text")),
             rows,
         )
+
+
+def load_ai_answers(engine, model, prompt_version):
+    """Cached AI answers for this model and prompt version, as {cache key: answer}."""
+    with engine.connect() as connection:
+        rows = connection.execute(
+            select(ai_extractions.c.cache_key, ai_extractions.c.response)
+            .where(ai_extractions.c.model == model, ai_extractions.c.prompt_version == prompt_version)
+        )
+        return {key: json.loads(answer) if isinstance(answer, str) else answer for key, answer in rows}
+
+
+def save_ai_answers(engine, answers):
+    """Save new AI answers: a list of {"cache_key", "post_id", "prompt_version", "model", "response"}."""
+    if not answers:
+        return 0
+    created_at = now()
+    rows = [{**answer, "post_id": str(answer.get("post_id")), "created_at": created_at} for answer in answers]
+    with engine.begin() as connection:
+        connection.execute(_insert(engine, ai_extractions).on_conflict_do_nothing(index_elements=["cache_key"]), rows)
+    return len(rows)
 
 
 def start_run(engine, source=None):
