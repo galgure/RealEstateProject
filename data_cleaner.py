@@ -68,8 +68,12 @@ def read_images(post):
     return post["image_text"]
 
 
-def clean_post(post):
-    """Return a clean Apartment for one post, or None if it isn't a usable listing."""
+def clean_post(post, ai=None):
+    """Return a clean Apartment for one post, or None if it isn't a usable listing.
+
+    ai: an ai_parser.AiExtractor to read Facebook posts with the AI model instead of
+    the regex rules. Yad2 listings don't need either, they come with their own fields.
+    """
     if post.get("site") == "yad2":
         # Yad2 already has separate fields, so there is no text to parse and no flyer to read
         # (its photos are of the apartment).
@@ -85,6 +89,10 @@ def clean_post(post):
 
     image_text = read_images(post)
 
+    if ai is not None:
+        apartment = ai.extract(text, image_text, post_id=post.get("id"))
+        return apartment if apartment is not None and apartment.has_core_details() else None
+
     text_result = parse_apartment(text, source="text")
     if image_text.strip():
         image_result = parse_apartment(image_text, source="image")
@@ -95,15 +103,18 @@ def clean_post(post):
     return apartment if apartment.has_core_details() else None
 
 
-def clean_apartments_data(posts):
-    """Clean a list of posts (or the scraper's raw string) into apartment dicts."""
+def clean_apartments_data(posts, ai=None):
+    """Clean a list of posts (or the scraper's raw string) into apartment dicts.
+
+    With ai (an ai_parser.AiExtractor), Facebook posts are read by the AI model.
+    """
     if isinstance(posts, str):
         posts = split_raw_posts(posts)
 
     print(f"Cleaning {len(posts)} posts...")
     apartments = []
     for post in posts:
-        apartment = clean_post(post)
+        apartment = clean_post(post, ai=ai)
         if apartment is not None:
             record = {"post_id": post.get("id")}
             record.update(apartment.to_dict())

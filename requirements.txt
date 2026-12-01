@@ -12,6 +12,9 @@ selenium>=4.20
 webdriver-manager>=4.0
 beautifulsoup4>=4.12
 
+# AI parser (only needed with --parser ai)
+anthropic>=2.13
+
 # Telegram alerts
 requests>=2.31
 

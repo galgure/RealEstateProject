@@ -1,0 +1,2159 @@
+[
+ {
+  "post_id": "4820688521551331",
+  "kind": "flagged",
+  "text": "2 דירות מהממות להשכרה במגדלי בסר שרונה\nקומה -15 נוף מלא לים\nדירת 3 חד\n110 מ״ר פלוס 12 מרפסת\nחנייה\nמרוהטת ברמה גבוהה\n25,000 ש״ח\nדירת 5 חד\nקומה 16 נוף מלא לים\n120 מ״ר פלוס 12 מרפסת\nחנייה\n18,000 ש״ח\nהדירות גם על אופציה למכירה\nלפרטים נוספים [טלפון]\n(תיווך)",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 25000,
+   "rooms": 3,
+   "size_sqm": 110,
+   "floor": 15,
+   "city": "תל אביב",
+   "neighborhood": "שרונה",
+   "street": null,
+   "house_number": null,
+   "entry_date": null,
+   "broker": true,
+   "features": [
+    "parking",
+    "balcony",
+    "furnished"
+   ]
+  },
+  "note": "two flats in one post: the first one counts; 'קומה -15' read as floor 15"
+ },
+ {
+  "post_id": "2220414865188703",
+  "kind": "flagged",
+  "text": "להשכרה בבלעדיות | מגדל אלפא היוקרתי, ליד שרונה\nדירת 3 חדרים משודרגת עם מטבח בגודל כפול, מרפסת שמש גדולה וחניה פרטית\n- מטבח כפול מהגודל הסטנדרטי במגדל\n- קומה גבוהה ונוף פתוח\n- מרפסת שמש גדולה ויפהפייה (16 מ\"ר)\n- יחידת מאסטר וחדר שינה נוסף\n- מגדל יוקרה עם שומר וחדר כושר\n- חניה פרטית בבניין\n- קרוב לשרונה, לגינדי TLV ולכל מה שצריך\nגודל: 76 מ\"ר ועוד 16 מ\"ר מרפסת\nשכר דירה: 9,500 ₪ לחודש, מחיר נמוך ביחס לבניין\nדמי ניהול: 1,100 ₪\nכניסה: 1.12\nלפרטים ולתיאום צפייה, וואטסאפ בלבד: [טלפון]\n(תיווך)",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 9500,
+   "rooms": 3,
+   "size_sqm": 76,
+   "floor": null,
+   "city": "תל אביב",
+   "neighborhood": null,
+   "street": null,
+   "house_number": null,
+   "entry_date": "1/12",
+   "broker": true,
+   "features": [
+    "parking",
+    "balcony"
+   ]
+  },
+  "note": "76 sqm plus a 16 sqm balcony; only 'near Sarona'"
+ },
+ {
+  "post_id": "2231810417382481",
+  "kind": "flagged",
+  "text": "להשכרה 3 חדרים בשרונה בסר עם מרפסת שמש וממק\n67 מטר + 10 מטר מרפסת, מערבית וראה ים\nאין חניה\nמיידי\n[טלפון]\nSAGI PROPERTY GROUP",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": null,
+   "rooms": 3,
+   "size_sqm": 67,
+   "floor": null,
+   "city": "תל אביב",
+   "neighborhood": "שרונה",
+   "street": null,
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": true,
+   "features": [
+    "balcony",
+    "safe_room"
+   ]
+  }
+ },
+ {
+  "post_id": "4862633834023466",
+  "kind": "flagged",
+  "text": "English below\nלהשכרה בסביבת יהודה המכבי  דירת 3 חדרים בבניין בוטיק חדש\nשתי דקות הליכה\nלפארק הירקון\nבשלום ציון המלכה\nדירה עורפית\nקומה ראשונה\nמעלית וחניה\nקרובה לבתי הקפה והחנויות של יהודה המכבי, וכחמש דקות נסיעה לנתיבי איילון.\nהסלון ופינת האוכל נפתחים למרפסת שמש של כ־12 מ״ר, עם מקום לשולחן ישיבה בחוץ. בדירה שני חדרי שינה, אחד מהם ממ״ד, ושני חדרי רחצה, אחד עם מקלחון והשני עם אמבטיה.\nמטבח גרמני משודרג\nבדירה מערכת בית חכם, דלתות קו אפס של פנדור וריצוף גרניט פורצלן באריחים גדולים.\nלפני הכניסה יותקנו גופי תאורה בכל הדירה, מקלחון וסגירת זכוכית לאמבטיה עם פרזול\nבבניין לובי מעוצב, שתי מעליות וחדר אופניים ועגלות.\nשכר דירה חודשי\n11.500\nמועד כניסה בטופס 4 לקראת תחילת/אמצע דצמבר\nלפרטים ולתיאום ביקור גיא [טלפון]\nרמי[טלפון]\nלדירות נוספות אתם מוזמנים\nלבקר בדף הבית שלנו ( תיווך )\n‏\n[קישור]\nFor rent in the Yehuda HaMaccabi area\n3-room apartment\nin a new boutique building.\nLocated just a two-minute walk\nfrom Yarkon Park.\nSituated on Shalom Zion HaMalka Street,\nthis is a quiet, rear-facing apartment\non the first floor.\nIncludes an elevator and parking.\nClose to the cafes and shops of Yehuda HaMaccabi, and about a five-minute drive to the Ayalon Highway.\nThe living room and dining area open onto a sun balcony (approx. 12 sqm) with space for an outdoor seating set. The apartment features two bedrooms—one of which is a *mamad* (secure room)—and two bathrooms (one with a shower, the other with a bathtub).\nEquipped with an upgraded German-style kitchen,\na smart home system, flush-mounted (\"zero-line\") Pandor doors, and large-format porcelain tile flooring.\nBefore move-in, light fixtures will be installed throughout the apartment, along with a shower enclosure and a glass partition for the bathtub.\nThe building features a stylishly designed lobby, two elevators, and a dedicated room for bicycles and strollers.\nMonthly rent:\n11,500 NIS.\nMove-in date: Upon receipt of \"Form 4\" (occupancy permit), expected around early to mid-December.\nFor details and to schedule a viewing, please contact\nGuy [טלפון]\nRami [טלפון]\nReal estate\n[קישור]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 11500,
+   "rooms": 3,
+   "size_sqm": null,
+   "floor": 1,
+   "city": null,
+   "neighborhood": null,
+   "street": "שלום ציון המלכה",
+   "house_number": null,
+   "entry_date": "12",
+   "broker": true,
+   "features": [
+    "parking",
+    "balcony",
+    "safe_room",
+    "elevator"
+   ]
+  }
+ },
+ {
+  "post_id": "2247398545823668",
+  "kind": "flagged",
+  "text": "3 חדרים + 14 מ״ר מרפסת, קומה 6 עורפית לחלוטין ושקטה, מוארת בטירוף עם נוף פתוח שקשה למצוא – ב-6,199 ₪ בנווה שאנן!\nהדירה עורפית לחלוטין ושקטה בקומה 6 גבוהה, מוארת בטירוף לאורך כל היום ונהנית מנוף פתוח שקשה למצוא בעיר — שילוב נדיר של אוויר, שקט ומרחב במחיר של 6,199 ₪ בלבד ל-3 חדרים עם מרפסת וחניה\nמפרט הנכס:\nעין הקורא 16, תל אביב\nכ-60 מ״ר בנוי מתוכננים מעולה + מרפסת שמש מפנקת של כ-14 מ״ר!\n3 חדרים | קומה 6\nמעלית\nממ״ד\nעורפית לחלוטין ושקטה\nמוארת בטירוף עם נוף פתוח שקשה למצוא\nחניה תת-קרקעית (במכפיל)\nבונוס ענק: בעלי דירה מקסימים, קשובים וזורמים שגרים ממש קרוב!\nארנונה: 320 ₪ בלבד לחודש\nועד בית: 470 ₪ לחודש\nמחיר: 6,199 ₪\nכניסה: מיידית / גמישה | התיאום חופשי!\nשלחו הודעה בוואטסאפ לסרטון מהדירה ולתיאום סיור:\nאלון ארנליב | \"הבניין\" – חברה לשיווק נדל״ן\n[טלפון]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 6199,
+   "rooms": 3,
+   "size_sqm": 60,
+   "floor": 6,
+   "city": "תל אביב",
+   "neighborhood": "נווה שאנן",
+   "street": "עין הקורא",
+   "house_number": 16,
+   "entry_date": "immediate",
+   "broker": true,
+   "features": [
+    "parking",
+    "balcony",
+    "safe_room",
+    "elevator"
+   ]
+  }
+ },
+ {
+  "post_id": "2214801502416706",
+  "kind": "flagged",
+  "text": "במגדל דה וינצ׳י\n- 4 חדרים שהוסבה ל3\n- משודרגת ומועצבת ברמה גבוהה מאוד\n- ⁠91+11מ״ר\n- ⁠חניה אחת\n- ⁠קומה 8 דירה 28\n- ⁠מחיר 12,500₪\n- ⁠חדר ארונות מדוקדק\n- ⁠ריהוט- מקרר,תנור,כיריים,מדיח,מכונת כביסה ומייבש,מיקרוגל\nיניב [טלפון]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 12500,
+   "rooms": 3,
+   "size_sqm": 91,
+   "floor": 8,
+   "city": null,
+   "neighborhood": null,
+   "street": null,
+   "house_number": null,
+   "entry_date": null,
+   "broker": null,
+   "features": [
+    "parking"
+   ]
+  },
+  "note": "4 rooms turned into 3"
+ },
+ {
+  "post_id": "2227444167819106",
+  "kind": "flagged",
+  "text": "להשכרה במגדלי בסר שרונה דירת 4 חדרים עם חניה ומחסן\n108 מטר + 18 מטר מרפסת שמש\nקומה גבוהה\nמטבח מאובזר עם אי\nממד\n2 חדרי רחצה\n[טלפון]\nSAGI PROPERTY GROUP",
+  "image_text": "וו ו וו ן /",
+  "expected": {
+   "listing_type": "apartment",
+   "price": null,
+   "rooms": 4,
+   "size_sqm": 108,
+   "floor": null,
+   "city": "תל אביב",
+   "neighborhood": "שרונה",
+   "street": null,
+   "house_number": null,
+   "entry_date": null,
+   "broker": true,
+   "features": [
+    "parking",
+    "balcony",
+    "safe_room"
+   ]
+  }
+ },
+ {
+  "post_id": "4830299950590188",
+  "kind": "flagged",
+  "text": "להשכרה מיידית | דירת 4 חדרים מרווחת בל׳ החדשה, צפון תל אביב!\nדירה גדולה ומרווחת עם כל מה שצריך למגורים ברמה גבוהה:\n4 חדרים גדולים ומרווחים\nמרפסת שמש מפנקת בגודל 12 מ״ר\nפרקט חדש בכל הדירה\nסוויטת הורים גדולה עם מקלחת ושירותים פרטיים\nחדר ארונות גדול ונוח\nחדר רחצה נוסף עם אמבטיה\n2 חניות פרטיות\nמחסן פרטי\nכניסה מיידית!\nדירה מרווחת, נעימה ומושקעת, עם שילוב מנצח של נוחות, מרחב ואיכות חיים.\nלפרטים נוספים ולתיאום ביקור בדירה –\nעוזי בכור שיווק נכסים במשרד תיווך איטליה ישראל\nטל:[טלפון]\nמשרדנו נמצא באבן גבירול 17 ת״א\nשיווק 11,300 ש״ח",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 11300,
+   "rooms": 4,
+   "size_sqm": null,
+   "floor": null,
+   "city": "תל אביב",
+   "neighborhood": "ל' החדשה",
+   "street": null,
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": true,
+   "features": [
+    "parking",
+    "balcony"
+   ]
+  },
+  "note": "the street is the agency's office, not the flat"
+ },
+ {
+  "post_id": "2226544184575771",
+  "kind": "flagged",
+  "text": "חדש! להשכרה בית פרטי על מגרש של דונם במושב בחוף השרון ליד הים\nמושב אודים (ליד כביש 4,2, תחנת רכבת)\nבית מיוחד בוייב של חופשה על מגרש שקט של דונם שפונה לנוף פראי! סמוך לים (20 דקות הליכה מהים!)\n140 מ''ר בנוי\nשטח של דונם! חצר מגודרת עם מטבח חוץ מקורה! דק ענק עם נוף אינסופי\n3 חדרים - חלוקת חדרים: חדר שינה הורים עם שירותים מקלחת + חדר שינה פתוח (אפשר לסגור, יש אפשרות להוסיף גם קומת גלריה) + סלון ומטבח מרווחים\nאפשר בעלי חיים\nחניה מקורה\nמקלט ציבורי צמוד - 20 מטר\nטווח ארוך\n15,800\nלתיאום ביקור ונכסים נוספים במושבים\n[טלפון]\nפיינר נכסים בשרון",
+  "image_text": "(אס הקט ן.-\n|\n|\n\n\n|\nהתוכים כפר הס\nחרות\n%.-\n2 קניון רננים\nרעננה\n. שדה ורבורג\nברל",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 15800,
+   "rooms": 3,
+   "size_sqm": 140,
+   "floor": null,
+   "city": "אודים",
+   "neighborhood": null,
+   "street": null,
+   "house_number": null,
+   "entry_date": null,
+   "broker": true,
+   "features": [
+    "parking",
+    "pets_allowed"
+   ]
+  }
+ },
+ {
+  "post_id": "4830298450590338",
+  "kind": "flagged",
+  "text": "להשכרה מיידית | דירת 4 חדרים מרווחת בל׳ החדשה, צפון תל אביב!\nדירה גדולה ומרווחת עם כל מה שצריך למגורים ברמה גבוהה:\n4 חדרים גדולים ומרווחים\nמרפסת שמש מפנקת בגודל 12 מ״ר\nפרקט חדש בכל הדירה\nסוויטת הורים גדולה עם מקלחת ושירותים פרטיים\nחדר ארונות גדול ונוח\nחדר רחצה נוסף עם אמבטיה\n2 חניות פרטיות\nמחסן פרטי\nכניסה מיידית!\nדירה מרווחת, נעימה ומושקעת, עם שילוב מנצח של נוחות, מרחב ואיכות חיים.\nלפרטים נוספים ולתיאום ביקור בדירה –\nתיווך איטליה ישראל [hidden information]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": null,
+   "rooms": 4,
+   "size_sqm": null,
+   "floor": null,
+   "city": "תל אביב",
+   "neighborhood": "ל' החדשה",
+   "street": null,
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": true,
+   "features": [
+    "parking",
+    "balcony"
+   ]
+  }
+ },
+ {
+  "post_id": "4821464184807098",
+  "kind": "flagged",
+  "text": "להשכרה מיידית | דירת 4 חדרים מרווחת בל׳ החדשה, צפון תל אביב!\nדירה גדולה ומרווחת עם כל מה שצריך למגורים ברמה גבוהה:\n4 חדרים גדולים ומרווחים\nמרפסת שמש מפנקת בגודל 12 מ״ר\nפרקט חדש בכל הדירה\nסוויטת הורים גדולה עם מקלחת ושירותים פרטיים\nחדר ארונות גדול ונוח\nחדר רחצה נוסף עם אמבטיה\n2 חניות פרטיות\nמחסן פרטי\nכניסה מיידית!\nדירה מרווחת, נעימה ומושקעת, עם שילוב מנצח של נוחות, מרחב ואיכות חיים.\nלפרטים נוספים ולתיאום ביקור בדירה –\nתיווך איטליה ישראל [טלפון]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": null,
+   "rooms": 4,
+   "size_sqm": null,
+   "floor": null,
+   "city": "תל אביב",
+   "neighborhood": "ל' החדשה",
+   "street": null,
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": true,
+   "features": [
+    "parking",
+    "balcony"
+   ]
+  }
+ },
+ {
+  "post_id": "2221399878423535",
+  "kind": "flagged",
+  "text": "להשכרה דירת 3 חד מערבית עם מרפסת שמש ממק\n67 מטר + 13 מטר מרפסת\nממק\nמיידי\n[טלפון]\nSAGI PROPERTY GROUP",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": null,
+   "rooms": 3,
+   "size_sqm": 67,
+   "floor": null,
+   "city": null,
+   "neighborhood": null,
+   "street": null,
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": true,
+   "features": [
+    "balcony",
+    "safe_room"
+   ]
+  }
+ },
+ {
+  "post_id": "4849483758671807",
+  "kind": "skipped",
+  "text": "להשכרה בכרם התימנים\nמרחק הליכה משוק הכרמל\nחדר שינה גדול\nמחיר אטרקטיבי ובעל דירה שאין דברים כאלה\nמתיווך\nמספר פלאפון [טלפון]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": null,
+   "rooms": null,
+   "size_sqm": null,
+   "floor": null,
+   "city": "תל אביב",
+   "neighborhood": "כרם התימנים",
+   "street": null,
+   "house_number": null,
+   "entry_date": null,
+   "broker": true,
+   "features": []
+  },
+  "note": "a listing with no price or rooms"
+ },
+ {
+  "post_id": "2244706169426239",
+  "kind": "skipped",
+  "text": "דירה נדירה להשכרה לכניסה מיידית ליד כיכר רבין!\nאפשרות לחוזה לטווח ארוך!\n3 חדרים 83 מ\"ר+ מרפסת ענקית\nחניה רגילה עם גישה נוחה\nפרקט בחדרים\n3 כיווני אוויר\nשירותים ומקלחת כפולים ומפנקים עם ראש כפול.\nשכנים איכותיים\nכניסה מיידית! בימים הקרובים יגיעו המקלחונים.\nבעלי דירה נוחים\nמתאימה ליחיד/ זוג/ זוג+1/זוג+2/ 2 שותפים\nמותר בעלי חיים\nיש בניה ליד בשלבי סיום.\nלפרטים נוספים/ קבלת סרטון ותיאום פגישה\nשלחו הודעת ווצאפ דרך הלינק (אפשר בכל שעה)\n[קישור]\nבבקשה לרשום- \"כיכר רבין\"\nשאדע לגביי איזה נכס פניתם\nתיווך- חודש שכירות+ מע\"מ\nבמידה ואתם מחפשים דירת 3 חדרים בתקציב של 11,000 או 12,000 שלחו הודעה עם המילה דה האז ואתן פרטים על דירות בפרוייקט אחר",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": null,
+   "rooms": 3,
+   "size_sqm": 83,
+   "floor": null,
+   "city": null,
+   "neighborhood": null,
+   "street": null,
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": true,
+   "features": [
+    "parking",
+    "balcony",
+    "pets_allowed"
+   ]
+  },
+  "note": "the 11-12k prices are for another project"
+ },
+ {
+  "post_id": "29781125434853479",
+  "kind": "skipped",
+  "text": "הובלה ואחסנה מרידיאן\n[קישור]\n[טלפון]\n1.הובלה ואחסנה דירות, בתים ומשרדים\n2.פירוק והרכבה של הריהוט\n3.שירותי אריזה ומנוף\n4.כל הריהוט שיוצא מהבית עטוף בניילון\n5.דברים בודדים\n6.בכל חלקי הארץ\n7. אצלינו לא תהיינה תוספות\nלמחיר ושינויים לא צפויים!!!\n8. אמינות ודייקנות מעל הכל !!!",
+  "image_text": "ופט -\n7-7\n. - ו\nוהות רו\n,",
+  "expected": {
+   "listing_type": "not_a_listing"
+  },
+  "note": "moving company ad"
+ },
+ {
+  "post_id": "3708506415978798",
+  "kind": "skipped",
+  "text": "מחפשים את השותף השלישי שלנו!\nאנחנו שני חברים שגרים ביחד ומחפשים את השותף הבא שיצטרף אלינו לדירה ולאווירה:)\nמחפשים מישהו בראש שלנו, חברי וזורם, שמחפש דירה עם אווירה משפחתית, שיתופית וכיפית בית שבאמת כיף לחזור אליו.\nוינגייט 3 — GINDI Upper House\nהבניין חדש לגמרי — האכלוס הראשון היה רק לפני שנה.\nחניון עם שומר\n8 מעליות\nשירותי ניקיון בבניין\nקרוב לרוטשילד, לעזריאלי ממש על היכל מנורה!\nאם אתם או מישהו שאתם מכירים מחפשים דירה עם וייב טוב ואנשים טובים — דברו איתי בפרטי",
+  "image_text": "",
+  "expected": {
+   "listing_type": "room",
+   "price": null,
+   "rooms": null,
+   "size_sqm": null,
+   "floor": null,
+   "city": null,
+   "neighborhood": null,
+   "street": "וינגייט",
+   "house_number": 3,
+   "entry_date": null,
+   "broker": null,
+   "features": [
+    "parking",
+    "elevator"
+   ]
+  }
+ },
+ {
+  "post_id": "3708078809354892",
+  "kind": "skipped",
+  "text": "מחפש דירה 2/3 חדרים בנווה שאנן בתל אביב לתווך ארוך לא מתווך חוזה קליל אני בחור מסודר אשמח לפניות כניסה באמצע דצמבר חובה בעלי חיים",
+  "image_text": "",
+  "expected": {
+   "listing_type": "not_a_listing"
+  },
+  "note": "looking for a flat"
+ },
+ {
+  "post_id": "3730507193778720",
+  "kind": "skipped",
+  "text": "מחפשת דירה להחלפה בלבד צפון יפו-> צפון ישן/ מרכז העיר\nיש לי דירת סטודיו חמודה במיקום מדהים בשוק היווני במחיר שבאמת לא מוצאים היום\nמחפשת דירת 2 שותפות/ סטודיו במרכז צפון העיר עד 4000₪\nגמישות בכניסה\n*כרגע אני לא עוזבת אז אין למה לשאול על הדירה*",
+  "image_text": "",
+  "expected": {
+   "listing_type": "not_a_listing"
+  },
+  "note": "looking to swap flats"
+ },
+ {
+  "post_id": "4874447266175456",
+  "kind": "skipped",
+  "text": "דירת יחיד קטנה ומשופצת ביפו ליד תחנת רקל ארליך, האקדמית ובלומפילד. רחוב למרטין. כניסה מיידית. אפשר עם הריהוט כמו בתמונות. ללא תיווך.",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": null,
+   "rooms": null,
+   "size_sqm": null,
+   "floor": null,
+   "city": "תל אביב",
+   "neighborhood": null,
+   "street": "למרטין",
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": false,
+   "features": []
+  }
+ },
+ {
+  "post_id": "2238285360068320",
+  "kind": "skipped",
+  "text": "מראה את הדירה גם בשלישי 17.11 בין 19:00 ל - 21:00 לתיאום בפרטי.\nמחפש שותף/שותפה לדירה מהממת ברחוב\nדפנה 39\nרחוב שקט, דירה מרוהטת במלואה.\nפרטי הדירה:\nקומה 3\nתקרות גבוהות\nהחדר המוצע עם יציאה למרפסת\nחניה בכחול-לבן ברחוב\nהמחיר סופי וכולל כבר חשבונות.\nמה אני מחפש:\nללא עישון\nעם עבודה קבועה\nלפרטים נוספים, בפרטי",
+  "image_text": "",
+  "expected": {
+   "listing_type": "room",
+   "price": null,
+   "rooms": null,
+   "size_sqm": null,
+   "floor": 3,
+   "city": null,
+   "neighborhood": null,
+   "street": "דפנה",
+   "house_number": 39,
+   "entry_date": null,
+   "broker": null,
+   "features": [
+    "balcony",
+    "furnished"
+   ]
+  }
+ },
+ {
+  "post_id": "3706152846214155",
+  "kind": "skipped",
+  "text": "מחפשת סאבלט לדירת יחיד קטנה במרכז תל אביב\nכניסה: סביב ה-5 בדצמבר,\nדיירת: אישה אחת, שקטה ומסודרת\nאם יש לכם משהו מתאים, אשמח לפרטים  בפרטי!",
+  "image_text": "",
+  "expected": {
+   "listing_type": "not_a_listing"
+  },
+  "note": "looking for a sublet"
+ },
+ {
+  "post_id": "29338307582468602",
+  "kind": "skipped",
+  "text": "הובלה ואחסנה מרידיאן\n[טלפון]\n1.הובלה ואחסנה דירות, בתים ומשרדים\n2.פירוק והרכבה של הריהוט\n3.שירותי אריזה ומנוף\n4.כל הריהוט שיוצא מהבית עטוף בניילון\n5.דברים בודדים\n6.בכל חלקי הארץ\n7. אצלינו לא תהיינה תוספות\nלמחיר ושינויים לא צפויים!!!\n8. אמינות ודייקנות מעל הכל !!!",
+  "image_text": "",
+  "expected": {
+   "listing_type": "not_a_listing"
+  },
+  "note": "moving company ad"
+ },
+ {
+  "post_id": "2206720279891495",
+  "kind": "room",
+  "text": "חדר להשכרה בדירת 3 שותפים בלב תל אביב, דקה מכיכר דיזנגוף.\nהדירה נמצאת ברחוב בר כוכבא, בין כיכר דיזנגוף לדיזנגוף סנטר.\nגם הבניין וגם הדירה עברו שיפוץ!\nדירה מרווחת עם ממ״ד, מרפסת ומעלית בבניין.\nהדירה כוללת שירותים ומקלחת פרטיים לכל שותף.\nשכר דירה: 5,000₪ לחודש לחדר, לא כולל חשבונות.\nכניסה מיידית.\nללא בעלי חיים.\nלפרטים נוספים מוזמנים לשלוח הודעה בפרטי או\nבוואטסאפ: [טלפון]\nRoom for rent - 3 troommate apartment 1 minute from Kikar Dizengoff\n• Spacious apartment with a mamad, balcony, and elevator in the building\n•Room comes with private bathroom\n• Rent 5,000 ₪ not including bills\n• Immediate entry\n•The apartment is on Bar Kochva in between Dizengoff Square and the Center\n• No pets allowed\nFor more details text me  [טלפון]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "room",
+   "price": 5000,
+   "rooms": null,
+   "size_sqm": null,
+   "floor": null,
+   "city": "תל אביב",
+   "neighborhood": "לב העיר",
+   "street": "בר כוכבא",
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": null,
+   "features": [
+    "balcony",
+    "safe_room",
+    "elevator"
+   ]
+  }
+ },
+ {
+  "post_id": "2239514649945391",
+  "kind": "room",
+  "text": "5,500 ₪ 3 חדרים (2,750 ₪ לשותף!) | 2 שותפים + סלון משופצת ומרוהטת קומפלט | פלורנטין\nEnglish below\nסמוך לשוק לוינסקי ופארק המסילה | אזור מעולה ושקט |\n** שימו לב דירה מתחת לפני הקרקע עם חלונות אנגליים **\nלהשכרה – מתיווך\nדירת 3 חדרים משופצת ברמה גבוהה (2 שותפים + סלון מרווח)\nחיסכון מעולה: רק 2,750 ₪ לכל שותף!\nמרוהטת קומפלט ברמה גבוהה\nקומה מתחת לפני הקרקע עם חלונות אנגליים – שקטה במיוחד ונכנס אור טבעי\nחדר רחצה ושירותים יוקרתיים הכוללים מערכת סאונד בלוטוס מובנית במקלחת\nמקלט ודלת פלדלת\nידידותי לבעלי חיים\nשכר דירה: 5,500 ₪ לחודש\nכניסה: מיידית\nלתיאום ביקור וקבלת כל מידע נוסף בוואטסאפ\n[קישור]\n[קישור]\n₪5,500 (₪2,750 per roommate!) | 2 Roommates + Living Room, Fully Renovated & Furnished | Florentin\nEnglish below\nNear Levinsky Market & Park HaMesila | Great & quiet location |\nFor Rent – Brokerage\nHigh-end renovated apartment for 2 roommates + living room\nSuper budget-friendly: Only ₪2,750 per roommate!\nFully furnished to a high standard\nLower-ground floor with English lightwells – extremely quiet with natural sunlight\nLuxury bathroom/shower with built-in Bluetooth sound system\nShelter (Miklat) & high-security steel door (Pladelet)\nPet-friendly\nRent: ₪5,500 / month\nMove-in: Immediate\nTo schedule a viewing and get any further details on WhatsApp\n[קישור]\n[קישור]",
+  "image_text": "- ( ו\n₪ % ץ א\" / 0\" 4\n\\ 0 פ\nא - ו\n86| 1/6 ₪ ' | / 4% ל\nא %פ / רוב א\n/ 4 יו 4 ו ב\nָ : ! 0 5\n. - % 27\n- 5\nאא % | 3 %% 8\n/ 9 ל\n-% 4 % 06 006118 5028006\n% 5 % 0\n- 9% 6 %\n%\n865/8 אזמ %\nשלפ %\n0\n.\n9 כל\nא 8\n10 3 0 2\nג | % 6\n| % . ₪\nּ , 9 00 9 9 2 =\n. | \\ / ₪\nסּ 5 5 1 י\n5 = == 2\n0 4 /. 3 2 ₪ 0 וז הד 69 9\n- - חנות חיות'ן 3\n3 / 6 סז - בראונפילד - *\n2 4.7 בראונפילד 5 3\n2 א 2 - ציוד ומזון לחיות 1 5% >\n₪ | | / %\n| ז ד [ 8ץוזס ‏ |\n4 ב ו 5\n/ - . ₪ 0 > ב 1 /\n4 -\n69 6 - - = 6 9 ב\n5 5 5 006 8500056 -- 5\n2-9 ₪ 2 0 א 8",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 5500,
+   "rooms": 3,
+   "size_sqm": null,
+   "floor": -1,
+   "city": "תל אביב",
+   "neighborhood": "פלורנטין",
+   "street": null,
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": true,
+   "features": [
+    "furnished",
+    "pets_allowed"
+   ]
+  },
+  "note": "the whole flat for 2 roommates; 2,750 is per roommate"
+ },
+ {
+  "post_id": "3134374613429538",
+  "kind": "room",
+  "text": "להשכרה - דירת 3 חדרים ענקית עם חניה בצפון הישן- על יד גן העיר וכיכר רבין\nמרווחת | משופצת | מוארת\nEnglish below\n*מקלט בבניין\n*חניה טורית- בשיתוף עם עוד דירה אחת\n*מרווחת- 100 מ\"ר\n*מרפסת סגורה\n*סופר מוארת\n*משופצת\n*דוד שמש\n*יותקנו תריסים חשמליים חדשים\n*מתאימה גם ל-2 שותפים\n*מותר בעלי חיים\n*כניסה- 5.8\n*תיווך- בהנחה משמעותית\nמחיר:\n9,750 ₪\nארנונה: 420 ₪ לחודש\nועד בית- 360 ₪ לחודש\nחשמל ומים לפי צריכה\nלפרטים:\nיובל | נויקו- ניהול נכסים\n[טלפון]\nוואטסאפ ישיר:\n[קישור]\nנכסים נוספים להשכרה בדף הפייסבוק שלנו:\n[קישור]\nFor Rent – Spacious 3-Room Apartment with Parking Located in the Old North, near Gan Ha'ir and Rabin Square\nSpacious | Renovated | Bright\n*Building includes a bomb shelter (safe room)\n*Tandem parking (shared with one other apartment)\n*100 sq. meters\n*Enclosed balcony\n*Very bright with plenty of natural light\n*Renovated\n*Solar water heater\n*New electric shutters will be installed\n*Suitable for two roommates\n*Pets are welcome\n*Available from August 5\n*Agency fee – significant discount\nRent:\n9,750 ₪ per month\nAdditional monthly costs:\n*Property tax (Arnona): ₪420 per month\n*Building maintenance (Va'ad Bayit): ₪360 per month\n*Water and electricity: according to usage\nFor more details:\nYuval | Noyco Property Management\n[טלפון]\nDirect WhatsApp:\n[קישור]\nMore rental properties on our Facebook page:\n[קישור]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 9750,
+   "rooms": 3,
+   "size_sqm": 100,
+   "floor": null,
+   "city": "תל אביב",
+   "neighborhood": "הצפון הישן",
+   "street": null,
+   "house_number": null,
+   "entry_date": "5/8",
+   "broker": true,
+   "features": [
+    "parking",
+    "balcony",
+    "pets_allowed"
+   ]
+  }
+ },
+ {
+  "post_id": "3705793169575408",
+  "kind": "room",
+  "text": "מראים היום לראשונה ב18:00 !!\nדירה מושלמת ל-2 שותפים ללא סלון, כאשר כל חדר נמצא בקצה אחר של הדירה. מתאימה גם לזוג או ליחיד/ה.\nכניסה מיידית!\nרחוב: זמנהוף\nחדרים: 2\nגודל: 60 מ״ר סה״כ\nקומה: 3\nמעלית:\nמרפסת: שירות קטנה\nחניה:\nבע״ח:\nכיווני אוויר: מערב\nריהוט: תנור, כיריים, מכונת כביסה, מייבש, מיקרוגל, מקרר וארון קיר גדול\nשותפים:\n2, ללא סלון\nחדרי רחצה: 1\nאמבטיה:\nמזגנים:\n2\nחיבור למדיח:\nחיבור לגז:\nחיבור למכונת כביסה:\nדוד: חשמל\nכניסה: מיידית\nממ״ד:\nמקלט ממול\nערבויות: 2 ערבים\nמחיר: 6,500 ₪\nארנונה: כ-250 ₪ לחודש\nועד: 100 ₪ לחודש\nתיווך: נדל״ן איש כסית\n[טלפון]\nshowing today for the first time at 18:00!!\nNext to Dizengoff Square 2-Room Apartment with a Separate Kitchen and a Small Utility Balcony\nPerfect for 2 roommates without a living room, with each room located at opposite ends of the apartment. Also suitable for a couple or a single tenant.\nImmediate move-in!\nStreet: Zamenhof\nRooms: 2\nSize: 60 sqm total\nFloor: 3rd\nElevator:\nBalcony: Small utility balcony\nParking:\nPets:\nAllowed\nExposure: West\nAppliances & Furniture: Oven, stovetop, washing machine, dryer, microwave, refrigerator, and a large built-in wardrobe\nRoommates:\n2, without a living room\nBathrooms: 1\nBathtub:\nAir Conditioning:\n2 units\nDishwasher Connection:\nGas Connection:\nWashing Machine Connection:\nWater Heater: Electric\nMove-in: Immediate\nSafe Room:\nPublic shelter across the street\nGuarantees: 2 guarantors\nRent: ₪6,500/month\nMunicipal Tax (Arnona): Approx. ₪250/month\nBuilding Maintenance Fee: ₪100/month\nBrokerage: Ish Cassit Real Estate\n[טלפון]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 6500,
+   "rooms": 2,
+   "size_sqm": 60,
+   "floor": 3,
+   "city": null,
+   "neighborhood": null,
+   "street": "זמנהוף",
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": true,
+   "features": [
+    "air_conditioning",
+    "pets_allowed"
+   ]
+  },
+  "note": "whole flat; utility balcony only"
+ },
+ {
+  "post_id": "2222658058297717",
+  "kind": "room",
+  "text": "עקב ביטול של הרגע האחרון!\nמחפשות שותפה 25+!\nמתפנה חדר בדירת 3 שותפות ענקית ומושלמת עם אווירה משפחתית\nהדירה במזא״ה 55, מיקום מושלם וקרוב לכל מה שטוב.\nדירת 5 חדרים שהוסבה ל 4 ככה שהיא ענקית!\n- סלון ענקי\n- מטבח מאובזר\n- מרפסת גדולה\n- החדר שמתפנה הוא ממד\n- קומה שלישית ללא\n- שכר דירה 3,717\n- כניסה ב 15/11/26\nלפרטים נוספים ושאלות\n[טלפון] שיר",
+  "image_text": "\\ ₪ = טומרו ו",
+  "expected": {
+   "listing_type": "room",
+   "price": 3717,
+   "rooms": null,
+   "size_sqm": null,
+   "floor": 3,
+   "city": null,
+   "neighborhood": null,
+   "street": "מזא\"ה",
+   "house_number": 55,
+   "entry_date": "15/11/26",
+   "broker": null,
+   "features": [
+    "balcony",
+    "safe_room"
+   ]
+  }
+ },
+ {
+  "post_id": "29265255446440483",
+  "kind": "room",
+  "text": "היי כולם!\nקוראים לי דניאל, בת 22, עובדת במשרה מלאה, בשנה האחרונה גרתי ברמת גן בדירת שותפים. מחר חוזרת לארץ אחרי חודשיים ומחפשת להיכנס לדירת שותפים.\n​קצת עליי:\nבחורה מסודרת ואחראית, וייבים טובים, מתחשבת, לא מעשנת, ומחפשת מקום שקט וכיפי לחזור אליו\n​מה אני מחפשת:\n​אזור: תל אביב, רמת גן, גבעתיים - באזורים שקרובים לתחבורה ציבורית.\n​תקציב: עד 4,000 ש\"ח (כולל הכל).\n​כניסה: מיידי / גמיש.\nאשמח לפניות בפרטי",
+  "image_text": "",
+  "expected": {
+   "listing_type": "not_a_listing"
+  },
+  "note": "looking for a room"
+ },
+ {
+  "post_id": "3705583389604434",
+  "kind": "room",
+  "text": "מתפנה חדר בדירת 4 חדרים ברחוב דפנה בתל אביב\nצמוד לסבידור ומרחק הליכה מעזריאלי\n2800₪\nמראות היום ב19:30\nלפרטים(גבי): [טלפון]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "room",
+   "price": 2800,
+   "rooms": null,
+   "size_sqm": null,
+   "floor": null,
+   "city": "תל אביב",
+   "neighborhood": null,
+   "street": "דפנה",
+   "house_number": null,
+   "entry_date": null,
+   "broker": null,
+   "features": []
+  }
+ },
+ {
+  "post_id": "29208102025489159",
+  "kind": "sublet",
+  "text": "להשכרה ברחוב בר כוכבא/טרומפלדור דירת קרקע, דירת גלריה עמידה וחצר פרטית גדולה\nהדירה ממוקמת בקרבת הים ודיזינגוף סנטר\n2 כניסות פרטיות לדירה\nאפשר בעלי חיים\nיש אפשרות להוציא תו חניה\nכניסה מיידית\nמחיר 5,500, ללא חשבונות, חשבונות נמוכים\n***יש אפשרות לסאבלט של חצי שנה.\nפרטים נוספים ולתיאום בפרטי",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 5500,
+   "rooms": null,
+   "size_sqm": null,
+   "floor": 0,
+   "city": null,
+   "neighborhood": null,
+   "street": "בר כוכבא",
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": null,
+   "features": [
+    "pets_allowed"
+   ]
+  },
+  "note": "long-term rental, a sublet is only an option; a parking permit is not parking"
+ },
+ {
+  "post_id": "3732089636953809",
+  "kind": "sublet",
+  "text": "מתפנה בדצמבר: סאבלט בדרום העיר\nחדש ב-Roomers\n4,000 ₪ ל-5 לילות, יוצא 800 ₪ ללילה\n[קישור]\nגוש עציון, תל אביב-יפו · דרום העיר\n12.12.2026 – 17.12.2026\n4 חדרים · עד 4 אנשים\nבדירה ארבעה חדרים מרווחים, מרפסת, חניה פרטית וממד, עם מטבח מאובזר ומיזוג אוויר.\nכל הסאבלטים של תל אביב במקום אחד – Roomers. חינם לגמרי.",
+  "image_text": "סאבלט חדעו\nדירה שלמה | ה\nדירת ארבעה חדרים מרווחת ומוארת במיקום\nמרכזי\n17.12.2026 - 12.12.2026\n5 לילות : יוצא 800 ₪ ללילה\nמה יש בדירה\n/ כולל חעובונות > ממ\"ד / מיזוג > מרפסת\n5זסוווססת\nתן לסאבלט למצוא אותך",
+  "expected": {
+   "listing_type": "sublet",
+   "price": null,
+   "rooms": 4,
+   "size_sqm": null,
+   "floor": null,
+   "city": "תל אביב",
+   "neighborhood": null,
+   "street": "גוש עציון",
+   "house_number": null,
+   "entry_date": "12/12/2026",
+   "broker": null,
+   "features": [
+    "parking",
+    "balcony",
+    "safe_room",
+    "air_conditioning"
+   ]
+  },
+  "note": "priced per night, so no monthly rent"
+ },
+ {
+  "post_id": "4842529542700562",
+  "kind": "sublet",
+  "text": "אנחנו מסבלטים את הדירה המהממת שלנו מה-7.1 עד ה-4.3\nדירת 2 חדרים עם מרפסת בפרויקט החדש ברחוב ישראל בק, ליד שדרות יהודית\nצמוד לרכבת הקלה ולרכבת השלום\nהדירה כוללת:\n- ריהוט מלא\n- ממד\n- חניה\n- מכונת כביסה וייבוש\nכל הכיף הזה ב-6900₪ לחודש כולל חשבונות\nלפרטים: שחר [טלפון]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "sublet",
+   "price": 6900,
+   "rooms": 2,
+   "size_sqm": null,
+   "floor": null,
+   "city": null,
+   "neighborhood": null,
+   "street": "ישראל בק",
+   "house_number": null,
+   "entry_date": "7/1",
+   "broker": null,
+   "features": [
+    "parking",
+    "balcony",
+    "safe_room",
+    "furnished"
+   ]
+  }
+ },
+ {
+  "post_id": "4868031076817075",
+  "kind": "sublet",
+  "text": "סאבלט לדירת 2 חדרים מרוהטת קומפלט בתל אביב\n50 מ״ר — חדר שינה וסלון.\n2.12.2026–20.2.2027 | 5,000 ₪ לחודש, כולל הכול\nברחוב סלמה, סמוך לפינת הר ציון, קצת למעלה מאזור הרכבת והעבודות. קרוב לתחנה המרכזית וצמוד לסופר טוב. קומה שנייה, כניסה עם קודן ומרפסת סגורה עם נוף לקקטוסים ולצמחייה אורבנית.\nשתי תחנות אוטובוס ברחוב, כ־10 דקות הליכה מלב פלורנטין וכ־15 דקות מאלנבי, או כ־5 דקות באופניים/קורקינט. עם הדירה נשארים גם אופני סינגל־ספיד.\nהכול מוכן כדי להרגיש בבית:\n• שתי טלוויזיות גדולות עם FreeTV וארון בגדים ענקי.\n• פינת עבודה עם מסך איכותי וחיבורים, אינטרנט סיבים ו־Wi-Fi.\n• מטבח מאובזר: תנור, גז, מקרר, מדיח וכלים.\n• מכונת כביסה ושואבים־שוטפים של Roborock ו־Dreame.\n• אמבטיה, דוד שמש וחשמל, מגבות ומצעים.\nמחפש אנשים טובים שישמרו על הדירה. פחות מתאים לבעלי חיים בגלל הספה, השטיח והריהוט החדשים — עם כל האהבה\nאפשר לעשן במרפסת המקורה.\nלפרטים ולתיאום — הודעה פרטית.",
+  "image_text": "",
+  "expected": {
+   "listing_type": "sublet",
+   "price": 5000,
+   "rooms": 2,
+   "size_sqm": 50,
+   "floor": 2,
+   "city": "תל אביב",
+   "neighborhood": null,
+   "street": "סלמה",
+   "house_number": null,
+   "entry_date": "2/12/2026",
+   "broker": null,
+   "features": [
+    "balcony",
+    "furnished"
+   ]
+  },
+  "note": "pets not allowed"
+ },
+ {
+  "post_id": "4829821777304672",
+  "kind": "broker unknown",
+  "text": "דירה להשכרה מול פארק הירקון – עדין רלוונטי!\nדירת יחיד בקומת קרקע, במיקום מעולה ושקט, ממש מול פארק הירקון\nסלון ומטבח גדולים ומרווחים, ובמרחק הליכה מתחבורה ציבורית, בתי קפה, מסעדות וכל מה שצריך.\nכתובת: ישעיהו 5, תל אביב\nתאריך כניסה: 1.12.2026\nשכר דירה: 5,900 ₪ לחודש (לא כולל חשבונות)\nלפרטים נוספים – מוזמנים לפנות אליי בפרטי",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 5900,
+   "rooms": null,
+   "size_sqm": null,
+   "floor": 0,
+   "city": "תל אביב",
+   "neighborhood": null,
+   "street": "ישעיהו",
+   "house_number": 5,
+   "entry_date": "1/12/2026",
+   "broker": null,
+   "features": []
+  }
+ },
+ {
+  "post_id": "4822698568016993",
+  "kind": "broker unknown",
+  "text": "פרוג תל אביב\n156 מטר פלוס 22 מטר מרפסת שמש\nקומה 2\n2 חניות ומחסן\n4 חדרים\nהשכרה 30,000 ש״ח",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 30000,
+   "rooms": 4,
+   "size_sqm": 156,
+   "floor": 2,
+   "city": "תל אביב",
+   "neighborhood": null,
+   "street": null,
+   "house_number": null,
+   "entry_date": null,
+   "broker": null,
+   "features": [
+    "parking",
+    "balcony"
+   ]
+  }
+ },
+ {
+  "post_id": "3702629856566454",
+  "kind": "broker unknown",
+  "text": "דירה להשכרה ברחוב סוקולוב\nהיי, מפנה דירת 2 חדרים גדולה של כ-60 מ״ר עם מרפסת סגורה, קומה 3 עם מעלית. שכ\"ד 6,800 ₪ לחודש, כניסה ב1.12\nיש ארון גדול בחדר שינה, שאר הריהוט ומכשירי החשמל למכירה אופציונלית במחיר סמלי",
+  "image_text": "/ ו\n> 4\n70777\n/",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 6800,
+   "rooms": 2,
+   "size_sqm": 60,
+   "floor": 3,
+   "city": null,
+   "neighborhood": null,
+   "street": "סוקולוב",
+   "house_number": null,
+   "entry_date": "1/12",
+   "broker": null,
+   "features": [
+    "balcony",
+    "elevator"
+   ]
+  }
+ },
+ {
+  "post_id": "2214018085828381",
+  "kind": "broker unknown",
+  "text": "להשכרה בית פרטי עם *בריכה ענקית* במושב בחוף השרון פונה לשטח כפרי פתוח\nמושב בצרה (צמוד לרעננה, כביש 4)\nשטח גדול - חצי דונם!\n6.5 חדרים - 5 חדרי שינה (אחד מהם הוא ממ\"ד) + מטבח וסלון + פינת משפחה\nיש ממ\"ד!\nחצר גדולה עם בריכה ענקית\nמטבח מאובזר ומפנק\nחניה מקורה\n3 חדרי רחצה\nאפשר בעלי חיים בחצר\nטווח ארוך\n21,000 גמיש\nלתיאום ביקור ונכסים נוספים במושבים\n[טלפון]\nפיינר נכסים בשרון",
+  "image_text": "כפר יונה\nכ ן\nקדימה צותן\n%)-=>-ך )בנכדרור - |\nבצרה\nרעננה\nהרצליה\nהוד השהון\nרמת השהון\n₪\nמוזיאון/ארץ ישרא? 3\n/",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 21000,
+   "rooms": 6.5,
+   "size_sqm": null,
+   "floor": null,
+   "city": "בצרה",
+   "neighborhood": null,
+   "street": null,
+   "house_number": null,
+   "entry_date": null,
+   "broker": true,
+   "features": [
+    "parking",
+    "safe_room",
+    "pets_allowed"
+   ]
+  }
+ },
+ {
+  "post_id": "4838143303139186",
+  "kind": "broker unknown",
+  "text": "מפנה את החדר שלי בדירת 2 שותפים בתל אביב.\n5 דק הליכה מפארק המסילה ומנחלת בנימין.\nהדירה ממוקמת על תחנת רכבת קלה אלנבי.\nיש שירותים ומקלחת פרטיים.\nקיימת אופציה להשכיר חנייה בבניין.\nהדירה ממוקמת בדרך מנחם בגין 5.\nמחפש החלפה מנובמבר עד סוף ינואר.\nיש בחוזה סעיף של אופציה להארכת שכירות לשנה נוספת.\nלפרטים נוספים אמיר - [טלפון]\nהשכ״ד הוא 3300 בלי חשבונות.\nמראה את הדירה מחר (1.11) בשעה 16-17",
+  "image_text": "",
+  "expected": {
+   "listing_type": "sublet",
+   "price": 3300,
+   "rooms": null,
+   "size_sqm": null,
+   "floor": null,
+   "city": "תל אביב",
+   "neighborhood": null,
+   "street": "דרך מנחם בגין",
+   "house_number": 5,
+   "entry_date": null,
+   "broker": null,
+   "features": []
+  },
+  "note": "a room handed over for three months"
+ },
+ {
+  "post_id": "29432834226349270",
+  "kind": "broker unknown",
+  "text": "מחפשת עבור חברה דירת 2 חדרים\nצפון תל אביב עד מרכז (לא פלורנטין)\nעד סכום של 7000 לא כולל\nהצעות עם תמונות יקבלו בברכה",
+  "image_text": "",
+  "expected": {
+   "listing_type": "not_a_listing"
+  },
+  "note": "looking for a flat for a friend"
+ },
+ {
+  "post_id": "3666998500129590",
+  "kind": "broker unknown",
+  "text": "‏דירה 3 חדרים גדולה ומוארת\nבפלורנטין ‏בקונגרס\n‏3 חדרים (80 מטר)\n‏2 שירותים במקלחת\n‏דירה עורפית ברחוב שקט\n‏7000 שקל שכר דירה\n￼ קומה 3 עם מעלית\n￼ כניסה מיידית",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 7000,
+   "rooms": 3,
+   "size_sqm": 80,
+   "floor": 3,
+   "city": "תל אביב",
+   "neighborhood": "פלורנטין",
+   "street": "קונגרס",
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": null,
+   "features": [
+    "elevator"
+   ]
+  }
+ },
+ {
+  "post_id": "29780129198286436",
+  "kind": "sublet",
+  "text": "ברחוב דה פיג׳וטו(בין רוטשילד לשוק לוינסקי וההתחלה של פארק המסילה) סאבלט והחלפת חוזה\nדירת חדר משופצת מוארת נעימה עם הרבה שמש\nדירה עורפית ושקטה\nבדירה יש מזרון ובסיס מיטה,מקרר,מכונת כביסה, מייבש,תנור, שידה ,שולחן ספה וארון\nכניסה 24.11\nאין מחירים כאלה.  4900\nכולל ארנונה ועד ומים",
+  "image_text": "קפה נואר\" מונטים ו 2 וב\n9 % - יפו\n2\n-] - : ' 0ו4 וס |\n\"יי , 3 סחווח35/. .\n- + ' המובילים בדירוג 6 |₪] /\n3 -\nסר 3\nג 9 5\n: 3\nוימצקי אלנבי הוטשילד ם . ,\nנצפה לאחרונה: >\nשר / 6 -\n6 ל א\n₪ 0 ושיל 5 .\n- 2\nחניון מגדל מאייר ' מו\nסנטרל פארק 9 . ,\nבודקים לפני שיוצאים. זו : !|\nהחוכמה 6 \\\n. % 5\n+ ₪\n9 , -\nב 0\nקוקי, לא נמאס לך ₪ | -- סּ ..\nאש\n% 1 -\nך מנחם בגין ₪ . 2 פנדה פיזיותרפיה\n5 5 5 זק 08ב\nפָ 5 תַ נצפה לאחרונה 57 .\n7 , % 5\n8\" 2-4\n3\n(\". שוק לוינסקי ₪\n4 - ו | 1 1.\n5\n> טלו\n0 מטלון\n/ 1 4\nחשמל ניסני בע\"מ פּ /\n6\nכל סוגי המאוררי תקרה",
+  "expected": {
+   "listing_type": "sublet",
+   "price": 4900,
+   "rooms": 1,
+   "size_sqm": null,
+   "floor": null,
+   "city": null,
+   "neighborhood": null,
+   "street": "דה פיג'וטו",
+   "house_number": null,
+   "entry_date": "24/11",
+   "broker": null,
+   "features": []
+  }
+ },
+ {
+  "post_id": "4846137455673104",
+  "kind": "broker unknown",
+  "text": "משופצת מהרצפה עד התקרה בתל אביב-יפו\nנחל הבשור 3, תל אביב-יפו\n6,000 ₪\nדירת 3 חדרים\nקומה 4\nאחרי שיפוץ כללי: פרקט חדש, תאורה, מזגנים ועוד\nיוסף טגניה | [טלפון]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 6000,
+   "rooms": 3,
+   "size_sqm": null,
+   "floor": 4,
+   "city": "תל אביב",
+   "neighborhood": null,
+   "street": "נחל הבשור",
+   "house_number": 3,
+   "entry_date": null,
+   "broker": null,
+   "features": [
+    "air_conditioning"
+   ]
+  }
+ },
+ {
+  "post_id": "29645081678457856",
+  "kind": "broker unknown",
+  "text": "להשכרה בחולון | דירת גג פינתית עם נוף פתוח\nרחוב ברנר, פינת שמואל הנגיד\nדירת 4 חדרים בשני מפלסים, במצב טוב מאוד, עם מרפסת שמש וגג פינתי המשקיף עד תל אביב ורמת גן\nחדר רביעי ענק במפלס העליון\nממ״ד גדול\nמרפסת שמש במפלס התחתון\nנוף פתוח מכל הכיוונים\nמעלית\nחניה פרטית גדולה ונפרדת, ללא חניות צמודות\nשכר דירה: 6,900 ₪ לחודש\nלפרטים נוספים ולתיאום ביקור, שלחו הודעה בפרטי.\nלפרטים נוספים בוואטסאפ:\n[קישור]",
+  "image_text": "4",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 6900,
+   "rooms": 4,
+   "size_sqm": null,
+   "floor": null,
+   "city": "חולון",
+   "neighborhood": null,
+   "street": "ברנר",
+   "house_number": null,
+   "entry_date": null,
+   "broker": null,
+   "features": [
+    "parking",
+    "balcony",
+    "safe_room",
+    "elevator"
+   ]
+  }
+ },
+ {
+  "post_id": "4817260908560759",
+  "kind": "ordinary",
+  "text": "למכירה בבלעדיות, במיקום פנטסטי בגבעת אורנים – דירת 5 חדרים יפהפייה, מוארת ומרווחת, כ־110 מ\"ר, בבניין בוטיק מבוקש.\nדירה סופר מתוקה שכיף לגור בה!\nיחידת הורים מפנקת\nממ\"ד גדול\nמחסן פרטי ו־2 חניות\nאפשרות מיידית להוספת מרפסת\nמפלס אחד שמנוצל היטב\nכל מה שמשפחה צעירה צריכה – ממש קרוב לבית! בתי ספר וגני ילדים, קופת חולים, סופר, ירקן, חדר כושר, תחבורה ציבורית בשפע ומרכז חורב – הכול במרחק נגיעה.\nשילוב נהדר של מרחב, אור, נוחות ומיקום מנצח\nבואו להתאהב בבית הבא שלכם!\nשלכם על הכרמל\nענת גזית נתן\n[טלפון]",
+  "image_text": "--\nאגוי/פה\nאהוי/:ם\nפ א 8 א 6\nענת גזית נתן",
+  "expected": {
+   "listing_type": "not_a_listing"
+  },
+  "note": "apartment for sale"
+ },
+ {
+  "post_id": "3595113140651460",
+  "kind": "skipped",
+  "text": "דירה במיטאון מתפנה , כניסה מיידית, קומה גבוהה בבניין חדר כושר , בריכה , סאונה שומר 24/7 , דירה במחיר מציאה לפרטים בפרטי\nלפרטים-[טלפון]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": null,
+   "rooms": null,
+   "size_sqm": null,
+   "floor": null,
+   "city": null,
+   "neighborhood": null,
+   "street": null,
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": null,
+   "features": []
+  },
+  "note": "no price or rooms"
+ },
+ {
+  "post_id": "29420320847600608",
+  "kind": "ordinary",
+  "text": "להשכרה דופלקס מיוחד ברחוב ירמיהו, בלב הצפון הישן\n4 חדרים | 130 מ״ר בנוי + גג פרטי 60 מ״ר\nקומה 3 עם מעלית\nמטבח וסלון בקומת הכניסה\nחדר שינה עם מקלחת ושירותים בקומת הגג\nחדר כביסה וכל מוצרי החשמל\n16,500 ₪ לחודש\nכניסה 4.11\nגג פרטי מעל העיר — לאירוח, קפה של בוקר או ערב עם חברים.\nלפרטים ותיאום סיור: עילאי מזרחי תיווך נדל״ן | רשיון תיווך 3354066\n[טלפון]\nלפרטים נוספים בוואטסאפ:\n[קישור]",
+  "image_text": "| . 0 נששרב א שמשאטהטטפשטחר\nד\nו --- יּ\n8 3 = ו\" ==\n. ₪ ןי .-- 4 = אן'| > 5 - 4%\n% . -",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 16500,
+   "rooms": 4,
+   "size_sqm": 130,
+   "floor": 3,
+   "city": "תל אביב",
+   "neighborhood": "הצפון הישן",
+   "street": "ירמיהו",
+   "house_number": null,
+   "entry_date": "4/11",
+   "broker": true,
+   "features": [
+    "elevator"
+   ]
+  }
+ },
+ {
+  "post_id": "4817645381855645",
+  "kind": "broker unknown",
+  "text": "דירת 4 חדרים חדשה להשכרה ביד אליהו\nהמחיר נמוך כי הבניין נמצא בשנה האחרונה של עבודות תמ״א 38.\nרחוב פרזון 3\n4 חדרים, 92 מ״ר מרווחים + 2 מרפסות\n2 חדרי רחצה\nממ״ד\nקומה 4\nכניסה: 1.12\nשכ״ד: 5,500 ₪ בלבד",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 5500,
+   "rooms": 4,
+   "size_sqm": 92,
+   "floor": 4,
+   "city": "תל אביב",
+   "neighborhood": "יד אליהו",
+   "street": "פרזון",
+   "house_number": 3,
+   "entry_date": "1/12",
+   "broker": null,
+   "features": [
+    "balcony",
+    "safe_room"
+   ]
+  }
+ },
+ {
+  "post_id": "2232165150680341",
+  "kind": "broker unknown",
+  "text": "להשכרה בית פרטי עם *ממ\"ד* על שטח של חצי דונם במושב בלב השרון\nמושב *חירות* (צמוד לתל מונד, כביש 4)\nממ\"ד\nבית פרטי 2 קומות - 130 מ''ר בנוי\n4.5 חדרים (יש אפשרות לסגירת חדר *נוסף*) -  מאסטר הורים עם חדר ארונות וחדר רחצה + 2 חדרי שינה + ממ\"ד + סלון ומטבח\nחצר גדולה\nמרפסת ענקית בקומה השניה - 150 מ''ר מרפסת! עם נוף פתוח\nחניה פרטית\n3 שירותים, 2 מקלחות\nבעלי חיים באישור בעל הנכס\nטווח ארוך\n11,000\nלתיאום ביקור ונכסים נוספים במושבים\n[טלפון]\nפיינר נכסים בשרון",
+  "image_text": "קדימה צורן\n8\n₪ קניון רננים\nרעננה\n/ שדה ורבורג\nתל\n/\nכפר סבא\nהרצליה",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 11000,
+   "rooms": 4.5,
+   "size_sqm": 130,
+   "floor": null,
+   "city": "חירות",
+   "neighborhood": null,
+   "street": null,
+   "house_number": null,
+   "entry_date": null,
+   "broker": true,
+   "features": [
+    "parking",
+    "balcony",
+    "safe_room",
+    "pets_allowed"
+   ]
+  }
+ },
+ {
+  "post_id": "4849251725361677",
+  "kind": "broker unknown",
+  "text": "להשכרה | דירת 3 חדרים חדשה ויוקרתית בכיכר המדינה, תל אביב\nברחוב זכרון יעקב, רחוב קטן, שקט ונעים בלב אזור כיכר המדינה המבוקש.\nדירת 3 חדרים חדשה לחלוטין לאחר פרויקט פינוי־בינוי, עם מערכת בית חכם, תכנון מודרני וסטנדרט מגורים גבוה.\nפרטי הנכס:\n* 3 חדרים\n* 85 מ״ר בנוי + 9 מ״ר מרפסת שמש\n* קומה 2\n* חניה פרטית\n* דירה חדשה וחכמה\n* מיקום מצוין בקרבת תחנת הרכבת וצירי הגישה לאיילון\n* שכירות לטווח ארוך\n* כניסה: 01/01\nשכ״ד: 12,500 ₪ לחודש\nועד בית: 500 ₪ לחודש\nלפרטים נוספים ותיאום ביקור:\nויקטוריה אנגל | Brown Group Real Estate\n[טלפון]\n[קישור]",
+  "image_text": "%\nה",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 12500,
+   "rooms": 3,
+   "size_sqm": 85,
+   "floor": 2,
+   "city": "תל אביב",
+   "neighborhood": "כיכר המדינה",
+   "street": "זכרון יעקב",
+   "house_number": null,
+   "entry_date": "1/1",
+   "broker": true,
+   "features": [
+    "parking",
+    "balcony"
+   ]
+  }
+ },
+ {
+  "post_id": "1867234888030280",
+  "kind": "skipped",
+  "text": "להשכרה מפרטי, ללא תיווך\nמשכירים את הדירה שלנו ברחוב דיזנגוף 216, בלב דיזנגוף בתל אביב.\nדירת גן ייחודית וברמה גבוהה, 3.5 חדרים, כ- 106 מ״ר, בקומת קרקע, עם תקרות גבוהות וחצר פרטית גדולה של כ-57 מ״ר המחופה כולה בדק.\nהדירה מרווחת ונעימה, עם מטבח משודרג, ממ״ד וחדר מאסטר הכולל שירותים, מקלחת פרטית וחדר ארונות.\nהדירה מושכרת מרוהטת ומאובזרת קומפלט, כולל סלון מלא, שולחן אוכל, מיטה, ארונות בחדרים, ריהוט גן, מקרר, תנור, כיריים, מיקרוגל, מדיח כלים, מכונת כביסה ומייבש.\nמתאימה במיוחד למי שמחפש דירה מרווחת ומרוהטת ברמה גבוהה, עם חצר פרטית גדולה, במיקום מרכזי ומבוקש.\nבקרבת מתחם בזל, בתי קפה, מסעדות, חנויות, גן העצמאות וחופי הילטון ונורדאו.\nשכ״ד: 16,500 ₪\nכניסה: מיידית\nארנונה דו חודשית: 940 ₪\nועד בית: 440 ₪\nלפרטים נוספים:\nלינוי -[טלפון] - ללא תיווך",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 16500,
+   "rooms": 3.5,
+   "size_sqm": 106,
+   "floor": 0,
+   "city": "תל אביב",
+   "neighborhood": null,
+   "street": "דיזנגוף",
+   "house_number": 216,
+   "entry_date": "immediate",
+   "broker": false,
+   "features": [
+    "safe_room",
+    "furnished"
+   ]
+  }
+ },
+ {
+  "post_id": "2217642398799283",
+  "kind": "ordinary",
+  "text": "ברחוב הירשנברג הקסום והשקט, ממש על דיזנגוף, במיקום הכי מרכזי שיש!\nהשילוב המושלם בין רחוב שקט ונעים לבין כל מה שיש לעיר להציע – דקה מכל העניינים ורק 7 דקות הליכה מהים\nקצת על הדירה:\nחדר גדול, מואר ונעים עם יציאה למרפסת משותפת ומרווחת\nשני שותפים מקסימים שכיף לגור איתם\nמיקום חלומי, קרוב להכול, עם תחבורה ציבורית נוחה לכל מקום\nרחוב שקט, ללא תמ״א באזור\nבעלת דירה מקסימה ונעימה\nשכר דירה: 3,150 ₪ בחודש + חשבונות סטנדרטיים\nללא תיווך!\nאני עוזבת מסיבות משמחות ומחפשת את המחליף/ה המיועד/ת\nלפרטים נוספים מוזמנים לכתוב לי במסנג׳ר או בווצאפ\n[טלפון]\nמוזמנים לשתף ולהעביר הלאה!",
+  "image_text": "ב ג 0% 1\nאיצה *\n\n\nוו\nוו\n\\\\ \\",
+  "expected": {
+   "listing_type": "room",
+   "price": 3150,
+   "rooms": null,
+   "size_sqm": null,
+   "floor": null,
+   "city": null,
+   "neighborhood": null,
+   "street": "הירשנברג",
+   "house_number": null,
+   "entry_date": null,
+   "broker": false,
+   "features": [
+    "balcony"
+   ]
+  }
+ },
+ {
+  "post_id": "4842370979383085",
+  "kind": "broker unknown",
+  "text": "להשכרה | מרגוזה, יפו\nדירת 3 חדרים מוארת ומעוצבת, בלב יפו העתיקה, צעד משוק הפשפשים, מבתי הקפה והים.\nעל הדירה\nקומה 2 | 75 מ״ר + מרפסת 10 מ״ר עם נוף לרחוב ולקו הרקיע של תל אביב\nסלון פתוח עם חלונות ענק מהרצפה עד התקרה ויציאה למרפסת\n2 חדרי שינה עם ארונות\nחדר רחצה עם אמבטיה ואריחים מצוירים, ושירותי אורחים\nממ״ק | חניה פרטית\nעלויות\nשכר דירה: 12,000 ₪ לחודש\nועד בית: 430 ₪\nארנונה: 900 ₪ לחודשיים\nכניסה מיידית או גמישה\nלפרטים ותאום\nקובי - [טלפון]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 12000,
+   "rooms": 3,
+   "size_sqm": 75,
+   "floor": 2,
+   "city": "תל אביב",
+   "neighborhood": "יפו העתיקה",
+   "street": "מרגוזה",
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": null,
+   "features": [
+    "parking",
+    "balcony",
+    "safe_room"
+   ]
+  }
+ },
+ {
+  "post_id": "4821041271516056",
+  "kind": "ordinary",
+  "text": "3.5 חדרים ענקית, שמורה ומוארת | 3 חדרי שינה + מרפסת גדולה שיכולה לשמש כסלון | מרוהטת חלקית  | בקרבת לואי מרשל דה האז ופנקס | חלוקת הדירה אידיאלית ל־3 שותפים או למשפחה | 8,000 ₪\nדירת 3.5 חדרים גדולה, שקטה ושמורה במיקום מעולה , במרחק הליכה מפארק הירקון , כיכר המדינה ובאזל .\nחלוקת הדירה מתאימה במיוחד ל־3 שותפים ל-2 שותפים או למשפחה\nפרטי הדירה:\n• כ־105 מ\"ר\n• 3 חדרי שינה מרווחים\n• מרפסת סגורה גדולה שיוצאת מכל החדרים ויכולה לשמש כסלון\n• עוד מבואת כניסה בכניסה לדירה\n• מטבח מרווח ושמור\n• חיבור למכונת כביסה ולגז\n• מקלחת ושירותים בחדרים נפרדים\n• קומה שניה ללא מעלית\n• כניסה מיידית\nדורשים 3 חודשים ערבות\nכל הריהוט שיש בתמונות יכול להישאר\nשכר דירה: 8,000 ₪\nלפרטים מתיווך ותיאום ביקור:\nנא לא להתקשר. יש לשלוח הודעה בלבד בוואטסאפ, במסנג'ר או בפרטי, ולציין את שם הדירה.\nאילון – [טלפון]⁩",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 8000,
+   "rooms": 3.5,
+   "size_sqm": 105,
+   "floor": 2,
+   "city": "תל אביב",
+   "neighborhood": null,
+   "street": null,
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": true,
+   "features": [
+    "balcony",
+    "furnished"
+   ]
+  },
+  "note": "streets named are nearby"
+ },
+ {
+  "post_id": "3725361217626651",
+  "kind": "ordinary",
+  "text": "מחפשים שותף/ה שלישי/ת לדירה ליד כיכר דיזנגוף!\nפרישמן פינת שפינוזה\n3500 ₪ לחודש לחדר\nכניסה מיידית\nעל הדירה:\n3 חדרים גדולים ונפרדים, 87 מ\"ר\nשיפוץ חדש לגמרי\nמזגנים חדשים\nמקרר, תנור ומכונת כביסה\nארון בכל חדר\nקומה 3 בלי מעלית\nללא בעלי חיים\nמחפשים: שותף/ה נעים/ה ונקי/ה\nדמי התיווך על החלק שלך בתשלום שלך\nפרטים נוספים בפרטי",
+  "image_text": "",
+  "expected": {
+   "listing_type": "room",
+   "price": 3500,
+   "rooms": null,
+   "size_sqm": 87,
+   "floor": 3,
+   "city": null,
+   "neighborhood": null,
+   "street": "פרישמן",
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": true,
+   "features": [
+    "air_conditioning"
+   ]
+  }
+ },
+ {
+  "post_id": "29748080441491312",
+  "kind": "ordinary",
+  "text": "ללא תיווך ,\nדירה להשכרה בדיזנגוף 270 עם סמטת מנדלשטם\n3 חדרים 75 מ\"ר שירותים כפולים, קומה 3 ואחרונה עם מעלית ,\nדירה מרווחת ומוארת בחלק השקט של דיזינגוף ,\nממוזגת בכל חדר מזגן.\nתכולת הדירה כיום :\nארונות בחדרים\nשידה בחדר שינה\nפינת אוכל\nמכונת כביסה\nמדיח כלים\nכיריים\nללא בע\"ח\nארנונה 825 ש\"ח לחודשיים\nועד בית 275 לחודש\nשכ\"ד 9500 ש\"ח\nכניסה ב 01.12.26\nלפרטים ולסרט וידיאו ניתן להתקשר\n[טלפון]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 9500,
+   "rooms": 3,
+   "size_sqm": 75,
+   "floor": 3,
+   "city": null,
+   "neighborhood": null,
+   "street": "דיזנגוף",
+   "house_number": 270,
+   "entry_date": "1/12/26",
+   "broker": false,
+   "features": [
+    "elevator",
+    "air_conditioning"
+   ]
+  }
+ },
+ {
+  "post_id": "4872522253034624",
+  "kind": "ordinary",
+  "text": "דירה מרווחת ומשופצת, בקומה 4, חזיתית לרחוב בורלא, עם 3 כיווני אוויר.\nפרטי הדירה:\n*\n4 חדרים\n*\nבורלא 12, תל אביב\n*\nקומה 4\n*\nדירה משופצת\n*\nחזית לרחוב בורלא\n*\n3 כיווני אוויר\n*\nמזגנים\n*\nחניה\n*\nמים חמים מרכזיים\n*\nכניסה החל מ־30.11.2026\nמחיר: 10,500 ₪ לחודש\nהשכרה מפרטי – ללא תיווך!\nלפרטים נוספים ותיאום ביקור:\nרותי – [טלפון]\nמוזמנים ליצור קשר ולתאם ביקור בדירה!",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 10500,
+   "rooms": 4,
+   "size_sqm": null,
+   "floor": 4,
+   "city": "תל אביב",
+   "neighborhood": null,
+   "street": "בורלא",
+   "house_number": 12,
+   "entry_date": "30/11/2026",
+   "broker": false,
+   "features": [
+    "parking",
+    "air_conditioning"
+   ]
+  }
+ },
+ {
+  "post_id": "4850528618567321",
+  "kind": "broker unknown",
+  "text": "להשכרה בלב יפו – דירת 3 חדרים עם חניה פרטית ומרפסת המשקיפה לשוק הפשפשים!\nדירה מרווחת במיקום מעולה בלב יפו, במרחק הליכה משוק הפשפשים, עם סלון גדול, מרפסת וחניה פרטית.\nפרטי הדירה:\n3 חדרים | 2 חדרי שינה\nסלון גדול ומרווח\nמרפסת עם נוף לשוק הפשפשים\nמטבח הכולל כיריים ותנור\n2 חדרי שירותים\nחדר מקלחת\nחניה פרטית\nממ״ד קומתי\nידידותית לחיות\nחיבור למכונת כביסה ומייבש\nדירה נעימה ומרווחת במיקום מרכזי ומבוקש, מתאימה לזוג, לשותפים או למי שמחפש לגור בלב יפו וליהנות מכל מה שיש לאזור להציע.\nשכירות: 12000₪\nארנונה: 900₪ לחודשיים\nועד בית 450₪ לחודש\nפרטים בוואטסאפ -\n[קישור]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 12000,
+   "rooms": 3,
+   "size_sqm": null,
+   "floor": null,
+   "city": "תל אביב",
+   "neighborhood": null,
+   "street": null,
+   "house_number": null,
+   "entry_date": null,
+   "broker": null,
+   "features": [
+    "parking",
+    "balcony",
+    "safe_room",
+    "pets_allowed"
+   ]
+  }
+ },
+ {
+  "post_id": "2220472991849557",
+  "kind": "ordinary",
+  "text": "להשכרה מתיווך\nדירת חדר להשכרה בלב ביאליק\nמחפשים את הפינה השקטה שלכם אבל רוצים ליהנות מכל מה שקורה מסביב?\nמיקום מרכזי בלב ביאליק התוסס\n, ממש במרחק צעדים מסופרים\n, מסעדות מעולות\n, ברים שווים\nותחבורה ציבורית נוחה\n.\nדרית קרקע כ30 מ״ר עורפית ושקטה במיוחד\nהמטבח נפרד מהחדר, ארון בגדים גדול, ממוזגת,\nפנויים לכניסה מיידית!\nמחיר מעולה: 3,300 ₪\nהבית שלך מתחיל כאן\nאליאב תורג׳מן | תורג׳י נכסים\n[טלפון]",
+  "image_text": "תווג'י נכסים\nהבית שלך מתחיל כאן | \\/\n> [טלפון]\nתווג'י נכסים\n? הבית שלך מתחיל כאן | \\/\n= [טלפון]\nתווג'י נכסים\n? הבית שלך מתחיל כאן |\n= [טלפון]\nא\n1 הבית שלך ית היל כא |\n+ [טלפון].",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 3300,
+   "rooms": 1,
+   "size_sqm": 30,
+   "floor": 0,
+   "city": null,
+   "neighborhood": "ביאליק",
+   "street": null,
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": true,
+   "features": [
+    "air_conditioning"
+   ]
+  }
+ },
+ {
+  "post_id": "2205792689984254",
+  "kind": "ordinary",
+  "text": "יפו, תעצרו הכול! הפנטהאוז שחיפשתם הגיע – 100 מ״ר של יוקרה + מרפסת ענקית של 35 מ״ר וחניה פרטית!\nיש דירות יפות, ויש דירות שנכנסים אליהן ופשוט מתאהבים.\nדמיינו סלון ענק ומרשים, עיצוב אדריכלי מוקפד, פרקט עץ, אור טבעי שנכנס מכל כיוון ומרפסת מפנקת של 35 מ״ר שהופכת כל ערב בבית לחוויה בפני עצמה.\nועכשיו תוסיפו לזה חניה פרטית תת־קרקעית, בניין בוטיק חדש ומיקום מנצח בלב צהלון, יפו – וקיבלתם נכס שלא פוגשים בכל יום!\nמה מחכה לכם בפנים?\n3 חדרים מרווחים, כולל חדר מאסטר מפנק\n100 מ״ר בנוי + 35 מ״ר מרפסת ענקית\nסלון רחב ידיים – מושלם לאירוח ולחיים הטובים\nמרפסת גדולה לארוחות ערב, קפה של בוקר ופינות ישיבה מפנקות\nחניה פרטית תת־קרקעית\nממ״ד בתוך הדירה\nפרקט עץ, חיפויים דקורטיביים וגימור אדריכלי מוקפד\nשפע של אור טבעי ונוף פתוח ומרשים\nבניין בוטיק חדש מקבלן\nהלוקיישן? יפו במיטבה!\nבמרחק קצר מחופי הים, משוק הפשפשים, מבתי קפה, ממסעדות, מברים, מפארקים ומהרכבת הקלה. כל מה שצריך כדי ליהנות מהאווירה המיוחדת של יפו, בלי לוותר על נוחות ואיכות חיים.\nכל הפרטים שחשוב לדעת:\n• מחיר שכירות: 10,000 ₪ לחודש\n• ארנונה: 550 ₪\n• ועד בית: 550 ₪\n• קומה: 4\n• ריהוט: ניתן לתאם בהתאם לצורך\n100 מ״ר של מרחב, 35 מ״ר של מרפסת וחניה פרטית – כל זה בפנטהאוז אחד ביפו!\nמחפשים בית עם אופי, מרחב וסטייל אמיתי? זה הזמן להגיע ולהתרשם מקרוב.\nלתיאום ולפרטים נוספים, כולל תמונות וסרטון בוואטסאפ:\nרמי שוא | [טלפון]\nהבניין – חברה לשיווק נדל״ן",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 10000,
+   "rooms": 3,
+   "size_sqm": 100,
+   "floor": 4,
+   "city": "תל אביב",
+   "neighborhood": "צהלון",
+   "street": null,
+   "house_number": null,
+   "entry_date": null,
+   "broker": true,
+   "features": [
+    "parking",
+    "balcony",
+    "safe_room"
+   ]
+  }
+ },
+ {
+  "post_id": "1896751778411924",
+  "kind": "ordinary",
+  "text": "להשכרה דירת סטודיו מרוהטת ומוארת על שוק הכרמל\nהדירה ממוקמת בסמוך לשוק הכרמל, במרחק כמה דקות הליכה משדרות רוטשילד ומהים\nמושכרת עם כל הריהוט שבתמונות, כולל מיטה, מקרר, מיקרוגל, שולחן וכיסאות וריהוט למרפסת.\nניתן להוציא תו חניה אזורי.\nהכרמל 20, תל אביב\nמחיר:\n5,400 ש\"ח לחודש לא כולל חשבונות\nללא תיווך!\nלפרטים נוספים ולתיאום ביקור: דור - [טלפון]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 5400,
+   "rooms": 1,
+   "size_sqm": null,
+   "floor": null,
+   "city": "תל אביב",
+   "neighborhood": null,
+   "street": "הכרמל",
+   "house_number": 20,
+   "entry_date": null,
+   "broker": false,
+   "features": [
+    "balcony",
+    "furnished"
+   ]
+  },
+  "note": "a parking permit is not parking"
+ },
+ {
+  "post_id": "4837716669848516",
+  "kind": "skipped",
+  "text": "דירה מרווחת שקטה מוארת ונעימה במרכז העיר המבוקש רחוב סוקולוב. קרובה למסחר תחבורה ציבורית ובתי ספר. פנויה לכניסה מיידית",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": null,
+   "rooms": null,
+   "size_sqm": null,
+   "floor": null,
+   "city": null,
+   "neighborhood": null,
+   "street": "סוקולוב",
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": null,
+   "features": []
+  },
+  "note": "no price or rooms"
+ },
+ {
+  "post_id": "4839426486344201",
+  "kind": "room",
+  "text": "מחפשת שותפים לדירה מהממת ברחוב טבריה, בתל אביב!\nשני חדרים פנויים בדירה נעימה ומרווחת ברחוב, בשכונה שקטה ומרכזית ממש ליד בוגרשוב וכיכר דיזינגוף, 10 דקות הליכה מהים.\nשני חדרים פנויים:\n•⁠  ⁠חדר גדול – 4,000 ₪\n•⁠  ⁠חדר בינוני – 3,500 ₪\nקצת על הדירה:\n•⁠  ⁠קומה 3 בבניין עם מעלית\n•⁠  ⁠סלון נעים ומרווח שפונה למערב\n•⁠  ⁠מזגן בכל חדר\n•⁠  ⁠מטבח מאובזר עם מקרר ומיקרוגל\n•⁠  ⁠מכונת כביסה ודוד שמש\n•⁠  ⁠קודן ואינטרקום בכניסה לבניין\n•⁠  ⁠מקלט בנייני\n•⁠  ⁠חשבונות סטנדרטיים\nבדירה גר גם חתול חמוד וחברותי שישמח להכיר את השותפים החדשים.\nהדירה ללא עישון.\nמחפשים שותפים נעימים, מתחשבים ונקיים, שיהיה כיף לחלוק איתם את הבית.\nחשוב לדעת: בנוסף לשכר הדירה, יש תשלום חד־פעמי עבור דמי תיווך לאיתור הדירה, בגובה חודש שכירות + מע״מ.\nלמעוניינים, ניתן לשלוח לי הודעה בפרטי",
+  "image_text": "",
+  "expected": {
+   "listing_type": "room",
+   "price": 4000,
+   "rooms": null,
+   "size_sqm": null,
+   "floor": 3,
+   "city": "תל אביב",
+   "neighborhood": null,
+   "street": "טבריה",
+   "house_number": null,
+   "entry_date": null,
+   "broker": true,
+   "features": [
+    "elevator",
+    "air_conditioning"
+   ]
+  },
+  "note": "two rooms: the first price counts"
+ },
+ {
+  "post_id": "3706261592869947",
+  "kind": "room",
+  "text": "להשכרה - דירת 3.5 חדרים גדולה במחיר של פעם! באיזור שרונה\nשמורה | מרווחת\nEnglish below\n* דירה במיקום מרכזי- ממש על אבן גבירול/ אליעזר קפלן\n* כ-65 מ\"ר\n* קומת קרקע עם סורגים\n* מתאימה לזוג/ משפחה/ שותפים\n* אפשרות לקבל תו חנייה\n* כניסה מיידית\n* מקלט בבניין\n* גדולה ושמורה\n* אפשר בע\"ח\n* ארונות לשימוש הדיירים\n* מיזוג מרכזי\n* חיבור מכונת כביסה/ מדיח\n* תיווך בהנחה!!\nמחיר: 6,900 ₪\nארנונה: כ-300 ₪ לחודש\nועד בית: 120 ₪ לחודש\nחשמל ומים לפי צריכה\nלפרטים:\nיובל | נויקו- ניהול נכסים\n‏[טלפון]\nוואטסאפ ישיר:\n[קישור]\nנכסים נוספים להשכרה בדף הפייסבוק שלנו:\n[קישור]\nFor Rent - Large 3.5-Room Apartment at an Unbeatable Price in the Sarona Area!\nWell-Maintained | Spacious\n* Location: Central location – right on Ibn Gabirol / Eliezer Kaplan\n* Size: Approx. 65 sqm\n* Floor: Ground floor with window bars\n* Suitability: Suitable for a couple, family, or roommates\n* Parking Permit: Eligible for a resident parking permit\n* Move-in Date: Immediate entry\n* Shelter: Maintained shelter in the building\n* Condition: Spacious and well-maintained\n* Pets: Allowed\n* Furnishings: Built-in wardrobes available for tenants' use\n* Air Conditioning: Central air conditioning\n* Utilities: Washing machine & dishwasher hookups\n* Brokerage: Discounted fee!\nPrice: ₪6,900\nMunicipal Tax (Arnona): Approx. ₪300 / month\nBuilding Maintenance (Va'ad Bayit): ₪120 / month\nElectricity & Water: Based on consumption\nFor details:\nYuval | Noyco Property Management\n[טלפון]\nDirect WhatsApp:\n[קישור]\nMore properties in our business page:\n[קישור]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 6900,
+   "rooms": 3.5,
+   "size_sqm": 65,
+   "floor": 0,
+   "city": "תל אביב",
+   "neighborhood": "שרונה",
+   "street": "אבן גבירול",
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": true,
+   "features": [
+    "air_conditioning",
+    "pets_allowed"
+   ]
+  },
+  "note": "the whole flat"
+ },
+ {
+  "post_id": "4841198612833655",
+  "kind": "ordinary",
+  "text": "להשכרה\nנחמיה דקה מהים\nבניין חדש\n4 חדי\nכ-110מ״ר\nמרפסת כ-14מ״ר\nקומה 2\nחנייה תת קרקעית\nכניסה 1/12/2026\n17.500 ש״ח\nועד כ1180₪\nארנונה כ1100₪ לחודשיים\nדמי תיווך חודש פלוס מע״מ\nניקולא [טלפון]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 17500,
+   "rooms": 4,
+   "size_sqm": 110,
+   "floor": 2,
+   "city": null,
+   "neighborhood": null,
+   "street": "נחמיה",
+   "house_number": null,
+   "entry_date": "1/12/2026",
+   "broker": true,
+   "features": [
+    "parking",
+    "balcony"
+   ]
+  }
+ },
+ {
+  "post_id": "4817593671860816",
+  "kind": "ordinary",
+  "text": "להשכרה דירת 4 חדרים בבניין עם מעלית ומקלט ,\nמשופצת ומסודרת , גדולה ומרווחת ,\nעם ריהוט חלקי\nבאזור מרכזי קרוב לתחבורה ציבורית ( רכבת ישראל וקלה ) מרכז מסחרי קרוב - מאוד נח לעשות קניות באזור , קרובה לקניון בת ים , גם לקאנטרי של בת ים בהזדמנות , פנויה מיידית .\nמתיווך",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": null,
+   "rooms": 4,
+   "size_sqm": null,
+   "floor": null,
+   "city": "בת ים",
+   "neighborhood": null,
+   "street": null,
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": true,
+   "features": [
+    "elevator",
+    "furnished"
+   ]
+  }
+ },
+ {
+  "post_id": "3725255960962462",
+  "kind": "ordinary",
+  "text": "להשכרה ברחוב ישראל ב\"ק בשכונת מונטיפיורי ליד שדרות יהודית וקניון עזריאלי\nדירת 4 חדרים כ-80 מטר +  משופצת ומסוגננת...\nקלאסית ל3 שותפים\nשקטה ומוארת + ממוזגת ....\nמטבח פתוח לסלון + חדרי שינה מרווחים  ושווים בגודלם...\nאחד מחדרי השינה מאסטר עם מקלחת ושירותים\nבנוסף יש עוד חדר רחצה עם שירותים ומקלחת..\nקומה 2 (ללא) בבניין שמור\nריהוט חלקי\nמותר בעלי חיים\nכניסה 05/12/26\nמחיר 7500 ₪\nלתיאום\n[טלפון]\nאו דרך וואצאפ\n[קישור]\nתיווך אבי&דן נכסים\nלדירות נוספות הצטרפו אלינו לקבוצה:\n[קישור]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 7500,
+   "rooms": 4,
+   "size_sqm": 80,
+   "floor": 2,
+   "city": "תל אביב",
+   "neighborhood": "מונטיפיורי",
+   "street": "ישראל ב\"ק",
+   "house_number": null,
+   "entry_date": "5/12/26",
+   "broker": true,
+   "features": [
+    "air_conditioning",
+    "furnished",
+    "pets_allowed"
+   ]
+  }
+ },
+ {
+  "post_id": "3713566432139463",
+  "kind": "sublet",
+  "text": "E NG L I S H    B E L O W\nסאבלט מפנק בכרם התימנים – 21.11 עד 1.12\nמזמינים אתכם להתארח בדופלקס מקסים ומפנק בלב שכונת כרם התימנים, באחד המיקומים המבוקשים והאהובים בתל אביב!\nמה מחכה לכם בדירה?\n* חדר מאסטר מרווח עם שירותים ומקלחת פרטיים.\n* חדר ממ\"ד עם מיטת יחיד נפתחת.\n* חדר רחצה ושירותים נוסף.\n* מטבח וסלון מאובזרים ונוחים.\n* גג גדול ומפנק.\nמיקום מנצח!\n* 5 דקות הליכה מחוף הים.\n* 5 דקות הליכה משוק הכרמל.\n* בלב האווירה הקסומה של כרם התימנים, עם מסעדות, בתי קפה וכל מה שתל אביב מציעה.\nתאריכים: 21 בנובמבר – 1 בדצמבר\nמחיר לכל התקופה: 6,000 ₪ כולל כל החשבונות.\nלפרטים נוספים ותמונות מוזמנים לשלוח הודעה בפרטי!\nמור - [טלפון]\nFurnished Duplex for Sublet in Kerem HaTeimanim – November 21 to December 1\nEnjoy a beautiful and comfortable duplex in the heart of Kerem HaTeimanim, one of Tel Aviv’s most sought-after neighborhoods!\nThe Apartment Features:\n* Spacious master bedroom with a private bathroom and shower.\n* Additional safe room (Mamad) with a pull-out single bed.\n* Second bathroom and shower.\n* Fully equipped kitchen and comfortable living room.\n* Large, beautiful rooftop terrace.\nPrime Location!\n* Just a 5-minute walk from the beach.\n* Just a 5-minute walk from Carmel Market.\n* Located in the heart of Kerem HaTeimanim, surrounded by great restaurants, cafés, and everything Tel Aviv has to offer.\nAvailable: November 21 – December 1\nPrice for the entire stay: ₪6,000, including all utilities and bills.\nFor more details and photos, feel free to send me a private message!\nMor - [טלפון]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "sublet",
+   "price": null,
+   "rooms": null,
+   "size_sqm": null,
+   "floor": null,
+   "city": "תל אביב",
+   "neighborhood": "כרם התימנים",
+   "street": null,
+   "house_number": null,
+   "entry_date": "21/11",
+   "broker": null,
+   "features": [
+    "safe_room"
+   ]
+  },
+  "note": "price is for 10 days, not monthly"
+ },
+ {
+  "post_id": "3712080372288069",
+  "kind": "ordinary",
+  "text": "למכירה פרטית - ללא תיווך! דירת 2.5  כמו 3 חדרים  84 מ\"ר, בצפון הישן\nמיקום: דוד ילין 10, תל אביב – רחוב שקט, ירוק ומבוקש במיוחד.\nבקומפלקס בניינים מטופח ושמור, מוצעת למכירה דירה מהממת, מאווררת ומרווחת, שעברה שיפוץ יסודי ברמת גימור גבוה מאוד.\nמפרט הדירה:\nשטח: כ-72 מ\"ר בנוי + מרפסת שמש מפנקת של 12 מ\"ר (4x3) עם נוף פתוח, ירוק ומרגיע.\nכיווני אוויר: 3 כיוונים (צפון, דרום, מערב) – שפע של אור טבעי ובריזה לאורך כל היום.\nקומה: 1 מתוך 8, בבניין שעבר שיפוץ חיצוני ופנימי מקיף (כולל 2 מעליות).\nחניה: חניה פרטית רשומה בטאבו! (מצרך נדיר באזור).\nשדרוגים ותוספות בפנים הדירה:\nשיפוץ אדריכלי מלא הכולל נגרות בהתאמה אישית בכל הבית ופרקט איכותי בחדרים.\nחדר רחצה מעוצב עם אמבטיה ואינטרפוץ חכם.\nתריס חשמלי חכם וסורגים שקופים (בעלי תקן) בכל החלונות – שילוב מושלם של בטיחות ואסתטיקה.\nמים חמים 24/7 (מערכת חימום גז מרכזית).\nמתקני הבניין והסביבה:\nחדר אופניים חדש ונגיש ומקלט גדול ומסודר (כולל שירותים ומקלחות).\nסביבה מושלמת למשפחות: מרחק הליכה קצר מבתי הספר המובילים (יסודי \"ארנון\" ותיכון \"הגימנסיה העברית\").\nלפרטים ותיאום [טלפון]",
+  "image_text": "ו שש\n3\n| .",
+  "expected": {
+   "listing_type": "not_a_listing"
+  },
+  "note": "apartment for sale"
+ },
+ {
+  "post_id": "4845008845785965",
+  "kind": "ordinary",
+  "text": "להשכרה מתיווך\nבבניין חדש ויפיפה ברחוב חד נס דירת 4 חד׳ מרווחת\n+ מרפסת גדולה ומקורה כ14 מ״ר + חניה גדולה ומקורה\nמלאת שמש\nממוזגת\nממ״ד תיקני\n2 שירותים ו2 מקלחות\nפנויה לכניסה מיידית\nמחיר מצויין 7500₪\nירין שבו :\n[טלפון]\nתורג'י נכסים |כתובת המשרד: רחוב נגבה 31, ר״ג\nהבית שלך מתחיל כאן",
+  "image_text": "תווג'י נכסים\n? הבית שלך מתחיל כאן\n> [טלפון]\nתווג'י נכסים\n? הבית שלך מתחיל כאן | /\n> [טלפון]\nתווג'י נכסים\n7 הבית שלך מתחיל ב 9\n= [טלפון]\nתווג'י נכסים\n] הבית שלך מתחיל כאן\n.[טלפון] >=",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 7500,
+   "rooms": 4,
+   "size_sqm": null,
+   "floor": null,
+   "city": null,
+   "neighborhood": null,
+   "street": "חד נס",
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": true,
+   "features": [
+    "parking",
+    "balcony",
+    "safe_room",
+    "air_conditioning"
+   ]
+  },
+  "note": "Ramat Gan is the agency's office"
+ },
+ {
+  "post_id": "2210046539558869",
+  "kind": "room",
+  "text": "מראה ראשון ושני מ 18:00 עד 20  חדר עם מקלחת ושירותים פרטיים במרכז דיזנגוף!\nמחפשת שותפה (25-35) לא מעשנת, נקייה ומסודרת, לכניסה ב-1.11.2026. ( 2 שותפים סהכ)\n• הדירה: קומה 2, ללא מעלית מרווחת ונעימה. לכל אחת חדר גדול ומקלחת+שירותים פרטיים\n• התמונות: של החדר שלי (החדר המתפנה זהה לחלוטין בגודל ובמבנה עורפי )\n• קצת עליי: בת 31, עובדת מחוץ לבית. אוהבת שקט וסדר, אבל גם כוס יין ושיחה טובה בסלון\n.\n• שכ״ד: 3,675 ₪ . ארנונה: 150 שח לחודש נדרשים ערב וביטחונות.",
+  "image_text": "",
+  "expected": {
+   "listing_type": "room",
+   "price": 3675,
+   "rooms": null,
+   "size_sqm": null,
+   "floor": 2,
+   "city": null,
+   "neighborhood": null,
+   "street": "דיזנגוף",
+   "house_number": null,
+   "entry_date": "1/11/2026",
+   "broker": null,
+   "features": []
+  }
+ },
+ {
+  "post_id": "3704519676377472",
+  "kind": "room",
+  "text": "מחפשים שותפ.ה שלישי.ת לדירת גן מהממת בצפון הישן!\nדירה משופצת, פרקט, מטבח נעים, סלון מואר מ-3 כיוונים, חצר פרטית עם צמחייה\nיש ממד בדירה\nרחוב טרומפלדור קרוב לים, דירה עורפית\nסלון מרווח ומואר מ-3 כיוונים\nשכירות: 3,900, ותשלום חד פעמי של חודש נוסף + מע״מ החזר על התיווך שכבר שילמנו\nלא מרוהטת אבל דירת קרקע אז יהיה קל לרהט (הוספנו תמונה מהדיירים הקודמים להשראה)\nהחדר הפנוי הוא הממד. קטן יחסית - ראו בסרטון שזה מתאים לכם\nאורי [טלפון] תכתבו קצת על עצמכם",
+  "image_text": "",
+  "expected": {
+   "listing_type": "room",
+   "price": 3900,
+   "rooms": null,
+   "size_sqm": null,
+   "floor": 0,
+   "city": "תל אביב",
+   "neighborhood": "הצפון הישן",
+   "street": "טרומפלדור",
+   "house_number": null,
+   "entry_date": null,
+   "broker": null,
+   "features": [
+    "safe_room"
+   ]
+  },
+  "note": "not furnished; the roommates paid the broker, the post isn't by one"
+ },
+ {
+  "post_id": "3704266609736112",
+  "kind": "broker unknown",
+  "text": "לכניסה מיידית: דירת 2.5 חדרים ברביעיות של קרית שלום, קומה ראשונה. מתאימה ליחיד, זוג או זוג+1, מוארת ונעימה, עם רשתות וסורגים בכל החלונות, מרפסת קטנה וגינה פרטית גדולה ושווה בקומת הקרקע (הגינה בקומת הקרקע והדירה בקומה הראשונה). הוחלפו דלתות הפנים והפרקט בחדרים.\nריהוט שנשאר בדירה: מיטה זוגית (חדשה), ארון הזזה גדול, מקרר, כיריים, תנור-מיקרו, מכונת כביסה, ריהוט בגינה ובמרפסת.\n4800 ש\"ח בחודש. ארנונה: כ-280 ש\"ח בחודשיים. חשבונות נמוכים. אין ועד בית.\nלפרטים ותיאום הגעה, כתבו בפרטי",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 4800,
+   "rooms": 2.5,
+   "size_sqm": null,
+   "floor": 1,
+   "city": "תל אביב",
+   "neighborhood": "קריית שלום",
+   "street": null,
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": null,
+   "features": [
+    "balcony",
+    "furnished"
+   ]
+  }
+ },
+ {
+  "post_id": "text-712cf68d1e",
+  "kind": "ordinary",
+  "text": "להשכרה ללא תיווך 9000 שח שכירות מראים היום 20:30 לתיאום [טלפון]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 9000,
+   "rooms": null,
+   "size_sqm": null,
+   "floor": null,
+   "city": null,
+   "neighborhood": null,
+   "street": null,
+   "house_number": null,
+   "entry_date": null,
+   "broker": false,
+   "features": []
+  }
+ },
+ {
+  "post_id": "3745022758985782",
+  "kind": "broker unknown",
+  "text": "*\nלהשכרה - דופלקס גן 3 חדרים מרוהט ומעוצב בלב העיר\n*\nנכס מיוחד עם תחושה של בית פרטי בלב העיר - שילוב בין עיצוב מוקפד, חללים מרווחים וגינה פרטית גדולה\nבמיקום מרכזי ומבוקש עם גישה נוחה.\n3 חדרים, כ־110 מ״ר בנוי\nכ־60 מ״ר גינה פרטית\n2 חדרי רחצה מלאים\nדופלקס - קומת כניסה + קומה -1\nמרוהטת ומעוצבת ברמה גבוהה\nגינה שקטה ואינטימית\nחניה במתקן\nמחיר שכירות לחודש: 16,980 ₪ לחודש\nלפרטים :\nדניאל [טלפון]\nErez real estate",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 16980,
+   "rooms": 3,
+   "size_sqm": 110,
+   "floor": 0,
+   "city": null,
+   "neighborhood": null,
+   "street": null,
+   "house_number": null,
+   "entry_date": null,
+   "broker": true,
+   "features": [
+    "parking",
+    "furnished"
+   ]
+  },
+  "note": "'בלב העיר' without a city"
+ },
+ {
+  "post_id": "2228605094369680",
+  "kind": "ordinary",
+  "text": "להשכרה בבר גיורא/דיזינגוף דירת סטודיו מרווחת משופצת ומלאת אור עם חלונות גדולים כ40 מ\"ר + כ 5 מ״ר גלרית שינה ב 5,000₪ משקיפה הסנטר וקרובה לחוף בוגרשוב,\n* קומה ראשונה בבניין עם קודן\n* מתאימה ליחיד/ה לכניסה מיידית,\n* יש חיבור למכונת כביסה ואפשר תו חנייה\n* מרוהטת, רק להכין מזוודה להיכנס\n* מיקום הכי מושלם בעיר. חשבונות נמוכים חוזה קליל .\n* לפרטים [טלפון] הדס תיווך, סירטון בפרטי.",
+  "image_text": "|\n| %\n4",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 5000,
+   "rooms": 1,
+   "size_sqm": 40,
+   "floor": 1,
+   "city": null,
+   "neighborhood": null,
+   "street": "בר גיורא",
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": true,
+   "features": [
+    "furnished"
+   ]
+  },
+  "note": "a parking permit is not parking"
+ },
+ {
+  "post_id": "2225514064678783",
+  "kind": "ordinary",
+  "text": "להשכרה בבן יהודה פינת מנדלי\nדירת סטודיו עם מרפסת\nקומה 4 ללא מעלית\n20 מ״ר\nמרוהטת\nמחיר מבוקש 4400 כולל חשבונות\nלפרטים נוספים וביקור בנכס:\nתיווך\nHarosh Real Estate / נועם מליחי\n[טלפון]\nמס רשיון - 31925819",
+  "image_text": "ו\n0 8",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 4400,
+   "rooms": 1,
+   "size_sqm": 20,
+   "floor": 4,
+   "city": null,
+   "neighborhood": null,
+   "street": "בן יהודה",
+   "house_number": null,
+   "entry_date": null,
+   "broker": true,
+   "features": [
+    "balcony",
+    "furnished"
+   ]
+  }
+ },
+ {
+  "post_id": "3709403559222417",
+  "kind": "skipped",
+  "text": "מחפשת דירה ללא שותפים שנראית טוב באזור צפון ת״א עד מרכז ת״א שמותר בעלי חיים עד 4000\nתודה לעוזרים",
+  "image_text": "",
+  "expected": {
+   "listing_type": "not_a_listing"
+  },
+  "note": "looking for a flat"
+ },
+ {
+  "post_id": "4825267744426742",
+  "kind": "ordinary",
+  "text": "להשכרה מתיווך ברחוב פומפדיתא, תל אביב – דירה משופצת ומאובזרת במיקום מבוקש!\nדירת 3 חדרים מקסימה, מוארת ושקטה – אפשר להגיע רק עם מזוודה!\nרחוב פומבדיתא, במיקום מרכזי ומבוקש בתל אביב.\n3 חדרים מרווחים | 77 מ”ר\nקומה 2 מתוך 3 – ללא מעלית\nדירה משופצת, מוארת ושקטה\n3 מזגנים\nחדר רחצה ושירותים מחודשים\nארונות בגדים\nחיבור לגז\nמאובזרת בכל מוצרי החשמל: מקרר, תנור, מדיח כלים, מכונת כביסה ומייבש כביסה\nאפשרות להשאיר את הדירה מרוהטת ומאובזרת קומפלט – פשוט להגיע עם מזוודה ולהיכנס!\nמקלט בבניין תקין\nועד בית נמוך במיוחד – 115 ₪ בלבד לחודש!\nאפשרויות חניה רבות באזור\nאפשרות להוצאת תו חניה אזורי בהתאם לזכאות\nבעלי חיים מתקבלים בברכה\nכניסה מיידית!\nשילוב מושלם של שקט, נוחות ומיקום מרכזי, עם כל מה שצריך לחיים נוחים בתל אביב.\nמחיר 9800 לחודש\nלפרטים נוספים ותיאום ביקור  שלחו הודעה",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 9800,
+   "rooms": 3,
+   "size_sqm": 77,
+   "floor": 2,
+   "city": "תל אביב",
+   "neighborhood": null,
+   "street": "פומפדיתא",
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": true,
+   "features": [
+    "furnished",
+    "air_conditioning",
+    "pets_allowed"
+   ]
+  }
+ },
+ {
+  "post_id": "4840943526192497",
+  "kind": "skipped",
+  "text": "מציגים דירה להשכרה בשמעון התרסי, תל אביב!\nמחפשים דירה במיקום מבוקש בתל אביב במחיר אטרקטיבי במיוחד?\nחשוב לדעת: הבניין ממוקם בסמוך לאתר בנייה פעיל, ולכן מחיר השכירות נמוך ואטרקטיבי ביחס לאזור.\nדירת 3 חדרים\nקומה 2 מתוך 3\nרחוב שמעון התרסי, תל אביב\nשכר דירה: 6,500₪\nהזדמנות להגיע, להתרשם מהדירה ומהסביבה, להבין את הקרבה לאתר הבנייה ולקבל את כל הפרטים במקום.\nהתמונות להמחשה בלבד\nלתיאום הגעה ופרטים נוספים:\nרונית\n[טלפון]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 6500,
+   "rooms": 3,
+   "size_sqm": null,
+   "floor": 2,
+   "city": "תל אביב",
+   "neighborhood": null,
+   "street": "שמעון התרסי",
+   "house_number": null,
+   "entry_date": null,
+   "broker": null,
+   "features": []
+  },
+  "note": "'מחפשים דירה' is a question to the reader, not a seeker"
+ },
+ {
+  "post_id": "4849508812002635",
+  "kind": "broker unknown",
+  "text": "מפנים דירת 2.5 חדרים מושלמת עם מרפסת בפלורנטין מול הפוקפה\nמתאים לזוג/יחיד\nקומה 2\nשכד 7000\nכניסה ב20.11\nמוכרים ארון קיר, מכונת כביסה ומקרר\n**יש תמא 2 בניינים ליד",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 7000,
+   "rooms": 2.5,
+   "size_sqm": null,
+   "floor": 2,
+   "city": "תל אביב",
+   "neighborhood": "פלורנטין",
+   "street": null,
+   "house_number": null,
+   "entry_date": "20/11",
+   "broker": null,
+   "features": [
+    "balcony"
+   ]
+  }
+ },
+ {
+  "post_id": "4843445875942262",
+  "kind": "ordinary",
+  "text": "דירת 3 חדרים בפרויקט FLORA החדש והמבוקש בקריית שלום!\nחנה מרון 17 | לגור על הפארק  | תל אביב\nדירה חדשה בבניין חדש לגמרי, ממש על פארק החורשות, עם מרפסת שמש, חניה פרטית ובית חכם!\nיש דירות במיקום טוב, ויש דירות שפשוט יושבות על הפארק!\nבלב האזור המבוקש של קריית שלום, עם פארק החורשות ממש מתחת לבית, ובקרבה מעולה לפלורנטין וליפו, מחכה לכם דירה שמשלבת טבע, אורבניות וטכנולוגיה מתקדמת.\nמה מחכה לכם?\nפרויקט FLORA החדש והמבוקש\nדירת 3 חדרים בקומה 2\n80 מ״ר בנוי בתוספת מרפסת שמש של 11 מ״ר\nמיקום מדהים ממש על פארק החורשות!\n2 חדרי רחצה\nחניה פרטית רובוטית\nבית חכם – מערכת החשמל נשלטת מאפליקציה!\nמיזוג אוויר עם שליטה נפרדת בכל חדר\nכיריים גז\nכניסה מיידית!\nלוקיישן שהוא פשוט חלום!\nמחיר שכירות: 7,900 ₪ לחודש\nועד בית: 500 ₪\nארנונה: 900 ₪ לחודשיים\nחדש לגמרי, חכם, חניה פרטית, מרפסת – והכי חשוב, ממש על פארק החורשות!\nלתיאום סיור ופרטים נוספים:\n[טלפון] יובל קלמנוביץ\nהבניין – חברה לשיווק נדל״ן",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 7900,
+   "rooms": 3,
+   "size_sqm": 80,
+   "floor": 2,
+   "city": "תל אביב",
+   "neighborhood": "קריית שלום",
+   "street": "חנה מרון",
+   "house_number": 17,
+   "entry_date": "immediate",
+   "broker": true,
+   "features": [
+    "parking",
+    "balcony",
+    "air_conditioning"
+   ]
+  }
+ },
+ {
+  "post_id": "4845401932413323",
+  "kind": "ordinary",
+  "text": "להשכרה לטווח ארוך\nבשכונת בבלי\nבסמוך לפארק הירקון\nדירת 3.5 חדרים\n75 מטר+\nקומה 2\nמעלית\nחניה\nמוארת ומרווחת\nשמורה ומסודרת\nמטרים מהפארק\nמקלט\nכניסה מיידית\nשכ״ד 8000 ש״ח\nלתיאום גדי(תיווך)[טלפון]",
+  "image_text": "4\nוזו",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 8000,
+   "rooms": 3.5,
+   "size_sqm": 75,
+   "floor": 2,
+   "city": "תל אביב",
+   "neighborhood": "בבלי",
+   "street": null,
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": true,
+   "features": [
+    "parking",
+    "elevator"
+   ]
+  }
+ },
+ {
+  "post_id": "3709210689241704",
+  "kind": "ordinary",
+  "text": "להשכרה – דירת סטודיו מרווחת ומאובזרת בפלורנטין!\nללא תיווך\nרחוב העלייה/ידידיה פרנקל – מיקום מעולה.\nכניסה:4.12.2026 (גמיש בכמה ימים).\nדירת סטודיו גדולה בקומה רביעית עם מעלית ומקלט בבניין, מטבח חדש וציוד מלא:\nמיטה + מזרון, ארון גדול ומרווח, ספה, כיסא, מקרר, כיריים חשמליים, טוסטר אובן, מיקרוגל\nיש לקנות מכונת כביסה\nשכר דירה: 4,500₪ כולל הכל\nמתאים למי שרוצה לגור לבד בנוחות, וגם לזוג שלא מפריע לו לחלוק מרחב.\nיהלי [טלפון]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 4500,
+   "rooms": 1,
+   "size_sqm": null,
+   "floor": 4,
+   "city": "תל אביב",
+   "neighborhood": "פלורנטין",
+   "street": "העלייה",
+   "house_number": null,
+   "entry_date": "4/12/2026",
+   "broker": false,
+   "features": [
+    "elevator",
+    "furnished"
+   ]
+  }
+ },
+ {
+  "post_id": "2206725229891000",
+  "kind": "ordinary",
+  "text": "להשכרה במגדל יוקרתי במרכז ת״א דירת 3 חדרים גדולה עם 2 חניות פרטיות ומחסן!\nסוטין 29 ת״א - מגדל סוטין\nדירת 3 חדרים כ85 מ״ר + כ12 מ״ר מרפסת שמש עם נוף פתוח לים!\nהדירה מאובזרת במוצרי חשמל במטבח וארונות בנגרות בהתאמה אישית בכל הבית!\n2 חניות פרטיות + מחסן! יש ממ״ד.\nמגדל יוקרתי עם שומר 24/7, לובי מפואר וחדר כושר.\nדמי ניהול כ2100 ש״ח לחודש.\nכניסה: 1/12\nמחיר: 13,500 ש״ח\nלפרטים נוספים סרטון וביקור-\nליאור פז [טלפון]\n-תיווך-",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 13500,
+   "rooms": 3,
+   "size_sqm": 85,
+   "floor": null,
+   "city": "תל אביב",
+   "neighborhood": null,
+   "street": "סוטין",
+   "house_number": 29,
+   "entry_date": "1/12",
+   "broker": true,
+   "features": [
+    "parking",
+    "balcony",
+    "safe_room"
+   ]
+  }
+ },
+ {
+  "post_id": "4850721141881402",
+  "kind": "ordinary",
+  "text": "דירת 3 חדרים להשכרה במיקום הכי טוב בת\"א, בפינת שד' בן גוריון! דירה עורפית ושקטה עם נוף ירוק, בניין מסודר עם מעלית ומקלט . ממש מתאימה ליחידים, זוגות או משפחה צעירה. בית מקסים ונעים לטווח ארוך במחיר הוגן .\nחוזה נוח וכניסה מיידית!\nתיווך אריאל [טלפון]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": null,
+   "rooms": 3,
+   "size_sqm": null,
+   "floor": null,
+   "city": "תל אביב",
+   "neighborhood": null,
+   "street": "בן גוריון",
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": true,
+   "features": [
+    "elevator"
+   ]
+  }
+ },
+ {
+  "post_id": "4823736831246500",
+  "kind": "room",
+  "text": "מתפנה חדר בדירת 4 שותפות ברח׳ אינשטיין.\n2,575 ש״ח\nתשלום קבוע של 200 ש״ח - ארנונה, אינטרנט וכבלים.\nהחדר מרווח ומואר. מרוהט לחלוטין - מיטה, ארון, שולחן כתיבה, כסאות, טלויזיה, מדפים, מיניבר...\nהדירה מרוהטת. מכשירי חשמל חדשים. דוד שמש.\n3 שותפות חולקות שירוקלחת ושירותים, ולשותפה הנוספת חדר מסטר.\nמקלט בבניין.\n10 דקות הליכה מהאונ' - מעולה לסטודנטיות.\nמול קניון רמת אביב, תחב״צ בשפע… במיקום מרכזי\nועם זאת מוקפת ירוק, פארקים...\nרואים עצים מהחלונות ושומעים את הציפורים כל בוקר\nלפעמים זה מרגיש כמו לגור במושב בתוך תל אביב...\nמחפשות שותפה נעימה, נקיה ומתחשבת לאוירה ביתית ומכבדת\nללא עישון וללא בע\"ח.\nהכניסה מידית\nיום מלא פלאים!",
+  "image_text": "",
+  "expected": {
+   "listing_type": "room",
+   "price": 2575,
+   "rooms": null,
+   "size_sqm": null,
+   "floor": null,
+   "city": "תל אביב",
+   "neighborhood": "רמת אביב",
+   "street": "אינשטיין",
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": null,
+   "features": [
+    "furnished"
+   ]
+  }
+ },
+ {
+  "post_id": "3683633028466137",
+  "kind": "sublet",
+  "text": "סאבלט שקט ומאובזר בלב תל אביב\nתאריכים: 19.11–30.11 (11 לילות)\nמחיר: 390 ₪ ללילה כולל הכל\nמיקום: 2 דקות הליכה מרוטשילד, שנקין ונחלת בנימין – ומרחק הליכה קצר מהים!\nדירת חדר וחצי מוארת, ממוזגת, משופצת ומטופחת מאוד, קומת קרקע מוגבהת.\nמרפסת ירוקה ושקטה להפליא – שומעים רק ציפורים בלב העיר.\nמטבח מאובזר מא' ועד ת': תנור, מיקרוגל, מקרר, כלי בישול והגשה, קנקן בריטה למים מסוננים, מכונת קפה וקפסולות, ותבלינים, רטבים ושמנים לבישול.\nבטלוויזיה: Netflix, HOT, HBO, Disney+.\nדברים נוספים: שואב שוטף, חומרי ניקוי, חומרי כביסה, מגבות ומצעים ועוד.\nדברו איתי בפרטי!\n---\nStunning Sublet for a Single/Couple in the Heart of Tel Aviv!\nPrice: 390 ILS per night (all-inclusive)\nDates: November 19th – November 30th\nLocation: Prime spot! Just a 2-minute walk from Rothschild, Sheinkin, Carmel Market, and Nachalat Binyamin – and an easy walk straight to the beach!\nAbout the apartment:\n• A bright, beautifully renovated, and highly maintained 1.5-room apartment (elevated ground floor) with full A/C.\n• The Highlight: A gorgeous, incredibly quiet green balcony – you’ll only hear the birds chirping right in the center of the city!\n• Fully equipped kitchen with everything you need: oven, microwave, fridge, cookware, dinnerware, Brita water filter pitcher, coffee machine & coffee capsules, as well as spices, sauces, and cooking oils.\n• Entertainment: Smart TV with Netflix, HOT, HBO, and Disney+.\n• Additional items: Wet-and-dry vacuum mop, cleaning & laundry supplies, fresh towels, and bed sheets.\nFeel free to send me a DM for more details!",
+  "image_text": "",
+  "expected": {
+   "listing_type": "sublet",
+   "price": null,
+   "rooms": 1.5,
+   "size_sqm": null,
+   "floor": 0,
+   "city": "תל אביב",
+   "neighborhood": null,
+   "street": null,
+   "house_number": null,
+   "entry_date": "19/11",
+   "broker": null,
+   "features": [
+    "balcony",
+    "air_conditioning"
+   ]
+  },
+  "note": "priced per night"
+ },
+ {
+  "post_id": "2207251789838344",
+  "kind": "ordinary",
+  "text": "להשכרה בלב פלורנטין\nברחוב זבולון\nדירת 2 חדרים 50 מטר פלוס שתי מרפסות\nמתאימה לזוג או ליחיד\nיציאה מהמרפסת מהסלון ועוד אחת מחדר שינה\nחיבור למכונת כביסה\nדירה ריקה למעט מכונת כניסה\nכניסה מיידית\nמחיר 6000₪ כולל הכל חוץ מחשמל\nתיווך הומלי [טלפון]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 6000,
+   "rooms": 2,
+   "size_sqm": 50,
+   "floor": null,
+   "city": "תל אביב",
+   "neighborhood": "פלורנטין",
+   "street": "זבולון",
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": true,
+   "features": [
+    "balcony"
+   ]
+  }
+ },
+ {
+  "post_id": "3730667103762729",
+  "kind": "broker unknown",
+  "text": "להשכרה דירה 2 חדרים פלוס גלריה שינה  בפלורנטין כניסה מידית",
+  "image_text": "/\nשו \\ :\n| וו\n\\ : |\n\\ ו",
+  "expected": {
+   "listing_type": "apartment",
+   "price": null,
+   "rooms": 2,
+   "size_sqm": null,
+   "floor": null,
+   "city": "תל אביב",
+   "neighborhood": "פלורנטין",
+   "street": null,
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": null,
+   "features": []
+  }
+ },
+ {
+  "post_id": "4846344255652424",
+  "kind": "room",
+  "text": "*להשכרה מתיווך!\n*\nמיקום מעולה ליד פארק הירקון, ברחוב שקט ומקסים!\nדירת פרטר 3 חדרים\nכ-56 מ\"ר\nמתאימה ל: זוג / שותפים\nמחיר: 6,700 ₪\nיש לשלם תיווך של חודש + מע\"מ\nלפרטים: עידו - [טלפון]\n—\n*For Rent – Brokered!\n*\nGreat location near Yarkon Park, on a beautiful quiet street\n3-room ground floor apartment\nApprox. 56 sqm\nSuitable for: couple / roommates\nPrice: 6,700 NIS\nBroker fee of one month + VAT applies\nFor more info: Ido - [טלפון]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 6700,
+   "rooms": 3,
+   "size_sqm": 56,
+   "floor": 0,
+   "city": null,
+   "neighborhood": null,
+   "street": null,
+   "house_number": null,
+   "entry_date": null,
+   "broker": true,
+   "features": []
+  },
+  "note": "the whole flat, also fits roommates"
+ },
+ {
+  "post_id": "2243770579519798",
+  "kind": "broker unknown",
+  "text": "להשכרה בבן יהודה פינת מנדלי מוכר ספרים\nדירת סטודיו מרוהטת חלקית/ אפשר ללא הריהוט\nמרפסת משותפת לרווחת הדיירים במפלס הקומה\nקומה 4 ללא מעלית\nכניסה מיידית !\nמחיר מבוקש 3800 כולל כל החשבונות\nצלצלו לפרטים נוספים\nHarosh Real Estate\nנועם מליחי [טלפון]\nמס רשיון - 31925819",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 3800,
+   "rooms": 1,
+   "size_sqm": null,
+   "floor": 4,
+   "city": null,
+   "neighborhood": null,
+   "street": "בן יהודה",
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": true,
+   "features": [
+    "furnished"
+   ]
+  },
+  "note": "the balcony is shared by the building"
+ },
+ {
+  "post_id": "3702519073236151",
+  "kind": "ordinary",
+  "text": "להשכרה מתיווך - בשדרות נורדאו!\nבמיקום מעולה בצפון הישן בקרבת חוף מציצים, ליד פארק הירקון.\nדירת 3 חדרים חדשה לחלוטין בבניין בוטיק איכותי ומטופח\nכ83 מ״ר בנוי + 10 מ״ר בנוי מרפסת שמש\nממ״ד בתוך הדירה\nתקרות גבוהות, דירה משודרגת ומטופחת\n2 חדרי שינה / 2 חדרי רחצה\nמחיר מבוקש: 12,800₪\nלפרטים נוספים ותיאום :\nחן יוחננוב\n[טלפון]\nקישור קצר לצ׳אט WhatsApp:\n[קישור]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 12800,
+   "rooms": 3,
+   "size_sqm": 83,
+   "floor": null,
+   "city": "תל אביב",
+   "neighborhood": "הצפון הישן",
+   "street": "נורדאו",
+   "house_number": null,
+   "entry_date": null,
+   "broker": true,
+   "features": [
+    "balcony",
+    "safe_room"
+   ]
+  }
+ },
+ {
+  "post_id": "4872733796346803",
+  "kind": "ordinary",
+  "text": "להשכרה מתיווך\nרחוב יפת 185 יפו\nמספר דקות הליכה מהים ומתחנת הרכבת הקלה, דירת 2.5 חדרים מרווחת\n2.5 חדרים\nכ-56 מ\"ר\nקומה 4 ללא מעלית\nמספר דקות הליכה מהים ומתחנת הרכבת הקלה\nחיות מחמד\nלשותפים\nשכירות: 4,100 ש\"ח\nלפרטים ולתיאום ביקור:\nיוסי שחר (תיווך) | רי/מקס Win\n[טלפון]\nרישיון 3203925",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 4100,
+   "rooms": 2.5,
+   "size_sqm": 56,
+   "floor": 4,
+   "city": "תל אביב",
+   "neighborhood": null,
+   "street": "יפת",
+   "house_number": 185,
+   "entry_date": null,
+   "broker": true,
+   "features": [
+    "pets_allowed"
+   ]
+  }
+ },
+ {
+  "post_id": "28950017854659402",
+  "kind": "broker unknown",
+  "text": "צפון יפו\n*למכירה בשוק היווני- צפון יפו\nעכשיו למכירה בצפון יפו ,במתחם השוק היווני , בבניין חדיש, דירת 3 חדרים מעוצבת ומושקעת, קומה ראשונה גבוהה,  86 מ\"ר מאסטר בדרום ענק !! מטבח משודרג , מעלית וחניה + בונוס !\n2 דקות מהים, שוק הפשפשים, מתחם נוגה והסביבה\nמחיר מבוקש: 3,460,000 ₪\nלפרטים: יניב שמחי [טלפון]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "not_a_listing"
+  },
+  "note": "apartment for sale"
+ },
+ {
+  "post_id": "4841822769437906",
+  "kind": "ordinary",
+  "text": "להשכרה בדרום תל אביב – בית מרווח בן 3 קומות!\nבית משופץ, מסודר ומרוהט, נגיש ונוח להגעה לכל מקום.\nבבית תיהנו מ:\n- 3 קומות מרווחות.\n- בכל קומה שירותים ומקלחת.\n- ריהוט מלא.\n- בית משופץ ומסודר.\n- מיקום נגיש ומרכזי בדרום תל אביב.\nמתאים למשפחות, עובדים וסטודנטים.\nמחיר: 8,500 ₪\nבתיווך אלידה\nמספר רישיון תיווך: 30676496\nלפרטים ולתיאום ביקור:\n[טלפון]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 8500,
+   "rooms": null,
+   "size_sqm": null,
+   "floor": null,
+   "city": "תל אביב",
+   "neighborhood": null,
+   "street": null,
+   "house_number": null,
+   "entry_date": null,
+   "broker": true,
+   "features": [
+    "furnished"
+   ]
+  }
+ },
+ {
+  "post_id": "2227786364451553",
+  "kind": "ordinary",
+  "text": "להשכרה בלב תל אביב, ברחוב בורוכוב!\nדירת 3 חדרים,\nכ־65 מ״ר, בקומת קרקע — מרווחת, מוארת ושקטה, שמורה במצב מעולה.\nמיזוג אוויר\nחדר רחצה עם אמבטיה ודוד חשמל\nבעלי חיים מתקבלים בברכה\nמתאימה לזוג או לשני שותפים\nללא ריהוט | כניסה מיידית\nמקלט מול הבניין\nמחיר 8,500 ₪ ותיווך מודעה מתיווך\nועד בית: 100 ₪ לחודש\nארנונה: 600 ₪\nלמענה סופר מהיר שלחו וואטאפ !\nקישור\nבטלפון [טלפון]\n[קישור]\nלדירות נוספות מצרפת קישור לדף העסקי עם מגוון דירות\n[קישור]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 8500,
+   "rooms": 3,
+   "size_sqm": 65,
+   "floor": 0,
+   "city": "תל אביב",
+   "neighborhood": "לב העיר",
+   "street": "בורוכוב",
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": true,
+   "features": [
+    "air_conditioning",
+    "pets_allowed"
+   ]
+  }
+ },
+ {
+  "post_id": "4820935801526603",
+  "kind": "ordinary",
+  "text": "להשכרה | דירת 2 חדרים בלב פלורנטין!\nדירה נעימה ומאובזרת במיקום מרכזי ומבוקש!\n42 מ״ר + מרפסת\nבניין עם מעלית\nממ״ק בקומה\nהדירה מצוידת במכשירי חשמל\nגופי תאורה ותריסים חשמליים\nללא בעלי חיים\nללא זכאות לתו חנייה\nכניסה: 01.11\n7,500 ₪ לחודש\nלפרטים נוספים ותיאום ביקור – בפרטי\nמתיווך | Downtown Properties TLV",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 7500,
+   "rooms": 2,
+   "size_sqm": 42,
+   "floor": null,
+   "city": "תל אביב",
+   "neighborhood": "פלורנטין",
+   "street": null,
+   "house_number": null,
+   "entry_date": "1/11",
+   "broker": true,
+   "features": [
+    "balcony",
+    "safe_room",
+    "elevator"
+   ]
+  }
+ },
+ {
+  "post_id": "4843446499275533",
+  "kind": "ordinary",
+  "text": "להשכרה דירת 3 חדרים\nרחוב ליוויק, קרית שלום, תל אביב.\nקומה 1\nדוד שמש\nחיבור למכונת כביסה במטבח\nחיבור לגז\nמזגנים בכל הבית\nבעלי חיים מתקבלים בברכה.\nללא תשלום ועד בית\nמקלט במרחק הליכה\nאופציה לתו חניה\nתאריך כניסה: 15.1.2027\nשכר דירה: 5,000 ₪\nמתיווך.\nלפרטים נוספים לכתוב ווטסאפ עם הכתובת.\nעופרי- [טלפון]\n[קישור]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 5000,
+   "rooms": 3,
+   "size_sqm": null,
+   "floor": 1,
+   "city": "תל אביב",
+   "neighborhood": "קריית שלום",
+   "street": "ליוויק",
+   "house_number": null,
+   "entry_date": "15/1/2027",
+   "broker": true,
+   "features": [
+    "air_conditioning",
+    "pets_allowed"
+   ]
+  }
+ },
+ {
+  "post_id": "3687217818107658",
+  "kind": "ordinary",
+  "text": "בצפון הישן: דירת 63 מר מרווחת ושקטה - שני חדרים פלוס מרפסת סגורה ענקית.\nשכר דירה: 7,500 ש\"ח לחודש\nברח' זכריה - 2 דקות מפארק הירקון, 50 מטר מדיזינגוף.\nפרטי הדירה:\n- קומה 2, ללא מעלית\n- ריהוט חלקי, כפי שמופיע בסרטון ובתמונות\n- כוללת מכונת כביסה, מייבש, תנור, מקרר ומיקרוגל\n- ארנונה: 630 שח לחודשיים\n- ועד: כ-115 שח לחודש\n(בסרטונים לא רואים את חדר השינה, מופיע חלקית תמונה הנפרדת)\nלפרטים ולתיאום ביקור:\nיוני - [טלפון]\n(לא לכתוב לי בפייסבוק, אני רק מפרסמת את הפוסט עבורה)\nללא דמי תיווך!",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 7500,
+   "rooms": 2,
+   "size_sqm": 63,
+   "floor": 2,
+   "city": "תל אביב",
+   "neighborhood": "הצפון הישן",
+   "street": "זכריה",
+   "house_number": null,
+   "entry_date": null,
+   "broker": false,
+   "features": [
+    "balcony",
+    "furnished"
+   ]
+  }
+ },
+ {
+  "post_id": "4820095208277329",
+  "kind": "ordinary",
+  "text": "3 חדרים מרווחת, משופצת ושקטה | מרוהטת חלקית | חלוקת הדירה אידיאלית ל־2 שותפים, לזוג או למשפחה | +חדר מאסטר עם שירותים מקלחת | בקרבת בן גוריון , גרץ וחוף גורדון  | 9,000 ₪\nדירת 3 חדרים גדולה, שקטה ומשופצת במיקום מעולה, במרחק הליכה ממרכז דיזינגוף בן גוריון  והים.\nחלוקת הדירה מתאימה במיוחד ל־2 שותפים, לזוג או למשפחה.\nפרטי הדירה:\n• כ־95 מ\"ר\n• 2 חדרי שינה מרווחים\n• סלון ענק\n• מטבח מרווח ושמור\n• חיבור למכונת כביסה\n• מקלחת ושירותים שמורים בחדרים נפרדים\n•+עוד מקלחת שירותים באחד מחדרי השינה\n• קומת שלישית עם מעלית\n• כניסה מיידית\nשכר דירה: 9,000 ₪\nלפרטים מתיווך ותיאום ביקור:\nנא לא להתקשר. יש לשלוח הודעה בלבד בוואטסאפ, במסנג'ר או בפרטי, ולציין את שם הדירה.\nעידן – [טלפון]",
+  "image_text": "",
+  "expected": {
+   "listing_type": "apartment",
+   "price": 9000,
+   "rooms": 3,
+   "size_sqm": 95,
+   "floor": 3,
+   "city": null,
+   "neighborhood": null,
+   "street": null,
+   "house_number": null,
+   "entry_date": "immediate",
+   "broker": true,
+   "features": [
+    "elevator",
+    "furnished"
+   ]
+  },
+  "note": "streets named are nearby"
+ }
+]

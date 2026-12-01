@@ -66,6 +66,7 @@ class Apartment:
     features: list[str] = field(default_factory=list)
     listing_type: str = "apartment"  # "apartment", "room" (in a shared flat) or "sublet"
     source: str = "text"  # "text", "image" or "text+image"
+    parser: str = "regex"  # what made this record: "regex", "ai" or "yad2" (Yad2's own fields)
 
     def to_dict(self):
         data = asdict(self)

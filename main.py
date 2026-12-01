@@ -14,6 +14,7 @@ From the terminal you can also run:
     python main.py --yad2-search "https://www.yad2.co.il/realestate/rent?city=5000"  # just this Yad2 search
     python main.py --posts output/raw_posts.json                 # load posts you already collected
     python main.py --reparse                                     # re-clean every post in the database
+    python main.py --reparse --parser ai                         # re-clean every post with the AI model (ai_parser.py)
     python main.py --quality                                     # data quality report (duplicates, missing fields, odd values)
     python main.py --stats                                       # typical rents by rooms, neighborhood, broker and day
     python main.py --alerts                                      # send Telegram alerts now, without scraping
@@ -24,6 +25,7 @@ After each run, new apartments that match someone's search are sent on Telegram
 """
 
 import argparse
+import os
 import random
 import sys
 import time
@@ -32,6 +34,7 @@ from pathlib import Path
 
 import alerts
 import database
+from ai_parser import DEFAULT_MODEL as DEFAULT_AI_MODEL
 import yad2_data
 from data_cleaner import clean_apartments_data, load_posts, save_to_csv, save_to_json
 
@@ -75,6 +78,11 @@ def main():
                         help="Read the Telegram bot's messages and send matching apartments, then exit")
     parser.add_argument("--bot", action="store_true",
                         help="Keep answering the Telegram bot right away, until Ctrl+C")
+    parser.add_argument("--parser", choices=["regex", "ai"], default=None,
+                        help="How Facebook posts are read: regex rules or the AI model. "
+                             "Default: PARSER in .env, or regex")
+    parser.add_argument("--model", help="Which Claude model the AI parser uses (default: AI_MODEL in .env, "
+                                        f"or {DEFAULT_AI_MODEL})")
     args = parser.parse_args()
 
     print(f"--- Starting real-estate data pipeline, {datetime.now():%Y-%m-%d %H:%M} ---")
@@ -97,10 +105,15 @@ def main():
         alerts.run_bot(engine)
         return
 
+    ai = make_ai_extractor(engine, args)
+
     if args.reparse:
         posts = database.load_raw_posts(engine)
-        print(f"Re-cleaning all {len(posts)} posts in the database")
-        apartments = clean_apartments_data(posts)
+        print(f"Re-cleaning all {len(posts)} posts in the database with the {'AI' if ai else 'regex'} parser")
+        if ai:
+            prefetch_ai_answers(engine, ai, posts)
+        apartments = clean_apartments_data(posts, ai=ai)
+        save_ai_answers(engine, ai)
         database.save_image_texts(engine, posts)
         database.save_apartments(engine, apartments)
         kept = {str(apartment["post_id"]) for apartment in apartments}
@@ -108,7 +121,7 @@ def main():
         if removed:
             print(f"Removed {removed} old apartment records whose posts are no longer apartments")
         export(apartments)
-        print_summary(engine)
+        print_summary(engine, ai)
         return
 
     groups, searches = choose_sources(args)
@@ -125,7 +138,7 @@ def main():
 
     all_posts, all_apartments = [], []
     for source, posts, error, caught_up in batches:
-        apartments = process(engine, source, posts, error, is_group=scraping, caught_up=caught_up)
+        apartments = process(engine, source, posts, error, is_group=scraping, caught_up=caught_up, ai=ai)
         all_posts.extend(posts)
         all_apartments.extend(apartments)
 
@@ -133,7 +146,33 @@ def main():
         save_to_json(all_posts, RAW_POSTS_JSON)
     export(all_apartments)
     alerts.run_once(engine)
-    print_summary(engine)
+    print_summary(engine, ai)
+
+
+def make_ai_extractor(engine, args):
+    """The AI parser, with its cache loaded from the database, or None to use the regex parser."""
+    choice = args.parser or os.environ.get("PARSER", "").strip().lower() or "regex"
+    if choice != "ai":
+        return None
+    from ai_parser import PROMPT_VERSION, AiExtractor
+    ai = AiExtractor(model=args.model)
+    ai.cache = database.load_ai_answers(engine, ai.model, PROMPT_VERSION)
+    print(f"AI parser: model {ai.model}, prompt {PROMPT_VERSION}, {len(ai.cache)} answers in the cache")
+    return ai
+
+
+def prefetch_ai_answers(engine, ai, posts):
+    """Ask the model about many posts in parallel before cleaning them one by one (much faster)."""
+    from apartment_parser import is_seeker_post
+    from data_cleaner import read_images
+    batch = [(post["id"], post.get("text", ""), read_images(post)) for post in posts
+             if post.get("site") != "yad2" and not is_seeker_post(post.get("text", ""))]
+    ai.prefetch(batch, save=lambda answers: database.save_ai_answers(engine, answers))
+
+
+def save_ai_answers(engine, ai):
+    if ai:
+        database.save_ai_answers(engine, ai.take_new_answers())
 
 
 def choose_sources(args):
@@ -156,7 +195,7 @@ def collect(engine, groups, searches, args):
         yield from yad2_data.scrape_searches(searches, pages=args.pages)
 
 
-def process(engine, source, posts, error=None, is_group=True, caught_up=None):
+def process(engine, source, posts, error=None, is_group=True, caught_up=None, ai=None):
     """Save one group's posts, clean the new ones, and record the run."""
     run_id = database.start_run(engine, source)
     if error:
@@ -168,7 +207,10 @@ def process(engine, source, posts, error=None, is_group=True, caught_up=None):
     print(f"{len(new_posts)} of {len(posts)} posts are new")
 
     # Clean the new posts into apartment data and save them
-    apartments = clean_apartments_data(new_posts)
+    if ai:
+        prefetch_ai_answers(engine, ai, new_posts)
+    apartments = clean_apartments_data(new_posts, ai=ai)
+    save_ai_answers(engine, ai)
     database.save_image_texts(engine, new_posts)
     for apartment in apartments:
         print(apartment)
@@ -186,7 +228,9 @@ def export(apartments):
     print(f"Saved this run's apartments to {OUTPUT_CSV} and {OUTPUT_JSON}")
 
 
-def print_summary(engine):
+def print_summary(engine, ai=None):
+    if ai:
+        print(ai.cost_summary())
     counts = database.count_rows(engine)
     sites = ", ".join(f"{count} from {site}" for site, count in sorted(counts["posts_by_site"].items()))
     print(f"Database now holds {counts['raw_posts']} posts ({sites or 'none yet'}) and {counts['apartments']} "

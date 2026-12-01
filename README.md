@@ -2,21 +2,100 @@
 
 ![Tests](https://github.com/galgure/RealEstateProject/actions/workflows/tests.yml/badge.svg)
 
-A Python project that collects apartment-for-rent posts from Facebook groups
-(written in Hebrew) and listings from Yad2, and turns them into clean,
-structured data in one database.
+An end-to-end data pipeline that collects apartment-for-rent posts from
+Facebook groups (free Hebrew text and photos of flyers) and Yad2 listings,
+turns them into clean, structured rental data in PostgreSQL, and serves rent
+statistics, a dashboard and Telegram alerts on top of it.
 
-Many posts are free text, and many put all the details inside a photo or a
-designed flyer. This project handles both: it reads text with regular
-expressions and reads images with OCR (Tesseract, Hebrew + English).
+The hard part is the extraction: posts have no fixed format, mix prices with
+dates and phone numbers, and often put the details inside an image. The
+project solves it two ways and **measures both** on a hand-checked test set:
+a regex parser (the baseline) and an AI parser built on Claude with
+schema-constrained output.
 
-## What stage 1 (cleaning) produces
+**Highlights**
+
+- **Ingestion:** Selenium scraper for Facebook groups and a Yad2 collector, scheduled 3 times a day with launchd, incremental (only new posts are processed).
+- **Raw and clean layers:** every post is kept as scraped, so any parser change re-processes the full history (`--reparse`) without scraping again.
+- **LLM extraction with evaluation:** Claude reads each post into a fixed JSON schema; answers are validated, cached by prompt version and model, and scored against a hand-labeled 100-post answer key: **95% of fields right vs. 83% for the regex baseline, with 5x fewer wrong values** ([see below](#regex-vs-ai-extraction)).
+- **SQL modeling:** views for deduplication across groups and sources, data quality checks and median rents (window functions, portable between SQLite and PostgreSQL).
+- **Serving:** Streamlit dashboard and a Telegram bot that alerts on new matching apartments.
+- **Engineering:** 130+ pytest tests on GitHub Actions against SQLite and a real PostgreSQL service; secrets only in a git-ignored `.env`.
+
+## Architecture
+
+```
+ Facebook groups ─┐                                        ┌─► SQL views: dedup, quality, median rents
+ (Selenium, OCR)  │                ┌─ regex parser ─┐      │        ├─► python main.py --stats / --quality
+                  ├─► raw_posts ───┤                ├─► apartments  ├─► Streamlit dashboard
+ Yad2 listings ───┘  (raw layer)   └─ AI parser ────┘   (clean)     └─► Telegram alerts
+                         │            (Claude, cached in ai_extractions)
+                         └─ scrape_runs (one row per run)
+```
+
+Everything is Python 3.12, SQLAlchemy, PostgreSQL on [Neon](https://neon.tech)
+(SQLite locally and in tests), Tesseract OCR, Streamlit and the Anthropic API.
+
+## Regex vs AI extraction
+
+Both parsers return the same `Apartment` record, so the rest of the pipeline
+doesn't care which one made a row (the `apartments.parser` column says).
+
+**The answer key.** [`tests/golden_posts.json`](tests/golden_posts.json) holds
+100 real posts (phone numbers masked): 60 picked at random and 40 hard ones
+(posts the quality checks flag, rooms in shared flats, sublets, posts the regex
+skipped). The correct value of every field was written by reading each post;
+`null` where the post doesn't say.
+
+**The AI parser** ([`ai_parser.py`](ai_parser.py)):
+
+1. *Instructions* that turn the regex parser's known mistakes into rules ("a date like 1.11.2026 is never a price", "a price per roommate is not the rent", "ignore streets mentioned as nearby"), plus four solved examples that are not in the test set.
+2. *Structured output:* the API is given a JSON schema, so every answer has exactly the expected fields and types.
+3. *Checks after the answer:* out-of-range values are dropped, place names are matched to reference lists, and the phone number comes from the regex (the model never sees it: phones, e-mails and links are masked before sending).
+4. *Caching and versioning:* every answer is stored in `ai_extractions` with its prompt version and model. Re-running costs nothing until the instructions change; if a call fails, that post falls back to the regex parser.
+
+**Results** ([`evaluate.py`](evaluate.py), full output in [`evaluation/results.md`](evaluation/results.md)):
+
+| field | regex | Claude Opus 5.5 | Claude Haiku 5.5 |
+|---|---|---|---|
+| listing type (apartment / room / sublet / not a listing) | 78% | **96%** | 95% |
+| price | 96% | **98%** | **98%** |
+| rooms | 89% | **97%** | 94% |
+| size (m²) | 84% | **98%** | **98%** |
+| floor | 90% | **98%** | 94% |
+| city | 88% | **94%** | 87% |
+| neighborhood | 85% | **93%** | 89% |
+| street | 65% | **93%** | 92% |
+| house number | 89% | **98%** | **98%** |
+| entry date | 83% | **97%** | **97%** |
+| broker | 87% | **98%** | **98%** |
+| features (parking, balcony...) | 62% | **84%** | 78% |
+| **all fields** | **83%** | **95%** | **93%** |
+| wrong values (worse than missing) | 106 | **22** | 46 |
+| cost for the 100 posts | free | $0.49 | $0.02 |
+
+The AI cuts wrong values by 4-5x: the regex parser confused rooms in shared
+flats with whole apartments, took the balcony size as the apartment size, and
+picked up the agency's office address as the street. The small model
+(Haiku) gets most of the gain for about 1/25 of the price, so it is the
+practical choice for the scheduled runs; Opus is the most accurate.
+
+```bash
+python evaluate.py                        # regex baseline (free)
+python evaluate.py --parser both --save   # regex vs AI side by side
+python main.py --reparse --parser ai      # re-clean the whole history with the AI parser
+```
+
+`evaluate.py` saves the AI answers in `evaluation/ai_answers.json`, so a
+re-run of the scores is free and needs no API key.
+
+## Example
 
 From a post like:
 
 > להשכרה בתל אביב! דירת 3 חדרים ברחוב דיזנגוף 120, 70 מ״ר, קומה 3 עם מעלית. מחיר: 7,800 ש״ח. כניסה ב-1.11. ללא תיווך. לפרטים: 054-1234567
 
-it produces:
+the pipeline produces:
 
 | price | rooms | size_sqm | floor | city | street | house_number | phone | entry_date | broker | features |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -40,7 +119,8 @@ Yad2 search ─────► (as scraped,  Yad2's own fields  (clean fields)
 | Table | What's in it |
 |---|---|
 | `raw_posts` | Every post exactly as scraped, with its `site` (`facebook` or `yad2`), Yad2's original JSON in `data`, and when it was first and last seen |
-| `apartments` | The clean details parsed from each post |
+| `apartments` | The clean details parsed from each post, and which parser made them |
+| `ai_extractions` | Every answer the AI model gave, by prompt version and model (the cache) |
 | `scrape_runs` | When each run happened, how many posts it found and how many were new |
 | `alert_filters`, `sent_alerts` | Each Telegram chat's search, and which apartments were already sent to it |
 
@@ -164,7 +244,10 @@ Posts include phone numbers, so to keep the bot to yourself, set
 | `facebook_data.py` | Collects post text and photo links from a Facebook group with Selenium |
 | `yad2_data.py` | Collects Yad2 listings from the JSON inside each results page, and copies their fields into apartments |
 | `data_cleaner.py` | Stage 1: turns posts (text + images) into apartment records |
-| `apartment_parser.py` | Extracts each field (price, rooms, floor...) from Hebrew text |
+| `apartment_parser.py` | The regex parser: extracts each field (price, rooms, floor...) from Hebrew text |
+| `ai_parser.py` | The AI parser: the same fields with Claude, schema-constrained, validated and cached |
+| `evaluate.py` | Scores a parser field by field against the hand-checked posts |
+| `scripts/make_golden_set.py` | Picks the posts for the answer key from the database |
 | `reference_data/` | Lists of Tel Aviv streets and neighborhoods used to recognize places in posts |
 | `image_reader.py` | OCR for images, with a fix for numbers Hebrew OCR gets wrong |
 | `sample_data/` | Sample posts and flyer images to run without Facebook |
@@ -184,6 +267,9 @@ brew install tesseract tesseract-lang
 To save to Neon, copy `.env.example` to `.env` and paste your Neon connection
 string after `DATABASE_URL=`. `.env` is ignored by git, so the password stays
 on your computer. Without it, data goes to `output/apartments.db`.
+
+For the AI parser, also add `ANTHROPIC_API_KEY=` (from platform.claude.com) to
+`.env`. Without it everything else works with the regex parser.
 
 ## Run
 
@@ -215,6 +301,8 @@ python main.py --yad2-only                   # collect just the Yad2 searches in
 python main.py --yad2-search <search-url>    # collect just this one Yad2 search
 python main.py --posts output/raw_posts.json # load posts collected earlier
 python main.py --reparse                     # re-clean every post in the database
+python main.py --reparse --parser ai         # the same with the AI parser (set PARSER=ai in .env to make it the default)
+python evaluate.py --parser both             # score regex vs AI on the hand-checked posts
 python main.py --quality                     # data quality report: duplicates, missing fields, odd values
 python main.py --stats                       # typical rents by rooms, neighborhood, broker and day
 python main.py --alerts                      # send Telegram alerts now, without scraping
@@ -258,6 +346,8 @@ goes to the cloud database, so everything after collection can run anywhere.
 6. Price statistics and a dashboard ✅
 7. Telegram alerts for new posts that match a search ✅
 8. A second source (Yad2), matched against Facebook to remove duplicates ✅
+9. AI extraction with Claude, evaluated against the regex parser ✅
+10. Next: a hybrid that takes each field from whichever parser scores higher, and Telegram rental channels as a third source
 
 Note: automated collection of data is restricted by Facebook's and Yad2's terms of
 service. This project is for learning and personal research, keeps runs
