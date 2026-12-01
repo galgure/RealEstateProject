@@ -113,6 +113,20 @@ sent_alerts = Table(
     Column("sent_at", DateTime(timezone=True), nullable=False),
 )
 
+# Written by `python main.py --train-model` (rent_model.py): each apartment's rent as
+# predicted by a model that never saw it, and how much cheaper the real price is.
+# The whole table is replaced on every training run.
+rent_predictions = Table(
+    "rent_predictions", metadata,
+    Column("post_id", String, ForeignKey("raw_posts.post_id"), primary_key=True),
+    Column("price", Integer),
+    Column("predicted_price", Integer),
+    Column("good_find_score", Float),  # 0.2 = 20% below the predicted rent; negative = more expensive
+    Column("good_find", Boolean),
+    Column("model", String),
+    Column("predicted_at", DateTime(timezone=True), nullable=False),
+)
+
 APARTMENT_FIELDS = [column.name for column in apartments.columns if column.name not in ("post_id", "parsed_at")]
 
 
@@ -279,6 +293,28 @@ def delete_apartments(engine, post_ids):
         return 0
     with engine.begin() as connection:
         return connection.execute(apartments.delete().where(apartments.c.post_id.in_(post_ids))).rowcount
+
+
+def save_rent_predictions(engine, predictions, model_name):
+    """Replace the rent_predictions table with these predictions (a DataFrame from rent_model.train)."""
+    at = now()
+    rows = [
+        {
+            "post_id": str(row.post_id),
+            "price": int(row.price),
+            "predicted_price": int(row.predicted_price),
+            "good_find_score": float(row.good_find_score),
+            "good_find": bool(row.good_find),
+            "model": model_name,
+            "predicted_at": at,
+        }
+        for row in predictions.itertuples()
+    ]
+    with engine.begin() as connection:
+        connection.execute(rent_predictions.delete())
+        if rows:
+            connection.execute(rent_predictions.insert(), rows)
+    return len(rows)
 
 
 def load_raw_posts(engine):
