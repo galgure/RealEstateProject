@@ -117,11 +117,14 @@ def ai_answer_function(model=None, client=None, cache_file=AI_CACHE_FILE):
         return apartment.to_dict()
 
     def save_cache():
-        if ai.new_answers:
+        # Write the file whenever the cache holds answers it doesn't have yet. (prefetch() hands its
+        # new answers to this function already taken, so count the cache instead of new_answers.)
+        on_disk = json.loads(cache_file.read_text(encoding="utf-8")) if cache_file.exists() else {}
+        if len(ai.cache) > len(on_disk):
             cache_file.parent.mkdir(parents=True, exist_ok=True)
             cache_file.write_text(json.dumps(dict(sorted(ai.cache.items())), ensure_ascii=False, indent=1),
                                   encoding="utf-8")
-            ai.take_new_answers()
+        ai.take_new_answers()
 
     answer.prefetch = lambda posts: ai.prefetch(
         [(post.get("post_id"), post.get("text", ""), post.get("image_text", "")) for post in posts

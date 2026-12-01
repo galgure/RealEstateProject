@@ -17,7 +17,7 @@ schema-constrained output.
 
 - **Ingestion:** Selenium scraper for Facebook groups and a Yad2 collector, scheduled 3 times a day with launchd, incremental (only new posts are processed).
 - **Raw and clean layers:** every post is kept as scraped, so any parser change re-processes the full history (`--reparse`) without scraping again.
-- **LLM extraction with evaluation:** Claude reads each post into a fixed JSON schema; answers are validated, cached by prompt version and model, and scored against a 100-post answer key next to the regex baseline ([see below](#regex-vs-ai-extraction)).
+- **LLM extraction with evaluation:** Claude reads each post into a fixed JSON schema; answers are validated, cached by prompt version and model, and scored against a hand-labeled 100-post answer key: **95% of fields right vs. 83% for the regex baseline, with 5x fewer wrong values** ([see below](#regex-vs-ai-extraction)).
 - **SQL modeling:** views for deduplication across groups and sources, data quality checks and median rents (window functions, portable between SQLite and PostgreSQL).
 - **Serving:** Streamlit dashboard and a Telegram bot that alerts on new matching apartments.
 - **Engineering:** 130+ pytest tests on GitHub Actions against SQLite and a real PostgreSQL service; secrets only in a git-ignored `.env`.
@@ -56,7 +56,29 @@ skipped). The correct value of every field was written by reading each post;
 
 **Results** ([`evaluate.py`](evaluate.py), full output in [`evaluation/results.md`](evaluation/results.md)):
 
-Regex baseline: **83% of fields right** (street 65%, features 62%, listing type 78%). The AI columns are filled in after the first paid run.
+| field | regex | Claude Opus 5.5 | Claude Haiku 5.5 |
+|---|---|---|---|
+| listing type (apartment / room / sublet / not a listing) | 78% | **96%** | 95% |
+| price | 96% | **98%** | **98%** |
+| rooms | 89% | **97%** | 94% |
+| size (m²) | 84% | **98%** | **98%** |
+| floor | 90% | **98%** | 94% |
+| city | 88% | **94%** | 87% |
+| neighborhood | 85% | **93%** | 89% |
+| street | 65% | **93%** | 92% |
+| house number | 89% | **98%** | **98%** |
+| entry date | 83% | **97%** | **97%** |
+| broker | 87% | **98%** | **98%** |
+| features (parking, balcony...) | 62% | **84%** | 78% |
+| **all fields** | **83%** | **95%** | **93%** |
+| wrong values (worse than missing) | 106 | **22** | 46 |
+| cost for the 100 posts | free | $0.49 | $0.02 |
+
+The AI cuts wrong values by 4-5x: the regex parser confused rooms in shared
+flats with whole apartments, took the balcony size as the apartment size, and
+picked up the agency's office address as the street. The small model
+(Haiku) gets most of the gain for about 1/25 of the price, so it is the
+practical choice for the scheduled runs; Opus is the most accurate.
 
 ```bash
 python evaluate.py                        # regex baseline (free)
@@ -64,8 +86,8 @@ python evaluate.py --parser both --save   # regex vs AI side by side
 python main.py --reparse --parser ai      # re-clean the whole history with the AI parser
 ```
 
-The AI answers for the test set are committed in `evaluation/ai_answers.json`,
-so anyone can reproduce the scores without an API key.
+`evaluate.py` saves the AI answers in `evaluation/ai_answers.json`, so a
+re-run of the scores is free and needs no API key.
 
 ## Example
 

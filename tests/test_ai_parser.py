@@ -178,3 +178,17 @@ def test_golden_set_is_complete_and_has_no_phone_numbers():
     for post in golden:
         assert set(post["expected"]) <= set(evaluate.FIELDS)
         assert not PHONE.search(post["text"] + post["image_text"]), post["post_id"]
+
+
+def test_evaluate_saves_ai_answers_so_a_rerun_is_free(tmp_path):
+    cache_file = tmp_path / "ai_answers.json"
+    golden = [{"post_id": "a", "text": POST, "image_text": "", "expected": ANSWER}]
+    answer = evaluate.ai_answer_function(client=FakeClient(ANSWER), cache_file=cache_file)
+    answer.prefetch(golden)
+    evaluate.evaluate(golden, answer)
+    answer.save_cache()
+    assert len(json.loads(cache_file.read_text(encoding="utf-8"))) == 1
+
+    again = evaluate.ai_answer_function(client=FakeClient(), cache_file=cache_file)  # no answers: any call would fail
+    counts, _ = evaluate.evaluate(golden, again)
+    assert counts["price"]["correct"] == 1
