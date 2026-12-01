@@ -16,6 +16,7 @@ From the terminal you can also run:
     python main.py --reparse                                     # re-clean every post in the database
     python main.py --quality                                     # data quality report (duplicates, missing fields, odd values)
     python main.py --stats                                       # typical rents by rooms, neighborhood, broker and day
+    python main.py --train-model                                 # train the rent prediction model and find good deals
     python main.py --alerts                                      # send Telegram alerts now, without scraping
     python main.py --bot                                         # answer the Telegram bot right away (Ctrl+C stops)
 
@@ -32,6 +33,7 @@ from pathlib import Path
 
 import alerts
 import database
+import rent_model
 import yad2_data
 from data_cleaner import clean_apartments_data, load_posts, save_to_csv, save_to_json
 
@@ -71,6 +73,8 @@ def main():
                         help="Print a data quality report from the SQL views and exit")
     parser.add_argument("--stats", action="store_true",
                         help="Print rent statistics from the SQL views and exit")
+    parser.add_argument("--train-model", action="store_true",
+                        help="Train and compare rent prediction models, save good-find scores, then exit")
     parser.add_argument("--alerts", action="store_true",
                         help="Read the Telegram bot's messages and send matching apartments, then exit")
     parser.add_argument("--bot", action="store_true",
@@ -87,6 +91,10 @@ def main():
 
     if args.stats:
         print_rent_statistics(engine)
+        return
+
+    if args.train_model:
+        rent_model.run(engine)
         return
 
     if args.alerts:

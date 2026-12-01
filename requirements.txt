@@ -18,5 +18,9 @@ requests>=2.31
 # Dashboard
 streamlit>=1.50
 
+# Rent prediction model (python main.py --train-model)
+scikit-learn>=1.5
+pandas>=2.0
+
 # Tests
 pytest>=8.0
