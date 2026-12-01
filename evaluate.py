@@ -62,10 +62,21 @@ def normalize(field, value):
     if field in ("price", "size_sqm", "floor", "house_number"):
         return int(value)
     if field == "entry_date":
-        return _clean_text(value).replace(".", "/").lstrip("0")
+        return _date(_clean_text(value))
     if field == "broker":
         return bool(value)
     return _clean_text(value)
+
+
+def _date(text):
+    """"01/12/26", "1.12.2026" and "1/12/2026" are the same date."""
+    parts = text.replace(".", "/").split("/")
+    if not all(part.isdigit() for part in parts):
+        return text
+    numbers = [int(part) for part in parts]
+    if len(numbers) == 3 and numbers[2] < 100:
+        numbers[2] += 2000
+    return "/".join(str(number) for number in numbers)
 
 
 def score_field(expected, got):
@@ -87,8 +98,6 @@ def regex_answer(post):
         from data_cleaner import merge
         image_result = parse_apartment(image_text, source="image")
         apartment = merge(apartment, image_result) if text.strip() else image_result
-    if not apartment.has_core_details():
-        return {"listing_type": "not_a_listing"}
     return apartment.to_dict()
 
 
@@ -100,8 +109,10 @@ def ai_answer_function(model=None, client=None, cache_file=AI_CACHE_FILE):
     ai = AiExtractor(client=client, model=model, cache=cache)
 
     def answer(post):
+        if is_seeker_post(post.get("text", "")):  # the pipeline drops these before asking the model, too
+            return {"listing_type": "not_a_listing"}
         apartment = ai.extract(post.get("text", ""), post.get("image_text", ""), post_id=post.get("post_id"))
-        if apartment is None or not apartment.has_core_details():
+        if apartment is None:
             return {"listing_type": "not_a_listing"}
         return apartment.to_dict()
 
@@ -187,10 +198,16 @@ def worse_posts(details_a, details_b):
     return found
 
 
+def short_name(model):
+    """claude-opus-5-5 -> opus-5-5, so the table columns stay narrow."""
+    return model.removeprefix("claude-")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Score the parsers on the hand-checked posts in tests/golden_posts.json")
     parser.add_argument("--parser", choices=["regex", "ai", "both"], default="regex")
-    parser.add_argument("--model", help="Claude model for the AI parser (default: AI_MODEL in .env, or claude-opus-5-5)")
+    parser.add_argument("--model", help="Claude model(s) for the AI parser, comma-separated to compare several "
+                                        "(default: AI_MODEL in .env, or claude-opus-5-5)")
     parser.add_argument("--golden", default=str(GOLDEN_FILE), help="The answer key file")
     parser.add_argument("--save", action="store_true", help=f"Also write the results to {RESULTS_FILE.relative_to(ROOT)}")
     args = parser.parse_args()
@@ -199,33 +216,38 @@ def main():
     listings = sum(post["expected"].get("listing_type") != "not_a_listing" for post in golden)
     print(f"{len(golden)} hand-checked posts ({listings} listings, {len(golden) - listings} not listings)\n")
 
-    results = {}
+    results, costs = {}, []
     if args.parser in ("regex", "both"):
         results["regex"] = evaluate(golden, regex_answer)
     if args.parser in ("ai", "both"):
-        ai = ai_answer_function(model=args.model)
-        ai.prefetch(golden)
-        results["AI"] = evaluate(golden, ai)
-        ai.save_cache()
-        print(ai.extractor.cost_summary() + "\n")
+        models = [model.strip() for model in (args.model or "").split(",") if model.strip()] or [None]
+        for model in models:
+            ai = ai_answer_function(model=model)
+            ai.prefetch(golden)
+            results[short_name(ai.extractor.model)] = evaluate(golden, ai)
+            ai.save_cache()
+            costs.append(ai.extractor.cost_summary())
+            print(costs[-1] + "\n")
 
     report = [f"# Parser evaluation, {date.today():%Y-%m-%d}", "",
-              f"{len(golden)} hand-checked posts ({listings} listings). Accuracy = share of fields exactly right; "
-              "a wrong value counts worse than a missing one in the 'wrong values' row.", ""]
+              f"{len(golden)} hand-checked posts ({listings} listings, {len(golden) - listings} not listings). "
+              "Accuracy = share of fields exactly right, where \"the post doesn't say\" is also an answer. "
+              "'wrong values' counts values that are there but wrong (worse than missing: they spoil the statistics).", ""]
     for name, (counts, _) in results.items():
         print(format_table(name, counts) + "\n")
         report += [f"## {name}", "", "```", format_table(name, counts), "```", ""]
-    if len(results) == 2:
+    if len(results) > 1:
         comparison = format_comparison(results)
         print(comparison + "\n")
-        mistakes = worse_posts(results["regex"][1], results["AI"][1])
-        print(f"Fields the AI got wrong but regex got right: {len(mistakes)}")
-        for line in mistakes:
-            print("  " + line)
-        report += ["## Side by side", "", "```", comparison, "```", "",
-                   f"## Where the AI did worse than regex ({len(mistakes)})", ""] + [f"- {line}" for line in mistakes]
-        if "AI" in results:
-            report += ["", f"Model: {ai.extractor.model}"]
+        report += ["## Side by side", "", "```", comparison, "```", ""] + [f"- {cost}" for cost in costs] + [""]
+        if "regex" in results:
+            for name in [name for name in results if name != "regex"]:
+                mistakes = worse_posts(results["regex"][1], results[name][1])
+                print(f"Fields {name} got wrong but regex got right: {len(mistakes)}")
+                for line in mistakes:
+                    print("  " + line)
+                report += [f"## Where {name} did worse than regex ({len(mistakes)})", ""] + \
+                          [f"- {line}" for line in mistakes] + [""]
     if args.save:
         RESULTS_FILE.parent.mkdir(parents=True, exist_ok=True)
         RESULTS_FILE.write_text("\n".join(report) + "\n", encoding="utf-8")

@@ -42,6 +42,10 @@ DEFAULT_MODEL = "claude-opus-5-5"
 # Models that can hand a refused request to another model on the server ("fallbacks").
 MODELS_WITH_FALLBACKS = ("claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5", "claude-fable-5-2", "claude-fable-5-1")
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
+# Dollars per million tokens (input, cached input, output), to print what a run cost. Check the current
+# prices at https://platform.claude.com/docs/en/about-claude/pricing
+PRICES = {"claude-opus-5-5": (4.00, 0.20, 20.00), "claude-sonnet-5-5": (2.00, 0.10, 10.00),
+          "claude-haiku-5-5": (0.10, 0.01, 0.50)}
 
 LISTING_TYPES = ["apartment", "room", "sublet", "not_a_listing"]
 FEATURES = list(FEATURE_KEYWORDS)
@@ -80,22 +84,23 @@ SYSTEM_PROMPT = f"""You read Hebrew posts from Israeli apartment-for-rent groups
 Answer only with the JSON the schema asks for. Use null whenever the post does not say. "Not said" is a correct answer: never guess a value that isn't in the post.
 
 Fields:
-- listing_type: "apartment" for a whole apartment for rent (long term). "room" for one or more rooms in a shared flat (דירת שותפים, מחפשים שותף/ה, מתפנה חדר). "sublet" for a short-term rental (סאבלט). "not_a_listing" for anything else: people looking for a flat (מחפש/ת דירה), items for sale, apartments for sale, questions, ads for services.
+- listing_type: "apartment" for a whole apartment or house for rent (long term), also when it "suits roommates". "room" for a room in a shared flat (מחפשים שותף/ה, מתפנה חדר). "sublet" for a short-term rental or handing over a flat or room for a few weeks or months (סאבלט). "not_a_listing" for anything else: people looking for a flat (מחפש/ת דירה), apartments for sale (למכירה), ads for services, questions. A post asking the reader "מחפשים דירה?" is still a listing.
 - price: the monthly rent of the whole unit being offered, in shekels, as an integer.
   * A date is never a price. In "כניסה 1.11.2026" the 2026 is a year.
   * If the post gives a price per roommate (3000 לשותף), the whole rent is NOT said unless the post also gives it. For listing_type "room", price is the rent of the room.
   * Prices like "7.5 אלף" or "7,500" are 7500. Ignore phone numbers, sizes, deposits (פיקדון), arnona, va'ad bayit and broker fees.
-  * If there are several apartments with different prices in one post, use the first one.
-- rooms: number of rooms (half rooms allowed: 2.5). "שני חדרים" is 2, "חדר וחצי" is 1.5, a studio (סטודיו) or יחידת דיור with no room count is 1. A time like "עד 20" is not a room count.
+  * If there are several apartments or rooms with different prices in one post, use the first one.
+  * For a sublet priced per night or for the whole stay, the monthly rent is not said (null).
+- rooms: number of rooms of the unit offered (half rooms allowed: 2.5). For listing_type "room", null. "שני חדרים" is 2, "חדר וחצי" is 1.5, a studio (סטודיו) or יחידת דיור with no room count is 1. A time like "עד 20" is not a room count.
 - size_sqm: the size of the apartment itself in square meters. Not the balcony, garden, roof or storage room size, and not a distance ("50 מטר מהים").
-- floor: the floor number. "קרקע" is 0. Negative for basements. If the post only says "קומה אחרונה" or "גבוהה", null.
-- city: the city, in Hebrew, written in full ("תל אביב", not ת"א). Jaffa (יפו) counts as "תל אביב". If the post doesn't name a city but names a Tel Aviv neighborhood or a well-known Tel Aviv street together with a Tel Aviv context, use "תל אביב". A street named after a city ("רחוב ירושלים", "שדרות ירושלים") is not the city.
+- floor: the floor number. "קרקע" and "פרטר" are 0. Below ground is -1. If the post only says "קומה אחרונה" or "גבוהה", null.
+- city: the city, in Hebrew, written in full ("תל אביב", not ת"א). Jaffa (יפו) counts as "תל אביב". Only when the post names the city, or names a Tel Aviv neighborhood (then "תל אביב"). A street alone is not enough, and a street named after a city ("רחוב ירושלים") is not the city. For a moshav or village, its name. The address of a broker's office is not the apartment's.
 - neighborhood: the neighborhood of the apartment. Prefer these names when one fits: {", ".join(NEIGHBORHOOD_NAMES)}. Otherwise write the name as it appears in the post, without extra words. Don't infer a neighborhood from the street.
 - street: the street of the apartment only, without the word רחוב and without prefixes like ב/ל ("בדיזנגוף" is "דיזנגוף"). Ignore streets mentioned as nearby ("קרוב לאבן גבירול", "דקה מרוטשילד").
 - house_number: the building number on that street, if given.
 - entry_date: when the tenant can move in. "immediate" for כניסה מיידית / מיד. Otherwise the date as day/month or day/month/year with slashes, as written (1.11 is "1/11"). A month name alone ("כניסה בנובמבר") is "11". null if not said.
 - broker: true if the post is by a real-estate agent or agency (תיווך, מתווך, דמי תיווך, an agency or a "בבלעדיות" signature, RE/MAX and similar). false if it says no broker (ללא תיווך, בלי תיווך, ישירות מבעל הדירה, מבעלים). null if it doesn't say.
-- features: only things the apartment has: parking (חניה), balcony (מרפסת), safe_room (ממ"ד), elevator (מעלית), furnished (מרוהטת), air_conditioning (מזגן), pets_allowed (בעלי חיים מותרים). Not things it lacks ("ללא מעלית").
+- features: only things the apartment has: parking (חניה, a private or building parking spot; a street parking permit "תו חניה" is not parking), balcony (מרפסת of the apartment itself, not a shared one or a utility balcony "מרפסת שירות"), safe_room (ממ"ד or ממ"ק), elevator (מעלית), furnished (מרוהטת, also partly furnished), air_conditioning (מזגן, מיזוג), pets_allowed (בעלי חיים מותרים). Not things it lacks ("ללא מעלית") and not things in the building's shelter.
 
 Examples:
 
@@ -113,7 +118,7 @@ Answer: {{"listing_type": "apartment", "price": 11500, "rooms": 4, "size_sqm": 9
 """
 
 # Israeli phone numbers (mobile and landline, with or without +972), e-mails and links.
-PHONE = re.compile(r"(?:\+972[\s-]?|\b0)(?:[23489]|5\d|7\d)[\s-]?\d{3}[\s-]?\d{4}\b")
+PHONE = re.compile(r"(?<!\d)(?:\+972[\s:-]?|0)(?:[23489]|5\d|7\d)[\s:-]?\d{3}[\s-]?\d{4}(?!\d)")
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
 LINK = re.compile(r"https?://\S+|www\.\S+")
 
@@ -200,6 +205,7 @@ class AiExtractor:
         self.failures = 0
         self.input_tokens = 0
         self.output_tokens = 0
+        self.cached_tokens = 0  # instruction tokens read from the API's prompt cache (about a tenth of the price)
         self._lock = threading.Lock()
 
     def _client(self):
@@ -210,7 +216,10 @@ class AiExtractor:
             except ImportError:
                 pass
             import anthropic  # imported here so the regex-only pipeline doesn't need it
-            self.client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment
+            try:
+                self.client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment
+            except Exception as error:
+                raise SystemExit(f"Can't start the Claude client: put ANTHROPIC_API_KEY=... in .env. ({error})") from error
         return self.client
 
     def ask_model(self, text):
@@ -225,6 +234,16 @@ class AiExtractor:
             output_config={"effort": self.effort, "format": {"type": "json_schema", "schema": OUTPUT_SCHEMA}},
         )
         client = self._client()
+        try:
+            return self._send(client, request)
+        except Exception as error:
+            # A missing or wrong key fails every post the same way, so stop right away with a clear message.
+            if type(error).__name__ in ("AuthenticationError", "PermissionDeniedError"):
+                raise SystemExit("The Claude API refused the key. Check the ANTHROPIC_API_KEY line in .env "
+                                 f"(and that the account has credit). Details: {error}") from error
+            raise
+
+    def _send(self, client, request):
         if self.model in MODELS_WITH_FALLBACKS:
             # If the model's safety check declines a post, another model answers it in the same call.
             response = client.beta.messages.create(betas=[FALLBACK_BETA], fallbacks="default", **request)
@@ -233,8 +252,8 @@ class AiExtractor:
         usage = getattr(response, "usage", None)
         with self._lock:
             self.calls += 1
-            self.input_tokens += sum(getattr(usage, name, 0) or 0 for name in (
-                "input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
+            self.input_tokens += sum(getattr(usage, name, 0) or 0 for name in ("input_tokens", "cache_creation_input_tokens"))
+            self.cached_tokens += getattr(usage, "cache_read_input_tokens", 0) or 0
             self.output_tokens += getattr(usage, "output_tokens", 0) or 0
         if response.stop_reason in ("refusal", "max_tokens"):
             raise ValueError(f"model stopped with {response.stop_reason}")
@@ -273,8 +292,15 @@ class AiExtractor:
         return apartment
 
     def cost_summary(self):
-        return (f"AI parser ({self.model}, prompt {PROMPT_VERSION}): {self.calls} paid calls, {self.failures} failed, "
-                f"{self.input_tokens:,} input and {self.output_tokens:,} output tokens")
+        summary = (f"AI parser ({self.model}, prompt {PROMPT_VERSION}): {self.calls} paid calls, {self.failures} failed, "
+                   f"{self.input_tokens + self.cached_tokens:,} input tokens ({self.cached_tokens:,} from the prompt cache), "
+                   f"{self.output_tokens:,} output tokens")
+        if self.model in PRICES and self.calls:
+            price_in, price_cached, price_out = PRICES[self.model]
+            dollars = (self.input_tokens * price_in + self.cached_tokens * price_cached
+                       + self.output_tokens * price_out) / 1_000_000
+            summary += f", about ${dollars:.2f}"
+        return summary
 
     def prefetch(self, posts, workers=8, save=None, save_every=25):
         """Ask the model about many posts at once (several calls in parallel), filling the cache.
@@ -301,7 +327,7 @@ class AiExtractor:
             except Exception as error:
                 with self._lock:
                     self.failures += 1
-                print(f"  post {post_id}: AI call failed ({type(error).__name__}: {error})")
+                    print(f"  post {post_id}: AI call failed ({type(error).__name__}: {error})", flush=True)
                 return post_id, key, None
 
         done = 0

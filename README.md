@@ -56,7 +56,7 @@ skipped). The correct value of every field was written by reading each post;
 
 **Results** ([`evaluate.py`](evaluate.py), full output in [`evaluation/results.md`](evaluation/results.md)):
 
-RESULTS_TABLE
+Regex baseline: **83% of fields right** (street 65%, features 62%, listing type 78%). The AI columns are filled in after the first paid run.
 
 ```bash
 python evaluate.py                        # regex baseline (free)

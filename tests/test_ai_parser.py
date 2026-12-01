@@ -105,6 +105,16 @@ def test_failed_call_falls_back_to_the_regex_parser():
     assert ai.failures == 1
 
 
+def test_a_wrong_api_key_stops_the_run_with_a_clear_message():
+    import pytest
+
+    class AuthenticationError(Exception):
+        pass
+
+    with pytest.raises(SystemExit, match="ANTHROPIC_API_KEY"):
+        AiExtractor(client=FakeClient(AuthenticationError("401"))).extract(POST)
+
+
 def test_refusal_falls_back_to_the_regex_parser():
     apartment = AiExtractor(client=FakeClient(ANSWER, stop_reason="refusal")).extract(POST)
     assert apartment.parser == "regex"
@@ -158,3 +168,13 @@ def test_regex_baseline_runs_on_a_golden_post():
     answer = evaluate.regex_answer({"text": POST})
     assert answer["price"] == 7500
     assert evaluate.regex_answer({"text": "מחפשת דירה בפלורנטין"}) == {"listing_type": "not_a_listing"}
+
+
+def test_golden_set_is_complete_and_has_no_phone_numbers():
+    from ai_parser import PHONE
+    golden = evaluate.load_golden()
+    assert len(golden) == 100
+    assert len({post["post_id"] for post in golden}) == 100
+    for post in golden:
+        assert set(post["expected"]) <= set(evaluate.FIELDS)
+        assert not PHONE.search(post["text"] + post["image_text"]), post["post_id"]
