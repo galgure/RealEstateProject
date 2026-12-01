@@ -105,14 +105,17 @@ def test_failed_call_falls_back_to_the_regex_parser():
     assert ai.failures == 1
 
 
-def test_a_wrong_api_key_stops_the_run_with_a_clear_message():
-    import pytest
-
+def test_a_wrong_api_key_switches_the_run_to_regex_after_one_try(capsys):
     class AuthenticationError(Exception):
         pass
 
-    with pytest.raises(SystemExit, match="ANTHROPIC_API_KEY"):
-        AiExtractor(client=FakeClient(AuthenticationError("401"))).extract(POST)
+    client = FakeClient(AuthenticationError("401"))
+    ai = AiExtractor(client=client)
+    first = ai.extract(POST)
+    second = ai.extract('דירת 2 חדרים 5000 ש"ח')
+    assert first.parser == second.parser == "regex"
+    assert len(client.messages.requests) == 1  # no more calls once the key was refused
+    assert "ANTHROPIC_API_KEY" in capsys.readouterr().out
 
 
 def test_refusal_falls_back_to_the_regex_parser():

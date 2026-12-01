@@ -205,6 +205,7 @@ class AiExtractor:
         self.failures = 0
         self.input_tokens = 0
         self.output_tokens = 0
+        self.disabled = False  # True after the API refused the key: the rest of the run uses regex
         self.cached_tokens = 0  # instruction tokens read from the API's prompt cache (about a tenth of the price)
         self._lock = threading.Lock()
 
@@ -216,10 +217,7 @@ class AiExtractor:
             except ImportError:
                 pass
             import anthropic  # imported here so the regex-only pipeline doesn't need it
-            try:
-                self.client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment
-            except Exception as error:
-                raise SystemExit(f"Can't start the Claude client: put ANTHROPIC_API_KEY=... in .env. ({error})") from error
+            self.client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment
         return self.client
 
     def ask_model(self, text):
@@ -237,10 +235,14 @@ class AiExtractor:
         try:
             return self._send(client, request)
         except Exception as error:
-            # A missing or wrong key fails every post the same way, so stop right away with a clear message.
+            # A missing, wrong or expired key fails every post the same way. Say so once and use the
+            # regex parser for the rest of the run, so a scheduled run still saves its apartments.
             if type(error).__name__ in ("AuthenticationError", "PermissionDeniedError"):
-                raise SystemExit("The Claude API refused the key. Check the ANTHROPIC_API_KEY line in .env "
-                                 f"(and that the account has credit). Details: {error}") from error
+                with self._lock:
+                    if not self.disabled:
+                        print("\n*** The Claude API refused the key: check ANTHROPIC_API_KEY in .env (expired? no "
+                              f"credit?). Using the regex parser for this run. Details: {error}\n", flush=True)
+                    self.disabled = True
             raise
 
     def _send(self, client, request):
@@ -268,15 +270,16 @@ class AiExtractor:
         model_text = post_text_for_model(text, image_text)
         key = cache_key(model_text, self.model)
         answer = self.cache.get(key)
+        if answer is None and self.disabled:
+            return self._regex(text, image_text)
         if answer is None:
             try:
                 answer = self.ask_model(model_text)
             except Exception as error:  # no key, no network, rate limit after retries, refusal...
                 self.failures += 1
-                print(f"AI extraction failed ({type(error).__name__}: {error}), using the regex parser for this post")
-                apartment = parse_apartment(f"{text}\n{image_text}".strip())
-                apartment.parser = "regex"
-                return apartment
+                if not self.disabled:
+                    print(f"AI extraction failed ({type(error).__name__}: {error}), using the regex parser for this post")
+                return self._regex(text, image_text)
             self.cache[key] = answer
             self.new_answers.append({"cache_key": key, "post_id": post_id, "prompt_version": PROMPT_VERSION,
                                      "model": self.model, "response": answer})
@@ -289,6 +292,12 @@ class AiExtractor:
         apartment.source = "text+image" if (image_text or "").strip() and (text or "").strip() else (
             "image" if (image_text or "").strip() else "text")
         apartment.parser = "ai"
+        return apartment
+
+    @staticmethod
+    def _regex(text, image_text):
+        apartment = parse_apartment(f"{text}\n{image_text}".strip())
+        apartment.parser = "regex"
         return apartment
 
     def cost_summary(self):
@@ -322,12 +331,15 @@ class AiExtractor:
 
         def ask(item):
             post_id, key, model_text = item
+            if self.disabled:
+                return post_id, key, None
             try:
                 return post_id, key, self.ask_model(model_text)
             except Exception as error:
                 with self._lock:
                     self.failures += 1
-                    print(f"  post {post_id}: AI call failed ({type(error).__name__}: {error})", flush=True)
+                    if not self.disabled:
+                        print(f"  post {post_id}: AI call failed ({type(error).__name__}: {error})", flush=True)
                 return post_id, key, None
 
         done = 0
