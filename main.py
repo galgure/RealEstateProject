@@ -123,9 +123,11 @@ def main():
         print(f"No groups in {GROUPS_FILE} or searches in {YAD2_FILE}, using {args.posts}")
         batches = [(args.posts, load_posts(args.posts), None, None)]
 
-    all_posts, all_apartments = [], []
+    all_posts, all_apartments, errors = [], [], set()
     for source, posts, error, caught_up in batches:
         apartments = process(engine, source, posts, error, is_group=scraping, caught_up=caught_up)
+        if error:
+            errors.add(error)
         all_posts.extend(posts)
         all_apartments.extend(apartments)
 
@@ -133,6 +135,9 @@ def main():
         save_to_json(all_posts, RAW_POSTS_JSON)
     export(all_apartments)
     alerts.run_once(engine)
+    logged_out = [error for error in errors if error.startswith("Facebook logged out")]
+    if logged_out:
+        alerts.tell_owner(logged_out[0])
     print_summary(engine)
 
 

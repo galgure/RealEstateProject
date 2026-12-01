@@ -18,6 +18,9 @@ Setup: create a bot with @BotFather in Telegram and put its token in `.env`:
 Optionally limit who can use the bot (the posts include phone numbers):
     TELEGRAM_ALLOWED_CHATS=111111111,222222222
 Send /start to your bot to see your chat id.
+Optionally get a warning when something needs you (like Facebook logging the
+scraper out); without it the warning goes to TELEGRAM_ALLOWED_CHATS:
+    TELEGRAM_OWNER_CHAT=111111111
 """
 
 import os
@@ -411,6 +414,26 @@ def run_once(engine):
         print(f"Alerts: {sent} apartment(s) sent")
     except Exception as error:  # a Telegram problem shouldn't fail the scrape, the data is already saved
         print(f"Alerts failed: {error}")
+
+
+def owner_chats():
+    """Who gets the warnings about the scraper itself: TELEGRAM_OWNER_CHAT, else TELEGRAM_ALLOWED_CHATS."""
+    owner = os.environ.get("TELEGRAM_OWNER_CHAT", "").strip()
+    return {owner} if owner else (allowed_chats() or set())
+
+
+def tell_owner(text):
+    """Warn the bot's owner in Telegram that a scheduled run needs them. Never fails the run."""
+    telegram = telegram_from_env()
+    chats = owner_chats() if telegram else set()
+    if not chats:
+        print("No Telegram chat to warn (set TELEGRAM_OWNER_CHAT in .env to get these warnings).")
+        return
+    for chat_id in sorted(chats):
+        try:
+            telegram.send_message(chat_id, "⚠️ " + text)
+        except Exception as error:  # noqa: BLE001
+            print(f"Couldn't send the warning to Telegram: {error}")
 
 
 def run_bot(engine):

@@ -235,3 +235,21 @@ def test_yad2_alert_links_to_the_listing():
                  "price": 7800, "rooms": 3, "text": "דירה להשכרה"}
     assert alerts.post_link(apartment) == "https://www.yad2.co.il/realestate/item/abc123"
     assert "https://www.yad2.co.il/realestate/item/abc123" in alerts.format_alert(apartment)
+
+
+def test_the_owner_is_warned_when_facebook_logs_out(monkeypatch):
+    telegram = FakeTelegram()
+    monkeypatch.setattr(alerts, "telegram_from_env", lambda: telegram)
+    monkeypatch.setenv("TELEGRAM_ALLOWED_CHATS", "1, 2")
+    monkeypatch.setenv("TELEGRAM_OWNER_CHAT", "1")
+    alerts.tell_owner("Facebook logged out the scraper's Chrome profile.")
+    assert [chat for chat, _ in telegram.sent] == ["1"]
+
+
+def test_without_an_owner_chat_the_allowed_chats_are_warned(monkeypatch):
+    telegram = FakeTelegram()
+    monkeypatch.setattr(alerts, "telegram_from_env", lambda: telegram)
+    monkeypatch.setenv("TELEGRAM_ALLOWED_CHATS", "1, 2")
+    monkeypatch.delenv("TELEGRAM_OWNER_CHAT", raising=False)
+    alerts.tell_owner("Facebook logged out")
+    assert sorted(chat for chat, _ in telegram.sent) == ["1", "2"]

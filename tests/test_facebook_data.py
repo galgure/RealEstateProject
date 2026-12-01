@@ -180,3 +180,36 @@ def test_dead_chrome_is_reopened_and_the_group_retried(monkeypatch):
     url, posts, error, _ = results[0]
     assert error is None
     assert len(posts) == 3
+
+
+class LoggedOutDriver(DyingDriver):
+    """A Chrome whose saved profile Facebook logged out: no c_user cookie, the sign-in page instead."""
+
+    def __init__(self):
+        super().__init__(crash=False)
+        self.closed = False
+
+    @property
+    def page_source(self):
+        return "<html>Log in to Facebook</html>"
+
+    def get_cookie(self, name):
+        return None
+
+    def quit(self):
+        self.closed = True
+
+
+def test_a_logged_out_scheduled_run_skips_facebook_instead_of_crashing(monkeypatch, tmp_path):
+    monkeypatch.setattr(facebook_data.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(facebook_data, "LOGIN_PAGE", tmp_path / "login.html")
+    monkeypatch.setattr(facebook_data.sys.stdin, "isatty", lambda: False)
+    driver = LoggedOutDriver()
+    groups = ["https://www.facebook.com/groups/1/", "https://www.facebook.com/groups/2/"]
+
+    results = list(facebook_data.scrape_groups(groups, browser_factory=lambda: driver))
+
+    assert [url for url, *_ in results] == groups
+    assert all(posts == [] and error.startswith("Facebook logged out") for _, posts, error, _ in results)
+    assert driver.closed
+    assert "Log in" in (tmp_path / "login.html").read_text()

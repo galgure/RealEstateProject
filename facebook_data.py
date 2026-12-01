@@ -27,6 +27,9 @@ from bs4 import BeautifulSoup
 
 PROFILE_DIR = Path(__file__).resolve().parent / ".chrome_profile"  # holds your login, never commit it
 DEBUG_PAGE = Path(__file__).resolve().parent / "output" / "last_group_page.html"
+LOGIN_PAGE = Path(__file__).resolve().parent / "output" / "last_login_page.html"
+NOT_LOGGED_IN = ("Facebook logged out the scraper's Chrome profile. Run `python main.py` once by hand "
+                 "in the Terminal and log in again in the Chrome window it opens.")
 
 # Facebook marks the main text of a post with one of these attributes.
 MESSAGE_SELECTORS = [
@@ -172,18 +175,29 @@ def extract_posts_from_html(html):
     return posts
 
 
+class NotLoggedIn(RuntimeError):
+    """Facebook shows its sign-in page and nobody is at the keyboard to log in."""
+
+
 def wait_for_login(driver):
     """Make sure Facebook is logged in before opening a group.
 
     Facebook sets the "c_user" cookie only when you are logged in. Without it,
     a group shows just one or two preview posts.
+
+    Facebook logs the saved profile out every few weeks (or asks for a
+    security check). A scheduled run can't log in by itself, so it raises
+    NotLoggedIn and keeps a copy of the page Facebook showed in LOGIN_PAGE.
     """
     driver.get("https://www.facebook.com/")
     time.sleep(3)
     while not driver.get_cookie("c_user"):
         if not sys.stdin.isatty():
             # A scheduled run has nobody at the keyboard, so waiting would hang forever.
-            raise RuntimeError("Not logged in to Facebook. Run `python main.py` once by hand and log in.")
+            LOGIN_PAGE.parent.mkdir(exist_ok=True)
+            LOGIN_PAGE.write_text(driver.page_source, encoding="utf-8")
+            reason = " (Facebook asks for a security check)" if "checkpoint" in driver.current_url else ""
+            raise NotLoggedIn(NOT_LOGGED_IN + reason)
         input("\nLog in to Facebook in the Chrome window and finish any security checks.\n"
               "Take your time, Chrome stays open. When you see your Facebook feed, "
               "come back here and press Enter...")
@@ -247,17 +261,29 @@ def scrape_groups(group_urls, max_scrolls=10, known_ids=(), visited_groups=(), b
     fails, the error is reported and the next group still runs. If Chrome
     itself died (for example the Mac went to sleep), it is reopened and the
     group is tried once more. A group not in `visited_groups` is new, so it
-    gets at most FIRST_VISIT_SCROLLS scrolls.
+    gets at most FIRST_VISIT_SCROLLS scrolls. If Facebook is logged out on a
+    scheduled run, every group gets the NOT_LOGGED_IN error instead of the
+    whole run stopping, so the Yad2 searches and alerts still run.
     """
     browser_factory = browser_factory or open_browser
 
     def start_browser():
         print("Opening Chrome...")
         new_driver = browser_factory()
-        wait_for_login(new_driver)
+        try:
+            wait_for_login(new_driver)
+        except NotLoggedIn:
+            new_driver.quit()
+            raise
         return new_driver
 
-    driver = start_browser()
+    try:
+        driver = start_browser()
+    except NotLoggedIn as error:
+        print(f"\n{error}\nSkipping the Facebook groups this run.")
+        for group_url in group_urls:
+            yield group_url, [], str(error), None
+        return
     try:
         for number, group_url in enumerate(group_urls):
             if number > 0:
