@@ -10,13 +10,13 @@ Three tables:
                how many were new, and whether it failed.
 
 - ai_extractions: every answer the AI parser got from the model, by prompt version
-               and model, so nothing is paid for twice (see ai_parser.py).
+               and model, so nothing is paid for twice (see parsing/ai_parser.py).
 
-And two small tables for the Telegram alerts (see alerts.py):
+And two small tables for the Telegram alerts (see bot/alerts.py):
 - alert_filters: one row per Telegram chat: the search it set (max price, rooms...).
 - sent_alerts:   which apartment was already sent to which chat, so nothing is sent twice.
 
-On top of the tables, the SQL views in sql/views/ remove duplicate apartments
+On top of the tables, the SQL views in db/sql/views/ remove duplicate apartments
 and check data quality. They are rebuilt every time the database is opened.
 
 Where the data goes:
@@ -81,7 +81,7 @@ apartments = Table(
     Column("parsed_at", DateTime(timezone=True), nullable=False),
 )
 
-# Every answer the AI model gave (see ai_parser.py), so re-cleaning the same post with
+# Every answer the AI model gave (see parsing/ai_parser.py), so re-cleaning the same post with
 # the same instructions and model costs nothing. The key holds the prompt version, the
 # model and a fingerprint of the text, so a new prompt version asks the model again.
 ai_extractions = Table(
@@ -191,7 +191,7 @@ def add_missing_columns(engine):
 
 
 def create_views(engine):
-    """(Re)build the views from sql/views/: each file is one SELECT, named after the file.
+    """(Re)build the views from db/sql/views/: each file is one SELECT, named after the file.
 
     They are dropped and created again every time, so a change to a .sql file
     (or a new column in a table) is picked up on the next run.

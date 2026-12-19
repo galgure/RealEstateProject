@@ -66,12 +66,27 @@ brew install tesseract tesseract-lang   # OCR with Hebrew (Mac)
 
 python main.py          # runs on the sample posts in sample_data/ (no Facebook needed)
 python main.py --stats  # median rents by rooms, neighborhood and broker
-streamlit run dashboard.py
+streamlit run dashboard/app.py
 pytest
 ```
 
 Without a `.env` file everything runs locally on SQLite. To use PostgreSQL,
 copy `.env.example` to `.env` and set `DATABASE_URL`.
+
+## Project structure
+
+```
+main.py        runs the pipeline (all commands start here)
+scrapers/      collect posts: Facebook groups and Yad2
+parsing/       turn a post into an apartment: regex parser, LLM parser, OCR
+db/            database code and the SQL views
+analysis/      quality report, rent statistics, parser evaluation
+dashboard/     Streamlit dashboard
+bot/           Telegram alerts
+tests/         pytest tests for every stage
+```
+
+More detail on each file in [docs/DETAILS.md](docs/DETAILS.md#project-structure).
 
 ## Design decisions
 

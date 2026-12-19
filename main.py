@@ -5,7 +5,7 @@ Put the Facebook groups to collect in groups.txt and the Yad2 searches in
 yad2.txt, one link per line, and run this file. Without either file it runs on
 the sample posts instead.
 
-Every run saves the posts and apartments to a database (see database.py) and
+Every run saves the posts and apartments to a database (see db/database.py) and
 only cleans posts it hasn't seen before.
 
 From the terminal you can also run:
@@ -14,14 +14,14 @@ From the terminal you can also run:
     python main.py --yad2-search "https://www.yad2.co.il/realestate/rent?city=5000"  # just this Yad2 search
     python main.py --posts output/raw_posts.json                 # load posts you already collected
     python main.py --reparse                                     # re-clean every post in the database
-    python main.py --reparse --parser ai                         # re-clean every post with the AI model (ai_parser.py)
+    python main.py --reparse --parser ai                         # re-clean every post with the AI model (parsing/ai_parser.py)
     python main.py --quality                                     # data quality report (duplicates, missing fields, odd values)
     python main.py --stats                                       # typical rents by rooms, neighborhood, broker and day
     python main.py --alerts                                      # send Telegram alerts now, without scraping
     python main.py --bot                                         # answer the Telegram bot right away (Ctrl+C stops)
 
 After each run, new apartments that match someone's search are sent on Telegram
-(see alerts.py; needs TELEGRAM_BOT_TOKEN in .env).
+(see bot/alerts.py; needs TELEGRAM_BOT_TOKEN in .env).
 """
 
 import argparse
@@ -32,11 +32,12 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-import alerts
-import database
-from ai_parser import DEFAULT_MODEL as DEFAULT_AI_MODEL
-import yad2_data
-from data_cleaner import clean_apartments_data, load_posts, save_to_csv, save_to_json
+from analysis.reports import print_quality_report, print_rent_statistics
+from bot import alerts
+from db import database
+from parsing.ai_parser import DEFAULT_MODEL as DEFAULT_AI_MODEL
+from parsing.data_cleaner import clean_apartments_data, load_posts, save_to_csv, save_to_json
+from scrapers import yad2_data
 
 GROUPS_FILE = "groups.txt"
 YAD2_FILE = "yad2.txt"
@@ -154,7 +155,7 @@ def make_ai_extractor(engine, args):
     choice = args.parser or os.environ.get("PARSER", "").strip().lower() or "regex"
     if choice != "ai":
         return None
-    from ai_parser import PROMPT_VERSION, AiExtractor
+    from parsing.ai_parser import PROMPT_VERSION, AiExtractor
     ai = AiExtractor(model=args.model)
     ai.cache = database.load_ai_answers(engine, ai.model, PROMPT_VERSION)
     print(f"AI parser: model {ai.model}, prompt {PROMPT_VERSION}, {len(ai.cache)} answers in the cache")
@@ -163,8 +164,8 @@ def make_ai_extractor(engine, args):
 
 def prefetch_ai_answers(engine, ai, posts):
     """Ask the model about many posts in parallel before cleaning them one by one (much faster)."""
-    from apartment_parser import is_seeker_post
-    from data_cleaner import read_images
+    from parsing.apartment_parser import is_seeker_post
+    from parsing.data_cleaner import read_images
     batch = [(post["id"], post.get("text", ""), read_images(post)) for post in posts
              if post.get("site") != "yad2" and not is_seeker_post(post.get("text", ""))]
     ai.prefetch(batch, save=lambda answers: database.save_ai_answers(engine, answers))
@@ -186,7 +187,7 @@ def choose_sources(args):
 def collect(engine, groups, searches, args):
     """Facebook groups first, then Yad2 searches. Yields one (source, posts, error, caught_up) per link."""
     if groups:
-        from facebook_data import scrape_groups  # imported here so Selenium is only needed for scraping
+        from scrapers.facebook_data import scrape_groups  # imported here so Selenium is only needed for scraping
         print(f"Collecting from {len(groups)} Facebook group(s)")
         yield from scrape_groups(groups, max_scrolls=args.scrolls, known_ids=database.known_post_ids(engine),
                                  visited_groups=database.visited_groups(engine))
@@ -236,59 +237,6 @@ def print_summary(engine, ai=None):
     print(f"Database now holds {counts['raw_posts']} posts ({sites or 'none yet'}) and {counts['apartments']} "
           f"apartments ({counts['apartments_unique']} without duplicates) from {counts['scrape_runs']} runs.")
     print("--- Done ---")
-
-
-def print_quality_report(engine):
-    """Print what the quality views in sql/views/ found."""
-    counts = database.count_rows(engine)
-    print(f"\nDuplicates: {counts['apartments']} apartments, {counts['apartments_unique']} unique "
-          f"({counts['apartments'] - counts['apartments_unique']} were posted more than once)")
-
-    [coverage] = database.query_view(engine, "quality_field_coverage")
-    print("\nHow often each field was found:")
-    for column, value in coverage.items():
-        if column.endswith("_pct"):
-            print(f"  {column[:-4]:<13}{value or 0:>6}%")
-
-    issues = database.query_view(engine, "quality_issues")
-    print(f"\nValues that look wrong: {len(issues)}")
-    for issue in issues:
-        print(f"  post {issue['post_id']}: {issue['issue']} ({issue['value']})")
-
-    print("\nBy day (posts first seen, apartments found, % with a price):")
-    for day in sorted(database.query_view(engine, "quality_by_day"), key=lambda row: str(row["day"])):
-        print(f"  {day['day']}  {day['posts']:>4}  {day['apartments']:>4}  {day['price_found_pct'] or 0:>5}%")
-
-
-def _shekels(value):
-    return f"{int(value):,} ₪" if value is not None else "-"
-
-
-def print_rent_statistics(engine):
-    """Print the rent statistics views (sql/views/rent_*.sql). Prices are medians."""
-    base = database.query_view(engine, "rent_base")
-    print(f"\nBased on {len(base)} whole apartments with a price "
-          "(each counted once, rooms in shared flats, sublets and odd values left out).")
-
-    print("\nBy rooms (apartments, typical rent, average rent per m²):")
-    for row in sorted(database.query_view(engine, "rent_by_rooms"), key=lambda row: float(row["rooms"])):
-        print(f"  {float(row['rooms']):>4g} rooms  {row['listings']:>4}  {_shekels(row['median_price']):>9}"
-              f"  {_shekels(row['avg_price_per_sqm']):>7}")
-
-    print("\nBy neighborhood, most apartments first (apartments, typical rent, average rooms, rent per m²):")
-    neighborhoods = sorted(database.query_view(engine, "rent_by_neighborhood"), key=lambda row: -row["listings"])
-    for row in neighborhoods:
-        place = f"{row['neighborhood']}, {row['city'] or '?'}"
-        print(f"  {place:<28}{row['listings']:>4}  {_shekels(row['median_price']):>9}"
-              f"  {float(row['avg_rooms'] or 0):>4}  {_shekels(row['avg_price_per_sqm']):>7}")
-
-    print("\nBroker or not, by rooms (apartments, typical rent):")
-    for row in sorted(database.query_view(engine, "rent_by_broker"), key=lambda row: (float(row["rooms"]), row["broker"])):
-        print(f"  {float(row['rooms']):>4g} rooms  {row['broker']:<10}{row['listings']:>4}  {_shekels(row['median_price']):>9}")
-
-    print("\nBy day first posted (apartments, typical rent):")
-    for row in sorted(database.query_view(engine, "rent_by_day"), key=lambda row: str(row["day"])):
-        print(f"  {row['day']}  {row['listings']:>4}  {_shekels(row['median_price']):>9}")
 
 
 if __name__ == "__main__":

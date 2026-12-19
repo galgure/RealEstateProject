@@ -11,9 +11,9 @@ import csv
 import json
 from pathlib import Path
 
-from apartment_parser import Apartment, is_seeker_post, parse_apartment
-from image_reader import read_text_from_image
-from yad2_data import is_a_home, listing_to_apartment
+from parsing.apartment_parser import Apartment, is_seeker_post, parse_apartment
+from parsing.image_reader import read_text_from_image
+from scrapers.yad2_data import is_a_home, listing_to_apartment
 
 POST_SEPARATOR = "--- מודעה הבאה ---"
 

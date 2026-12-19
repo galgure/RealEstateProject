@@ -3,10 +3,10 @@
 import json
 from types import SimpleNamespace
 
-import database
-import evaluate
-from ai_parser import PROMPT_VERSION, AiExtractor, cache_key, mask_private_details, post_text_for_model, validate
-from data_cleaner import clean_apartments_data
+from db import database
+from analysis import evaluate
+from parsing.ai_parser import PROMPT_VERSION, AiExtractor, cache_key, mask_private_details, post_text_for_model, validate
+from parsing.data_cleaner import clean_apartments_data
 
 POST = 'להשכרה דירת 3 חדרים בפלורנטין, רחוב ויטל 5, כניסה 1.11.2026, 7,500 ש"ח. ללא תיווך. 054-1234567'
 
@@ -174,7 +174,7 @@ def test_regex_baseline_runs_on_a_golden_post():
 
 
 def test_golden_set_is_complete_and_has_no_phone_numbers():
-    from ai_parser import PHONE
+    from parsing.ai_parser import PHONE
     golden = evaluate.load_golden()
     assert len(golden) == 100
     assert len({post["post_id"] for post in golden}) == 100

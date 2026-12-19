@@ -1,19 +1,23 @@
 """
-Dashboard of Tel Aviv rents, built on the SQL views in sql/views/rent_*.sql.
+Dashboard of Tel Aviv rents, built on the SQL views in db/sql/views/rent_*.sql.
 
 Run it with:
-    streamlit run dashboard.py
+    streamlit run dashboard/app.py
 
 It reads the same database as main.py (Neon when DATABASE_URL is set in .env,
 otherwise the local SQLite file), so it shows whatever the pipeline has collected.
 """
+
+import sys
+from pathlib import Path
 
 import altair as alt
 import pandas as pd
 import streamlit as st
 from sqlalchemy import text
 
-import database
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # the project folder, so "db" can be imported
+from db import database  # noqa: E402
 
 # Columns that hold numbers. PostgreSQL returns some of them as Decimal, which charts can't plot.
 NUMBER_COLUMNS = ["price", "rooms", "size_sqm", "listings", "median_price", "avg_rooms", "avg_price_per_sqm"]

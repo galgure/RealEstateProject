@@ -25,8 +25,9 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup
 
-PROFILE_DIR = Path(__file__).resolve().parent / ".chrome_profile"  # holds your login, never commit it
-DEBUG_PAGE = Path(__file__).resolve().parent / "output" / "last_group_page.html"
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+PROFILE_DIR = PROJECT_DIR / ".chrome_profile"  # holds your login, never commit it
+DEBUG_PAGE = PROJECT_DIR / "output" / "last_group_page.html"
 
 # Facebook marks the main text of a post with one of these attributes.
 MESSAGE_SELECTORS = [

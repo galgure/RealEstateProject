@@ -2,9 +2,9 @@ import json
 
 import pytest
 
-import yad2_data
-from data_cleaner import clean_apartments_data
-from yad2_data import extract_listings_from_html, listing_to_apartment, page_url
+from scrapers import yad2_data
+from parsing.data_cleaner import clean_apartments_data
+from scrapers.yad2_data import extract_listings_from_html, listing_to_apartment, page_url
 
 # A trimmed-down copy of the JSON Yad2's Next.js pages carry. The listings sit
 # several levels deep, split into lists by kind of ad.
@@ -85,7 +85,7 @@ def test_page_links():
 
 
 def test_cleaner_uses_yad2_fields_and_skips_ocr(monkeypatch):
-    monkeypatch.setattr("data_cleaner.read_text_from_image", lambda image: pytest.fail("Yad2 photos aren't read"))
+    monkeypatch.setattr("parsing.data_cleaner.read_text_from_image", lambda image: pytest.fail("Yad2 photos aren't read"))
     posts = extract_listings_from_html(page(PAGE_DATA))
 
     [first, second] = clean_apartments_data(posts)

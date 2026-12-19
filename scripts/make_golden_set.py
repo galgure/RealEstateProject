@@ -21,9 +21,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import database  # noqa: E402
-from ai_parser import mask_private_details  # noqa: E402
-from data_cleaner import clean_post  # noqa: E402
+from db import database  # noqa: E402
+from parsing.ai_parser import mask_private_details  # noqa: E402
+from parsing.data_cleaner import clean_post  # noqa: E402
 
 OUTPUT = Path("output/golden_candidates.json")
 RANDOM_POSTS = 60

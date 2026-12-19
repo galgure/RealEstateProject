@@ -30,7 +30,7 @@ import re
 import threading
 from concurrent.futures import ThreadPoolExecutor
 
-from apartment_parser import (
+from parsing.apartment_parser import (
     FEATURE_KEYWORDS, MAX_RENT, MAX_ROOMS, MIN_RENT, TEL_AVIV_NEIGHBORHOODS, TEL_AVIV_STREETS,
     Apartment, normalize_text, parse_apartment, extract_phone,
 )
@@ -191,7 +191,7 @@ class AiExtractor:
     """Calls the model for one post at a time and remembers every answer.
 
     cache: any dict-like object, key -> raw JSON answer. main.py fills it from the
-    ai_extractions table; evaluate.py from a local file. New answers are added to
+    ai_extractions table; analysis/evaluate.py from a local file. New answers are added to
     it and also listed in `new_answers`, so the caller can save them.
     """
 

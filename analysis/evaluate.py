@@ -12,9 +12,9 @@ Each field of each post is counted as:
 - missing:  the post has the value but the parser gave nothing.
 
 Run:
-    python evaluate.py                       # the regex parser only (free, no API key)
-    python evaluate.py --parser ai           # the AI parser (needs ANTHROPIC_API_KEY in .env)
-    python evaluate.py --parser both --save  # both side by side, saved to evaluation/results.md
+    python analysis/evaluate.py                       # the regex parser only (free, no API key)
+    python analysis/evaluate.py --parser ai           # the AI parser (needs ANTHROPIC_API_KEY in .env)
+    python analysis/evaluate.py --parser both --save  # both side by side, saved to evaluation/results.md
 
 The AI answers are saved in evaluation/ai_answers.json, so running it again (or on
 GitHub, or on another computer) gives the same numbers without paying again.
@@ -22,12 +22,15 @@ GitHub, or on another computer) gives the same numbers without paying again.
 
 import argparse
 import json
+import sys
 from datetime import date
 from pathlib import Path
 
-from apartment_parser import is_seeker_post, normalize_text, parse_apartment
+ROOT = Path(__file__).resolve().parent.parent  # the project folder
+sys.path.insert(0, str(ROOT))  # so the imports below work when this file is run directly
 
-ROOT = Path(__file__).resolve().parent
+from parsing.apartment_parser import is_seeker_post, normalize_text, parse_apartment  # noqa: E402
+
 GOLDEN_FILE = ROOT / "tests" / "golden_posts.json"
 AI_CACHE_FILE = ROOT / "evaluation" / "ai_answers.json"
 RESULTS_FILE = ROOT / "evaluation" / "results.md"
@@ -95,7 +98,7 @@ def regex_answer(post):
         return {"listing_type": "not_a_listing"}
     apartment = parse_apartment(text)
     if image_text.strip():
-        from data_cleaner import merge
+        from parsing.data_cleaner import merge
         image_result = parse_apartment(image_text, source="image")
         apartment = merge(apartment, image_result) if text.strip() else image_result
     return apartment.to_dict()
@@ -103,7 +106,7 @@ def regex_answer(post):
 
 def ai_answer_function(model=None, client=None, cache_file=AI_CACHE_FILE):
     """A function that answers one golden post with the AI parser, using and filling the cache file."""
-    from ai_parser import AiExtractor
+    from parsing.ai_parser import AiExtractor
 
     cache = json.loads(cache_file.read_text(encoding="utf-8")) if cache_file.exists() else {}
     ai = AiExtractor(client=client, model=model, cache=cache)

@@ -33,12 +33,12 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from bs4 import BeautifulSoup
 
-from apartment_parser import (
+from parsing.apartment_parser import (
     FEATURE_KEYWORDS, TEL_AVIV_NEIGHBORHOODS, TEL_AVIV_STREETS, Apartment, extract_features, extract_listing_type,
     find_known_places,
 )
 
-DEBUG_PAGE = Path(__file__).resolve().parent / "output" / "last_yad2_page.html"
+DEBUG_PAGE = Path(__file__).resolve().parent.parent / "output" / "last_yad2_page.html"
 ITEM_LINK = "https://www.yad2.co.il/realestate/item/{token}"
 # Yad2 isn't sorted by date, so every run reads the first few pages of each search.
 PAGES_PER_SEARCH = 3
@@ -322,7 +322,7 @@ def scrape_searches(search_urls, pages=PAGES_PER_SEARCH, browser_factory=None):
     way. caught_up is None: Yad2 isn't sorted by date, so we can't tell.
     """
     if browser_factory is None:
-        from facebook_data import open_browser  # the same Chrome and profile as Facebook
+        from scrapers.facebook_data import open_browser  # the same Chrome and profile as Facebook
         browser_factory = open_browser
     print("Opening Chrome for Yad2...")
     driver = browser_factory()
