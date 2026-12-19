@@ -41,6 +41,13 @@ from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 LOCAL_DATABASE = "sqlite:///output/apartments.db"
 VIEWS_DIR = Path(__file__).parent / "sql" / "views"
 
+# The public dashboard (dashboard/app.py, deployed on Streamlit Community Cloud) logs in
+# to Neon as this read-only user. It may read only the summary views and two columns
+# of rent_base, never the tables with phone numbers and post texts.
+DASHBOARD_ROLE = "dashboard_reader"
+DASHBOARD_VIEWS = ["rent_by_rooms", "rent_by_neighborhood", "rent_by_broker", "rent_by_day"]
+DASHBOARD_BASE_COLUMNS = ["price", "first_posted_at"]
+
 metadata = MetaData()
 
 raw_posts = Table(
@@ -156,9 +163,15 @@ def database_url_from(url):
     return url
 
 
-def connect(url=None):
-    """Open the database and create the tables if they don't exist yet."""
+def connect(url=None, read_only=False):
+    """Open the database and create the tables if they don't exist yet.
+
+    read_only=True only opens it, without creating or changing anything: the
+    public dashboard uses it, because its database user may only read.
+    """
     url = url or database_url()
+    if read_only:
+        return create_engine(url, pool_pre_ping=True, pool_recycle=240)
     if url.startswith("sqlite:///"):
         os.makedirs(os.path.dirname(url[len("sqlite:///"):]) or ".", exist_ok=True)
     # Neon closes connections that sit idle for a few minutes (for example while
@@ -202,6 +215,28 @@ def create_views(engine):
         # (apartments_unique before quality_issues before rent_base before rent_by_rooms).
         for path in sorted(VIEWS_DIR.glob("*.sql")):
             connection.execute(text(f"CREATE VIEW {path.stem} AS\n{path.read_text(encoding='utf-8')}"))
+    grant_dashboard_access(engine)
+
+
+def grant_dashboard_access(engine):
+    """Let the dashboard's read-only user read the summary views again.
+
+    A dropped view loses its permissions, and the views are rebuilt on every run,
+    so the permissions are given again each time. Only on PostgreSQL, and only
+    when that user exists (it's created once by hand, see docs/DEPLOY.md).
+    """
+    if engine.dialect.name != "postgresql":
+        return
+    with engine.begin() as connection:
+        exists = connection.execute(
+            text("SELECT 1 FROM pg_roles WHERE rolname = :role"), {"role": DASHBOARD_ROLE}
+        ).first()
+        if not exists:
+            return
+        for view in DASHBOARD_VIEWS:
+            connection.execute(text(f"GRANT SELECT ON {view} TO {DASHBOARD_ROLE}"))
+        columns = ", ".join(DASHBOARD_BASE_COLUMNS)
+        connection.execute(text(f"GRANT SELECT ({columns}) ON rent_base TO {DASHBOARD_ROLE}"))
 
 
 def drop_views(engine):

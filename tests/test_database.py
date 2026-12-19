@@ -242,3 +242,22 @@ def test_delete_apartments_keeps_the_raw_post(engine):
     assert database.delete_apartments(engine, ["1"]) == 1
     assert database.count_rows(engine)["apartments"] == 0
     assert database.count_rows(engine)["raw_posts"] == 1
+
+
+def test_read_only_connect_changes_nothing(tmp_path):
+    # The dashboard opens the database read-only: no tables are created.
+    url = f"sqlite:///{tmp_path / 'new.db'}"
+    engine = database.connect(url, read_only=True)
+    with engine.connect() as connection:
+        tables = connection.exec_driver_sql("SELECT name FROM sqlite_master").fetchall()
+    assert tables == []
+    engine.dispose()
+
+
+def test_dashboard_reads_only_summary_columns(engine):
+    # The columns the dashboard loads from rent_base exist, and none of them is private.
+    import sqlalchemy
+    columns = ", ".join(database.DASHBOARD_BASE_COLUMNS)
+    with engine.connect() as connection:
+        connection.execute(sqlalchemy.text(f"SELECT {columns} FROM rent_base"))
+    assert not {"phone", "text"} & set(database.DASHBOARD_BASE_COLUMNS)
