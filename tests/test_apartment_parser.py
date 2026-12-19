@@ -1,6 +1,6 @@
 import pytest
 
-from apartment_parser import is_seeker_post, parse_apartment
+from parsing.apartment_parser import is_seeker_post, parse_apartment
 
 
 def test_full_text_post():

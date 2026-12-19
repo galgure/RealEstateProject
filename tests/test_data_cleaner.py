@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from data_cleaner import clean_apartments_data, load_posts, split_raw_posts
-from image_reader import read_text_from_image
+from parsing.data_cleaner import clean_apartments_data, load_posts, split_raw_posts
+from parsing.image_reader import read_text_from_image
 
 SAMPLE_POSTS = Path(__file__).resolve().parent.parent / "sample_data" / "sample_posts.json"
 
@@ -22,7 +22,7 @@ def test_raw_string_input_still_works():
 
 def test_text_only_sample_posts(monkeypatch):
     # Skip OCR here so this test runs even without Tesseract installed.
-    monkeypatch.setattr("data_cleaner.read_text_from_image", lambda image: "")
+    monkeypatch.setattr("parsing.data_cleaner.read_text_from_image", lambda image: "")
     posts = [post for post in load_posts(SAMPLE_POSTS) if not post["images"]]
     apartments = {apt["post_id"]: apt for apt in clean_apartments_data(posts)}
 

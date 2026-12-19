@@ -1,8 +1,8 @@
 import os
 from pathlib import Path
 
-import facebook_data
-from facebook_data import extract_posts_from_html
+from scrapers import facebook_data
+from scrapers.facebook_data import extract_posts_from_html
 
 # A trimmed-down copy of how a Facebook group feed is structured.
 GROUP_PAGE = """
@@ -73,7 +73,7 @@ def test_numbered_posts_include_photo_only_posts():
 
 
 def test_newest_first_adds_sorting_once():
-    from facebook_data import newest_first
+    from scrapers.facebook_data import newest_first
 
     assert newest_first("https://www.facebook.com/groups/123/") == \
         "https://www.facebook.com/groups/123/?sorting_setting=CHRONOLOGICAL"

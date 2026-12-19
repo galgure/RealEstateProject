@@ -26,9 +26,9 @@ from datetime import timedelta
 
 import requests
 
-import database
-from apartment_parser import FEATURE_KEYWORDS, KNOWN_CITIES, TEL_AVIV_NEIGHBORHOODS
-from yad2_data import item_link
+from db import database
+from parsing.apartment_parser import FEATURE_KEYWORDS, KNOWN_CITIES, TEL_AVIV_NEIGHBORHOODS
+from scrapers.yad2_data import item_link
 
 ALERT_WINDOW_DAYS = 2  # a new filter also gets the matches from the last 2 days
 MAX_ALERTS_PER_RUN = 10  # per chat, so a wide new filter doesn't send 80 messages at once

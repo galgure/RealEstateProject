@@ -15,14 +15,14 @@ doesn't care which one made a row (the `apartments.parser` column says).
 skipped). The correct value of every field was written by reading each post;
 `null` where the post doesn't say.
 
-**The AI parser** ([`ai_parser.py`](../ai_parser.py)):
+**The AI parser** ([`parsing/ai_parser.py`](../parsing/ai_parser.py)):
 
 1. *Instructions* that turn the regex parser's known mistakes into rules ("a date like 1.11.2026 is never a price", "a price per roommate is not the rent", "ignore streets mentioned as nearby"), plus four solved examples that are not in the test set.
 2. *Structured output:* the API is given a JSON schema, so every answer has exactly the expected fields and types.
 3. *Checks after the answer:* out-of-range values are dropped, place names are matched to reference lists, and the phone number comes from the regex (the model never sees it: phones, e-mails and links are masked before sending).
 4. *Caching and versioning:* every answer is stored in `ai_extractions` with its prompt version and model. Re-running costs nothing until the instructions change; if a call fails, that post falls back to the regex parser.
 
-**Results** ([`evaluate.py`](../evaluate.py), full output in [`evaluation/results.md`](../evaluation/results.md)):
+**Results** ([`analysis/evaluate.py`](../analysis/evaluate.py), full output in [`evaluation/results.md`](../evaluation/results.md)):
 
 | field | regex | Claude Opus 5.5 | Claude Haiku 5.5 |
 |---|---|---|---|
@@ -48,12 +48,12 @@ picked up the agency's office address as the street. The small model
 practical choice for the scheduled runs; Opus is the most accurate.
 
 ```bash
-python evaluate.py                        # regex baseline (free)
-python evaluate.py --parser both --save   # regex vs AI side by side
+python analysis/evaluate.py                        # regex baseline (free)
+python analysis/evaluate.py --parser both --save   # regex vs AI side by side
 python main.py --reparse --parser ai      # re-clean the whole history with the AI parser
 ```
 
-`evaluate.py` saves the AI answers in `evaluation/ai_answers.json`, so a
+`analysis/evaluate.py` saves the AI answers in `evaluation/ai_answers.json`, so a
 re-run of the scores is free and needs no API key.
 
 ## How the data is stored
@@ -85,7 +85,7 @@ Yad2 search ─────► (as scraped,  Yad2's own fields  (clean fields)
 
 The same apartment is often posted in several groups, or posted again a few
 days later with a new post id. Instead of deleting rows, SQL views in
-[`sql/views/`](../sql/views) build cleaned-up versions on top of the tables, so
+[`db/sql/views/`](../db/sql/views) build cleaned-up versions on top of the tables, so
 the raw data is never lost and the rules can be changed at any time:
 
 | View | What it shows |
@@ -102,7 +102,7 @@ python main.py --quality
 ```
 
 or query them directly in the Neon SQL Editor (`SELECT * FROM apartments_unique`).
-[`sql/checks/find_duplicates.sql`](../sql/checks/find_duplicates.sql) lists the
+[`db/sql/checks/find_duplicates.sql`](../db/sql/checks/find_duplicates.sql) lists the
 apartments that were posted more than once.
 
 ### Rent statistics (in SQL)
@@ -133,10 +133,10 @@ python main.py --stats
 ![Rent by neighborhood](dashboard-neighborhoods.png)
 
 ```bash
-streamlit run dashboard.py
+streamlit run dashboard/app.py
 ```
 
-[`dashboard.py`](../dashboard.py) is a [Streamlit](https://streamlit.io) page built
+[`dashboard/app.py`](../dashboard/app.py) is a [Streamlit](https://streamlit.io) page built
 on the rent views above: typical rent and rent per m² by number of rooms, rent
 by neighborhood, broker vs. no broker, and new apartments each day. It reads
 the same database as the pipeline, so it shows whatever has been collected.
@@ -188,24 +188,32 @@ Posts include phone numbers, so to keep the bot to yourself, set
 
 ## Project structure
 
+The folders follow the steps of the pipeline: collect, parse, store, analyze, show.
+
 | File | What it does |
 |---|---|
 | `main.py` | Runs the pipeline: collect posts, save them, clean the new ones, save the apartments |
-| `dashboard.py` | The Streamlit dashboard of rents |
-| `alerts.py` | The Telegram bot: reads people's searches and sends matching new apartments |
-| `database.py` | The database tables and saving/loading (PostgreSQL on Neon, or local SQLite) |
-| `sql/views/` | SQL views that remove duplicate apartments and check data quality |
-| `facebook_data.py` | Collects post text and photo links from a Facebook group with Selenium |
-| `yad2_data.py` | Collects Yad2 listings from the JSON inside each results page, and copies their fields into apartments |
-| `data_cleaner.py` | Stage 1: turns posts (text + images) into apartment records |
-| `apartment_parser.py` | The regex parser: extracts each field (price, rooms, floor...) from Hebrew text |
-| `ai_parser.py` | The AI parser: the same fields with Claude, schema-constrained, validated and cached |
-| `evaluate.py` | Scores a parser field by field against the hand-checked posts |
-| `scripts/make_golden_set.py` | Picks the posts for the answer key from the database |
-| `reference_data/` | Lists of Tel Aviv streets and neighborhoods used to recognize places in posts |
-| `image_reader.py` | OCR for images, with a fix for numbers Hebrew OCR gets wrong |
+| **`scrapers/`** | **Collecting the posts** |
+| `scrapers/facebook_data.py` | Collects post text and photo links from a Facebook group with Selenium |
+| `scrapers/yad2_data.py` | Collects Yad2 listings from the JSON inside each results page, and copies their fields into apartments |
+| **`parsing/`** | **Turning a post into an apartment record** |
+| `parsing/data_cleaner.py` | Stage 1: turns posts (text + images) into apartment records |
+| `parsing/apartment_parser.py` | The regex parser: extracts each field (price, rooms, floor...) from Hebrew text |
+| `parsing/ai_parser.py` | The AI parser: the same fields with Claude, schema-constrained, validated and cached |
+| `parsing/image_reader.py` | OCR for images, with a fix for numbers Hebrew OCR gets wrong |
+| `parsing/reference_data/` | Lists of Tel Aviv streets and neighborhoods used to recognize places in posts |
+| **`db/`** | **Storage** |
+| `db/database.py` | The database tables and saving/loading (PostgreSQL on Neon, or local SQLite) |
+| `db/sql/views/` | SQL views that remove duplicate apartments, check data quality and compute rent statistics |
+| **`analysis/`** | **Reports and measurements** |
+| `analysis/reports.py` | The data quality report (`--quality`) and rent statistics (`--stats`) |
+| `analysis/evaluate.py` | Scores a parser field by field against the hand-checked posts |
+| `evaluation/` | The saved scores and the cached AI answers |
+| **`dashboard/`** | `dashboard/app.py`: the Streamlit dashboard of rents |
+| **`bot/`** | `bot/alerts.py`: the Telegram bot that reads people's searches and sends matching new apartments |
+| `scripts/` | Mac schedule (`schedule_mac.sh`) and one-off helpers such as `make_golden_set.py` |
 | `sample_data/` | Sample posts and flyer images to run without Facebook |
-| `tests/` | Pytest tests for the parser and the cleaning stage |
+| `tests/` | Pytest tests for every stage |
 
 ## Setup
 
@@ -256,12 +264,12 @@ python main.py --yad2-search <search-url>    # collect just this one Yad2 search
 python main.py --posts output/raw_posts.json # load posts collected earlier
 python main.py --reparse                     # re-clean every post in the database
 python main.py --reparse --parser ai         # the same with the AI parser (set PARSER=ai in .env to make it the default)
-python evaluate.py --parser both             # score regex vs AI on the hand-checked posts
+python analysis/evaluate.py --parser both             # score regex vs AI on the hand-checked posts
 python main.py --quality                     # data quality report: duplicates, missing fields, odd values
 python main.py --stats                       # typical rents by rooms, neighborhood, broker and day
 python main.py --alerts                      # send Telegram alerts now, without scraping
 python main.py --bot                         # answer the Telegram bot right away (Ctrl+C stops)
-streamlit run dashboard.py                   # the dashboard, in the browser
+streamlit run dashboard/app.py                   # the dashboard, in the browser
 pytest                                       # run the tests
 ```
 

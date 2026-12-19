@@ -2,8 +2,8 @@ from datetime import timedelta
 
 import pytest
 
-import alerts
-import database
+from bot import alerts
+from db import database
 from tests.test_database import engine, save  # noqa: F401 (engine is a pytest fixture)
 
 

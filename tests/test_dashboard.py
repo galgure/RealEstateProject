@@ -11,7 +11,7 @@ def dashboard(engine, monkeypatch):  # noqa: F811
     monkeypatch.setenv("DATABASE_URL", engine.url.render_as_string(hide_password=False))
     st.cache_resource.clear()
     st.cache_data.clear()
-    yield AppTest.from_file("../dashboard.py", default_timeout=30)
+    yield AppTest.from_file("../dashboard/app.py", default_timeout=30)
     st.cache_resource.clear()
     st.cache_data.clear()
 

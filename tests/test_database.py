@@ -2,8 +2,8 @@ import os
 
 import pytest
 
-import database
-from data_cleaner import clean_apartments_data
+from db import database
+from parsing.data_cleaner import clean_apartments_data
 
 
 def database_urls():
@@ -108,7 +108,7 @@ def test_failed_group_is_recorded_and_others_still_run(engine):
 
 def test_image_text_is_read_once_and_reused(engine, monkeypatch):
     calls = []
-    monkeypatch.setattr("data_cleaner.read_text_from_image",
+    monkeypatch.setattr("parsing.data_cleaner.read_text_from_image",
                         lambda image: calls.append(image) or "דירת 2 חדרים, 6,000 ש\"ח")
     database.save_raw_posts(engine, [{"id": "9", "text": "", "images": ["flyer.jpg"]}])
 
