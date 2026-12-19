@@ -61,7 +61,7 @@ def hidden_note(table, shown, what):
 st.set_page_config(page_title="Tel Aviv rents", page_icon="🏠", layout="wide")
 st.title("What does renting in Tel Aviv cost?")
 st.caption(
-    "Apartment-for-rent posts from Facebook groups, collected a few times a day, "
+    "Apartment-for-rent posts from Facebook groups and Yad2, collected a few times a day, "
     "cleaned from free Hebrew text (and photos) into structured data."
 )
 
