@@ -6,6 +6,9 @@ Run it with:
 
 It reads the same database as main.py (Neon when DATABASE_URL is set in .env,
 otherwise the local SQLite file), so it shows whatever the pipeline has collected.
+
+It only reads: it never creates or changes tables, so the online version can log in
+as a read-only database user that sees summaries only (see docs/DEPLOY.md).
 """
 
 import sys
@@ -29,13 +32,13 @@ MIN_APARTMENTS = 10
 
 @st.cache_resource
 def get_engine():
-    return database.connect()
+    return database.connect(read_only=True)
 
 
 @st.cache_data(ttl=600)  # read the database again at most every 10 minutes
-def load(view):
+def load(view, columns="*"):
     """One SQL view as a table (with its columns even when it has no rows)."""
-    table = pd.read_sql(text(f"SELECT * FROM {view}"), get_engine())
+    table = pd.read_sql(text(f"SELECT {columns} FROM {view}"), get_engine())
     for column in NUMBER_COLUMNS:
         if column in table.columns:
             table[column] = pd.to_numeric(table[column])
@@ -69,7 +72,13 @@ st.caption(
     "cleaned from free Hebrew text (and photos) into structured data."
 )
 
-base = load("rent_base")
+try:
+    # Only the two columns the page needs: rent_base also has phone numbers and post texts.
+    base = load("rent_base", ", ".join(database.DASHBOARD_BASE_COLUMNS))
+except Exception:
+    st.error("The database can't be reached right now. Please try again in a minute.")
+    st.caption("Running it on your own computer? Run `python main.py` once first, so the tables exist.")
+    st.stop()
 if base.empty:
     st.info("No apartments with a price yet. Run `python main.py` to collect some posts, then reload this page.")
     st.stop()

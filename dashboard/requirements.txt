@@ -1,0 +1,9 @@
+# Only what the dashboard needs. Streamlit Community Cloud installs this file
+# (the one next to app.py) instead of the full requirements.txt, so the online
+# app doesn't install Selenium, OCR or the AI parser.
+streamlit>=1.50
+pandas>=2.0
+altair>=5.0
+SQLAlchemy>=2.0
+psycopg[binary]>=3.1
+python-dotenv>=1.0
